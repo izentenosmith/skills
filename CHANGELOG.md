@@ -35,10 +35,8 @@ One version covers the whole repository: every skill, the harness and the evals.
 
 ### Changed
 
-- **tdd fits the SKILL.md body budget** (3,607 words, from 3,884) by dropping text duplicated
-  within the skill, and leaves `budget.py`'s allowlist. The same cut to architect-deep-dive was
-  reverted: one eval 74 run dropped the question format's **[Options]** section (iteration 82), so
-  it keeps its allowance.
+- **tdd and architect-deep-dive fit the SKILL.md body budget** (3,607 and 3,699 words, from 3,884
+  and 4,078) by dropping text duplicated within each skill, and leave `budget.py`'s allowlist.
 
 ### Added
 

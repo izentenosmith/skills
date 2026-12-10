@@ -44,7 +44,6 @@ SLACK = (10, 150)  # lines, words: room for the When NOT to use section
 # skill: (lines, words, last day allowed) — sizes measured on 2026-11-24
 ALLOWLIST = {
     "peer-review": (416, 4361, "2027-02-28"),
-    "architect-deep-dive": (242, 4004, "2027-02-28"),
     "pr-prep": (407, 4018, "2027-02-28"),
     "dockerfile": (177, 3820, "2027-02-28"),
 }
