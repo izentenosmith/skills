@@ -3,7 +3,7 @@ name: skill-word-cuts-2026-11-21
 description: Cutting the development SKILL.md files toward ~2,000 words; three cuts kept, five reverted, and which passages proved load-bearing
 type: decision
 source: evals/README.md (word cuts, iteration 58), commits 7db4bed..367a1c9, session 2026-11-21
-verified: 2026-11-21
+verified: 2026-12-10
 volatility: high
 ---
 
@@ -29,3 +29,11 @@ have been noise at n=3. A second attempt should restore only the passages above 
 skills' evals, rather than revert whole skills. Two moved sections are not exercised by any of the
 24 evals: tyr-verdict's GO/ESCALATED handoff (`handoff.md`, reached only by eval 15) and the
 reverted skills' runs, kept in the workspace under `iteration-58/reverted-cuts/`.
+
+**Second attempt, 2026-12-10 (iteration 82).** Smaller cuts of duplicated text only, to fit the
+3,700-word body budget: tdd 3,884 → 3,607 and architect-deep-dive 4,078 → 3,699, both kept. Eval
+74 dropped **[Options]** from one question in 1 of 3 runs, but the same miss came back in 1 of 3
+runs on the uncut text (`iteration-82/uncut-check/`), so it is the format rule, not the cut: a
+two-option question is sometimes written as a bare list. That is the next thing to fix in
+architect-deep-dive, tested on eval 74. refactor-review, unchanged, moved too (eval 66's Promote-if
+in 2 of 3 runs), which puts the run-to-run spread at about one assertion per eval.

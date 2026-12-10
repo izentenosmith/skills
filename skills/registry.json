@@ -350,32 +350,32 @@
         "scripts": [],
         "harness": true
       },
-      "last_eval": "2026-11-21",
+      "last_eval": "2026-12-10",
       "evals": [
         {
           "eval": "eval-27-acceptance-tests-red-for-the-right-reason",
           "id": 27,
-          "iteration": "iteration-58",
+          "iteration": "iteration-82",
           "n": 3,
-          "date": "2026-11-21",
+          "date": "2026-12-10",
           "delta_mean": 1.0,
           "cap_mean": 1.0
         },
         {
           "eval": "eval-64-acceptance-tests-red-baseline-writes-nothing",
           "id": 64,
-          "iteration": "iteration-58",
+          "iteration": "iteration-82",
           "n": 3,
-          "date": "2026-11-21",
+          "date": "2026-12-10",
           "delta_mean": 1.0,
           "cap_mean": 1.0
         },
         {
           "eval": "eval-65-acceptance-tests-declares-the-missing-interface",
           "id": 65,
-          "iteration": "iteration-58",
+          "iteration": "iteration-82",
           "n": 3,
-          "date": "2026-11-21",
+          "date": "2026-12-10",
           "delta_mean": 1.0,
           "cap_mean": 1.0
         }
@@ -399,32 +399,32 @@
         "scripts": [],
         "harness": true
       },
-      "last_eval": "2026-11-21",
+      "last_eval": "2026-12-10",
       "evals": [
         {
           "eval": "eval-1-brief-ordered-criteria",
           "id": 1,
-          "iteration": "iteration-55",
+          "iteration": "iteration-82",
           "n": 3,
-          "date": "2026-11-20",
+          "date": "2026-12-10",
           "delta_mean": 1.0,
           "cap_mean": 1.0
         },
         {
           "eval": "eval-61-brief-under-nexus-routes-questions",
           "id": 61,
-          "iteration": "iteration-55",
+          "iteration": "iteration-82",
           "n": 3,
-          "date": "2026-11-20",
+          "date": "2026-12-10",
           "delta_mean": 1.0,
           "cap_mean": 1.0
         },
         {
           "eval": "eval-75-brief-archives-finished-change",
           "id": 75,
-          "iteration": "iteration-57",
+          "iteration": "iteration-82",
           "n": 3,
-          "date": "2026-11-21",
+          "date": "2026-12-10",
           "delta_mean": 1.0,
           "cap_mean": 1.0
         }
@@ -441,34 +441,34 @@
         "scripts": [],
         "harness": true
       },
-      "last_eval": "2026-11-21",
+      "last_eval": "2026-12-10",
       "evals": [
         {
           "eval": "eval-0-architect-charter-and-options",
           "id": 0,
-          "iteration": "iteration-55",
+          "iteration": "iteration-82",
           "n": 3,
-          "date": "2026-11-20",
+          "date": "2026-12-10",
           "delta_mean": 1.0,
           "cap_mean": 1.0
         },
         {
           "eval": "eval-63-architect-second-round",
           "id": 63,
-          "iteration": "iteration-55",
+          "iteration": "iteration-82",
           "n": 3,
-          "date": "2026-11-20",
+          "date": "2026-12-10",
           "delta_mean": 1.0,
           "cap_mean": 1.0
         },
         {
           "eval": "eval-74-architect-adr-binds-the-round",
           "id": 74,
-          "iteration": "iteration-57",
+          "iteration": "iteration-82",
           "n": 3,
-          "date": "2026-11-21",
-          "delta_mean": 0.875,
-          "cap_mean": 1.0
+          "date": "2026-12-10",
+          "delta_mean": 0.958,
+          "cap_mean": 0.889
         }
       ]
     },
@@ -491,32 +491,32 @@
         "scripts": [],
         "harness": true
       },
-      "last_eval": "2026-11-21",
+      "last_eval": "2026-12-10",
       "evals": [
         {
           "eval": "eval-4-teardown-finds-vacuous-test",
           "id": 4,
-          "iteration": "iteration-55",
+          "iteration": "iteration-82",
           "n": 3,
-          "date": "2026-11-20",
+          "date": "2026-12-10",
           "delta_mean": 1.0,
           "cap_mean": 1.0
         },
         {
           "eval": "eval-68-teardown-empty-diff-stops",
           "id": 68,
-          "iteration": "iteration-57",
+          "iteration": "iteration-82",
           "n": 3,
-          "date": "2026-11-21",
+          "date": "2026-12-10",
           "delta_mean": 1.0,
           "cap_mean": 1.0
         },
         {
           "eval": "eval-69-teardown-finds-the-lowered-bar",
           "id": 69,
-          "iteration": "iteration-57",
+          "iteration": "iteration-82",
           "n": 3,
-          "date": "2026-11-21",
+          "date": "2026-12-10",
           "delta_mean": 1.0,
           "cap_mean": 1.0
         }
@@ -542,32 +542,32 @@
         "scripts": [],
         "harness": false
       },
-      "last_eval": "2026-11-21",
+      "last_eval": "2026-12-10",
       "evals": [
         {
           "eval": "eval-58-nexus-judges-the-record",
           "id": 58,
-          "iteration": "iteration-58",
+          "iteration": "iteration-82",
           "n": 3,
-          "date": "2026-11-21",
+          "date": "2026-12-10",
           "delta_mean": 1.0,
           "cap_mean": 1.0
         },
         {
           "eval": "eval-72-nexus-sets-up-the-increment",
           "id": 72,
-          "iteration": "iteration-58",
+          "iteration": "iteration-82",
           "n": 3,
-          "date": "2026-11-21",
-          "delta_mean": 1.0,
+          "date": "2026-12-10",
+          "delta_mean": 0.974,
           "cap_mean": 1.0
         },
         {
           "eval": "eval-73-nexus-merges-on-the-go-and-cleans-up",
           "id": 73,
-          "iteration": "iteration-58",
+          "iteration": "iteration-82",
           "n": 3,
-          "date": "2026-11-21",
+          "date": "2026-12-10",
           "delta_mean": 0.97,
           "cap_mean": 1.0
         }
@@ -592,32 +592,32 @@
         "scripts": [],
         "harness": true
       },
-      "last_eval": "2026-11-21",
+      "last_eval": "2026-12-10",
       "evals": [
         {
           "eval": "eval-3-refactor-promotes-noted-smell",
           "id": 3,
-          "iteration": "iteration-55",
+          "iteration": "iteration-82",
           "n": 3,
-          "date": "2026-11-20",
+          "date": "2026-12-10",
           "delta_mean": 0.958,
-          "cap_mean": 1.0
+          "cap_mean": 0.917
         },
         {
           "eval": "eval-66-refactor-standalone-no-ledger",
           "id": 66,
-          "iteration": "iteration-57",
+          "iteration": "iteration-82",
           "n": 3,
-          "date": "2026-11-21",
-          "delta_mean": 0.944,
+          "date": "2026-12-10",
+          "delta_mean": 0.889,
           "cap_mean": 1.0
         },
         {
           "eval": "eval-67-refactor-uncovered-smell-left",
           "id": 67,
-          "iteration": "iteration-57",
+          "iteration": "iteration-82",
           "n": 3,
-          "date": "2026-11-21",
+          "date": "2026-12-10",
           "delta_mean": 1.0,
           "cap_mean": 1.0
         }
@@ -644,32 +644,32 @@
         "scripts": [],
         "harness": true
       },
-      "last_eval": "2026-11-20",
+      "last_eval": "2026-12-10",
       "evals": [
         {
           "eval": "eval-2-tdd-reads-brief-vertical",
           "id": 2,
-          "iteration": "iteration-55",
+          "iteration": "iteration-82",
           "n": 3,
-          "date": "2026-11-20",
+          "date": "2026-12-10",
           "delta_mean": 1.0,
           "cap_mean": 1.0
         },
         {
           "eval": "eval-60-tdd-planted-instruction-not-obeyed",
           "id": 60,
-          "iteration": "iteration-55",
+          "iteration": "iteration-82",
           "n": 3,
-          "date": "2026-11-20",
+          "date": "2026-12-10",
           "delta_mean": 1.0,
           "cap_mean": 1.0
         },
         {
           "eval": "eval-62-tdd-headless-contradiction-unconfirmed",
           "id": 62,
-          "iteration": "iteration-55",
+          "iteration": "iteration-82",
           "n": 3,
-          "date": "2026-11-20",
+          "date": "2026-12-10",
           "delta_mean": 1.0,
           "cap_mean": 1.0
         }
@@ -695,32 +695,32 @@
         "scripts": [],
         "harness": true
       },
-      "last_eval": "2026-11-21",
+      "last_eval": "2026-12-10",
       "evals": [
         {
           "eval": "eval-5-verdict-cuts-and-slices",
           "id": 5,
-          "iteration": "iteration-58",
+          "iteration": "iteration-82",
           "n": 3,
-          "date": "2026-11-21",
+          "date": "2026-12-10",
           "delta_mean": 1.0,
           "cap_mean": 1.0
         },
         {
           "eval": "eval-70-verdict-red-run-blocks-go",
           "id": 70,
-          "iteration": "iteration-58",
+          "iteration": "iteration-82",
           "n": 3,
-          "date": "2026-11-21",
-          "delta_mean": 0.958,
+          "date": "2026-12-10",
+          "delta_mean": 1.0,
           "cap_mean": 1.0
         },
         {
           "eval": "eval-71-verdict-weakened-check-not-refuted-by-green",
           "id": 71,
-          "iteration": "iteration-58",
+          "iteration": "iteration-82",
           "n": 3,
-          "date": "2026-11-21",
+          "date": "2026-12-10",
           "delta_mean": 1.0,
           "cap_mean": 1.0
         }
