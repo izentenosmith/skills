@@ -72,7 +72,7 @@ criteria below.
 
 **Test seams & prior art:**
 - Drive tests through the invoice-export handler using the project's
-  existing request-driving test harness, mirroring the invoice-list handler tests
+  existing request-driving test harness, mirroring `tests/test_invoice_list.py`
 - Mirror the table-driven validation tests for the `ExportRange` cases
 - For the read path, use the project's integration-test setup
 

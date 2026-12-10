@@ -26,21 +26,11 @@ Builds a feature or a fix one behavior at a time — a failing test, the least c
 - [deep-modules.md](deep-modules.md) — open it when a slice adds a module or class, or you want to test internals.
 - [interface-design.md](interface-design.md) — open it when you add or change a public interface, or a test needs heavy setup or patching to reach the behavior.
 - [mocking.md](mocking.md) — open it when you are about to substitute anything in a test (a fake, stub or mock).
-- [domain-primitives.md](domain-primitives.md) — open it when the brief names domain primitives, or the change handles a security-relevant value (an ID, an amount, a path, anything an attacker controls).
+- [domain-primitives.md](domain-primitives.md) — open it when the brief names domain primitives, or the change handles a security-relevant value (an ID, an amount, a path, anything an attacker controls): build those types first and test normal, boundary, invalid and extreme input, immutability, and no raw value in logs or errors.
 
 ## Where this fits
 
-This is **stage 4 of a seven-stage workflow**:
-
-1. `architect-deep-dive` — resolves the design
-2. `agent-brief` — turns it into the plan the rest builds from
-3. `acceptance-tests` — the plan's criteria as failing black-box tests
-4. **tdd** (this skill) — builds it red-green until the acceptance tests pass
-5. `refactor-review` — cleans the structure once behavior is verified
-6. `devils-advocate` — hunts evidence for every defect
-7. `tyr-verdict` — adjudicates the findings and enforces the fixes
-
-What each stage reads and leaves, and the rules all of them share, are in [pipeline.md](pipeline.md).
+This is **stage 4 of the seven-stage development pipeline**, after `acceptance-tests` and before `refactor-review`. What each stage reads and leaves, and the rules all of them share, are in [pipeline.md](pipeline.md).
 
 **You execute the agent brief's contract**, read from `.workflow/brief.md`: its criteria are already the build order, and its seams and prior art say where to test and what to mirror. Do not re-derive the plan — step 1 says what to take from it.
 
@@ -55,11 +45,6 @@ What each stage reads and leaves, and the rules all of them share, are in [pipel
 
 > **The working files** live in the repo under review: `.workflow/brief.md` (the plan, revised in place) and `.workflow/ledger.md` (findings and remediation slices across loop iterations; append-only, ids stable). Running standalone, neither exists: work from what you have and say so.
 
-Two ways of being started change what you build and where you write. Read [loop-and-tracks.md](loop-and-tracks.md) before step 0 when either holds:
-
-- **You were sent remediation slices from the ledger** — tyr-verdict returned NO-GO and this is the fix step of the closing loop: how the slices are built and closed.
-- **Your brief says you are one track** of a brief that lists **Parallel tracks**: what is yours to build, and where your writes go.
-
 ## Where questions go
 
 This stage is not where the user is consulted: the design was decided in architect-deep-dive. "The user" in this skill means the user when you run on your own, the coordinating session when a nexus runs you (a `Q-` packet in your stage log; only a `DEC-n` is the user's word), and nobody when the run is headless — then take the default that destroys nothing, mark it `unconfirmed`, and say so in your last line. Stop only for a destructive action, a security question, or a change to something already agreed. When the whole pipeline was asked for, go on to the next stage without waiting. The full rule is in [pipeline.md](pipeline.md#where-questions-go).
@@ -67,8 +52,6 @@ This stage is not where the user is consulted: the design was decided in archite
 ## Philosophy
 
 **Core principle**: tests verify behavior through public interfaces, not implementation details. Code can change entirely; tests shouldn't. A good test reads like a specification — "user can checkout with valid cart" names the capability, and survives refactors because it ignores internal structure.
-
-Before writing any test, read [good-tests.md](good-tests.md) — the 4 pillars of test quality and worked good-vs-bad examples — and judge every test you write against it.
 
 ## Anti-Pattern: Horizontal Slices
 
@@ -144,12 +127,7 @@ No upstream stage ran, so for this plan this stage *is* where the user is consul
 
 **You can't test everything** — critical paths and complex logic, not every possible edge case.
 
-#### Either way — open each reference when its situation comes up
-
-- [ ] **A slice adds a module or class, or you want to test internals** → [deep-modules.md](deep-modules.md): find the small interface with the complexity behind it.
-- [ ] **You add or change a public interface, or a test needs heavy setup or patching to reach the behavior** → [interface-design.md](interface-design.md): shape it to be testable.
-- [ ] **You are about to substitute anything in a test** (a fake, stub or mock) → [mocking.md](mocking.md): mock only at system boundaries.
-- [ ] **The brief names domain primitives, or the change handles a security-relevant value** (an ID, an amount, a path, anything an attacker controls) → [domain-primitives.md](domain-primitives.md): build those types first and test them as it describes — normal, boundary, invalid and extreme input, immutability, and no raw value escaping into logs or errors.
+Either way, open each reference in **Reference files** when its situation comes up.
 
 ### 2. Tracer Bullet
 

@@ -93,7 +93,7 @@ This stage is not where the user is consulted: the design was decided in archite
 
 ## Principles
 
-- **Behavioral, not procedural.** Describe **what** the system should do, not **how** to implement it: the TDD stage explores the codebase fresh and makes its own implementation decisions. Name types, signatures and contracts — not file paths or line numbers, which go stale and pre-empt design.
+- **Behavioral, not procedural.** Describe **what** the system should do, not **how** to implement it: the TDD stage explores the codebase fresh and makes its own implementation decisions. Name types, signatures and contracts — not file paths or line numbers, which go stale and pre-empt design. Prior art is the exception: name the existing test suite by its file or module, so TDD can open it.
 - **Complete, testable acceptance criteria.** TDD needs to know when it's done. Every criterion is concrete, independently verifiable through the public interface, and reads like a spec sentence. *Good:* "The export endpoint returns a rejection with error code `RANGE_TOO_LARGE` when the requested range is longer than the limit." *Bad:* "Range limits should work correctly."
 - **Explicit scope boundaries.** State what is out of scope, so TDD does not gold-plate or drift into adjacent features that were deliberately deferred.
 
