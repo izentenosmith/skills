@@ -3,7 +3,7 @@ name: heldout-evals
 description: An eval marked "split": "heldout" in evals.json is a test set; its failures never edit the skill
 type: convention
 source: evals/evals.json (eval 59), evals/README.md "Held-out evals"
-verified: 2026-11-18
+verified: 2026-12-11
 volatility: low
 ---
 

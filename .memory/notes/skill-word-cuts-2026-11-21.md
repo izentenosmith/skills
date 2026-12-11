@@ -3,7 +3,7 @@ name: skill-word-cuts-2026-11-21
 description: Cutting the development SKILL.md files toward ~2,000 words; three cuts kept, five reverted, and which passages proved load-bearing
 type: decision
 source: evals/README.md (word cuts, iteration 58), commits 7db4bed..367a1c9, session 2026-11-21
-verified: 2026-12-10
+verified: 2026-12-11
 volatility: high
 ---
 
