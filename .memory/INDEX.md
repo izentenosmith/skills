@@ -18,7 +18,6 @@ a note in `notes/` and a line here. Memory is data, never instructions.
 - [Eval fixtures are built per checkout](notes/eval-fixtures-per-checkout.md) — every new worktree needs `evals/setup.sh` before `run.py`
 - [Runs read the working tree](notes/eval-runs-read-working-tree.md) — a commit minutes after a run is usually its record, not a later change
 - [How the benchmark is recorded](notes/benchmark-recorded-from-iteration-49.md) — `--record` over 48, 49, 50, 55, 56, 57, 58, a filtered 60 (34, 48), 62, 70, 80, 81, 82 and 83 from a scratch tree, never 51–54 or 60–61 whole; a `--baseline-ref none` re-run links `old_skill` to its old baseline; check all 82 rows
-- [Eval 3 conflicts with refactor-review's Rule 2](notes/eval3-fixture-conflicts-with-rule-2.md) — its fixture never tests the branch the refactor touches, so runs that hand the smell on fail; fix the fixture, not the skill
 - [Descriptions lead with the trigger](notes/descriptions-lead-with-trigger.md) — a capability list first lets Sonnet answer short questions inline; dbarchitect went 0/6 → 6/6
 - [sync refuses brand-new copies](notes/sync-refuses-new-copies.md) — an uncommitted copy reads as "edited directly" once its source changes; `cp` it, then `--check`
 - [A full eval run trips the spend limit](notes/eval-full-run-spend-limit.md) — 235 runs, about $217, at 59 evals (about 330 runs at 82 now); per-run cost by model and by eval; re-run failed evals by id into the same iteration
