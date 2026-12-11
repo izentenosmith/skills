@@ -332,6 +332,20 @@
       ]
     },
     {
+      "name": "the-council",
+      "family": "decisions",
+      "path": "skills/decisions/the-council/SKILL.md",
+      "purpose": "Convenes a council of four independent subagents with fixed thinking styles (Skeptic, First Principles Thinker, Outsider, Pragmatist) to pressure-test a decision, then runs an anonymized peer review with rankings and a fresh chairman's verdict.",
+      "owner": "izentenosmith",
+      "dependencies": {
+        "copied_from": {},
+        "scripts": [],
+        "harness": false
+      },
+      "last_eval": null,
+      "evals": []
+    },
+    {
       "name": "acceptance-tests",
       "family": "development",
       "path": "skills/development/acceptance-tests/SKILL.md",

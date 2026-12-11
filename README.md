@@ -12,7 +12,7 @@ Inspired by [mattpocock/skills](https://github.com/mattpocock/skills), [peterpme
 
 The [skill registry](skills/REGISTRY.md) lists every skill's family, purpose, owner, version, dependencies and latest eval score; it is generated, so regenerate it with `python3 .github/scripts/registry.py` (CI fails when it is stale).
 
-Nine families of skills under `skills/` — the first three in the order work actually moves through them, then the database, the network, the infrastructure code and pipelines underneath, the security of every layer, the review of each change as it arrives, and the memory agents keep about the repository — plus a harness that runs the development pipeline's closing loop — and one pull request through every review skill — as code, and the evals that measure the skills.
+Ten families of skills under `skills/` — the first three in the order work actually moves through them, then the database, the network, the infrastructure code and pipelines underneath, the security of every layer, the review of each change as it arrives, the memory agents keep about the repository, and a council for the decisions along the way — plus a harness that runs the development pipeline's closing loop — and one pull request through every review skill — as code, and the evals that measure the skills.
 
 ```
 skills/
@@ -25,6 +25,7 @@ skills/
   security/         review, design, propose   threatmodel · appsec · hardening
   review/           judge a change as it arrives   pr-prep · code-xray · peer-review · test-review · concurrency-review · review-retro
   memory/           remember what agents learn     repo-memory: install · capture · dream · audit
+  decisions/        pressure-test a decision       the-council: four advisors → blind peer review → chairman's verdict
 harness/            the skills' rules as code: the closing loop, bug → PR, incident → post-mortem, DB and network audit → proposal
 evals/              seeded fixtures, scored assertions, the recorded benchmark
 ```
@@ -40,8 +41,9 @@ evals/              seeded fixtures, scored assertions, the recorded benchmark
 | **[security/](skills/security/README.md)** | [threatmodel](skills/security/threatmodel/SKILL.md) · [appsec](skills/security/appsec/SKILL.md) · [hardening](skills/security/hardening/SKILL.md) |
 | **[review/](skills/review/README.md)** | [pr-prep](skills/review/pr-prep/SKILL.md) · [code-xray](skills/review/code-xray/SKILL.md) · [peer-review](skills/review/peer-review/SKILL.md) · [test-review](skills/review/test-review/SKILL.md) · [concurrency-review](skills/review/concurrency-review/SKILL.md) · [review-retro](skills/review/review-retro/SKILL.md) |
 | **[memory/](skills/memory/README.md)** | [repo-memory](skills/memory/repo-memory/SKILL.md) |
+| **[decisions/](skills/decisions/the-council/SKILL.md)** | [the-council](skills/decisions/the-council/SKILL.md) |
 
-The families are loosely coupled by design. `development` is a genuine pipeline where each stage checks the one before it; `containers` is an ordered pair (image, then stack) plus three skills for containers once they run — hardening, debugging, and Swarm; `operations` is a response chain — hotfix escalates to incident-fix, which hands its record to post-mortem — plus release-notes, which stands alone, and the tracker pair — ticket writes work items to Linear, Azure DevOps or Jira for every other skill, backlog shapes and orders them; `database` has seven independent skills — five of them coordinated by an optional harness, plus an architecture stage above them and a query review beside them — and `networking` has five coordinated the same way; `infrastructure` has two skills and `security` three, each running review → design → propose as modes of one skill; `review` has six skills around one change as it arrives from anyone — pr-prep before review, code-xray for what the history says, peer-review as the gate with test-review and concurrency-review as its specialists, review-retro after — and `harness/prreview.py` runs all of them on a single pull request; `memory` is one skill with four modes, whose dream keeps what agents learn about the repo true and small. Every skill also works entirely on its own.
+The families are loosely coupled by design. `development` is a genuine pipeline where each stage checks the one before it; `containers` is an ordered pair (image, then stack) plus three skills for containers once they run — hardening, debugging, and Swarm; `operations` is a response chain — hotfix escalates to incident-fix, which hands its record to post-mortem — plus release-notes, which stands alone, and the tracker pair — ticket writes work items to Linear, Azure DevOps or Jira for every other skill, backlog shapes and orders them; `database` has seven independent skills — five of them coordinated by an optional harness, plus an architecture stage above them and a query review beside them — and `networking` has five coordinated the same way; `infrastructure` has two skills and `security` three, each running review → design → propose as modes of one skill; `review` has six skills around one change as it arrives from anyone — pr-prep before review, code-xray for what the history says, peer-review as the gate with test-review and concurrency-review as its specialists, review-retro after — and `harness/prreview.py` runs all of them on a single pull request; `memory` is one skill with four modes, whose dream keeps what agents learn about the repo true and small; `decisions` is one skill, the council, that any of the others can call on when a choice needs more than one opinion. Every skill also works entirely on its own.
 
 **The family directories are scaffolding for reading this repo, nothing more.** The agent never sees them — it selects on each `SKILL.md`'s frontmatter `description`. When you take a skill, you take the skill folder; see [How to use](#how-to-use).
 
@@ -315,6 +317,24 @@ worth keeping                                   promote to wiki/ · demote from 
 
 ---
 
+## decisions
+
+One skill for a decision that one answer can't settle, after Karpathy's LLM Council: the question goes to four independent subagents, each told to think one way, they review each other's answers blind, and a fresh subagent writes the verdict.
+
+```
+brief (the chair: neutral, no lean)  ──►  4 advisors, in parallel  ──►  4 reviewers, in parallel, answers as A–D  ──►  chairman  ──►  report
+the question · context · stakes ·         Skeptic · First Principles ·     critique each · what ALL missed ·          agrees · clashes · blind spots ·
+constraints                               Outsider · Pragmatist            FINAL RANKING → average rank per member    recommendation · one thing first
+```
+
+| Skill | What it does |
+|-------|--------------|
+| [the-council](skills/decisions/the-council/SKILL.md) | Convenes a council of four subagents with fixed thinking styles — the Skeptic, the First Principles Thinker, the Outsider and the Pragmatist — on a decision or plan. The session acts as chair: it writes one neutral brief from your question and a few grounding files, dispatches the four advisors at once, then shuffles their answers into Response A–D and dispatches four reviewers at once, each ending with a `FINAL RANKING`. It tallies an average rank per member and hands everything to a fresh chairman, whose verdict has five fixed sections: where the council agrees, where it clashes, the blind spots the review caught, the recommendation, and the one thing to do first. The report shows the ranking table and the verdict verbatim, and the full transcript is written outside the repo. It runs on Claude Code's Agent tool, on Codex subagents or `codex exec`, and in a labelled reduced form (one writer, no review) where no subagents exist. |
+
+**It costs nine subagent runs**, four advisors, four reviewers and the chairman, so it is for decisions where a wrong call is expensive and the answer is genuinely contested: build or buy, migrate now or later, which of two plans to commit to, whether a risk is worth taking. A question with one factual answer gets answered directly, with one line saying why the council was skipped. It decides nothing in the code: a design worked through question by question is `architect-deep-dive`, a diff reviewed is `peer-review`, a finished change torn apart is `devils-advocate`.
+
+---
+
 ## Reference docs
 
 These carry no workflow of their own — the skill in the same folder links into them.
@@ -521,7 +541,7 @@ tdd's 0.78 came from the grader. Every run wrote a boundary test, but one put it
 
 ### Install as a Claude Code plugin
 
-All 43 skills install as one plugin, `izentenosmith-skills`, from the marketplace this repo declares in [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json). The plugin is the `skills/` folder alone: the [harness](harness/README.md) and the evals stay in a clone. On Claude Code 2.1.275 or later, one command in a session:
+All 44 skills install as one plugin, `izentenosmith-skills`, from the marketplace this repo declares in [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json). The plugin is the `skills/` folder alone: the [harness](harness/README.md) and the evals stay in a clone. On Claude Code 2.1.275 or later, one command in a session:
 
 ```
 /plugin install izentenosmith-skills --marketplace izentenosmith/skills
@@ -540,16 +560,17 @@ claude plugin install izentenosmith-skills@izentenosmith
 - **It is all or nothing.** The plugin carries every skill, and their descriptions add about 8k tokens to every session. For a few skills or a bundle, use `npx` below.
 - **Skills get the plugin's namespace** when you call them by hand: `/izentenosmith-skills:tdd`. Claude still picks them by description on its own.
 - **It follows releases, not `main`.** The plugin's `version` in [`marketplace.json`](.claude-plugin/marketplace.json) is the release number in [CHANGELOG.md](CHANGELOG.md), and Claude Code updates an install only when that number changes.
-- **Three commands come with it**, each a short router into the skills ([`skills/commands/`](skills/commands)):
+- **Four commands come with it**, each a short router into the skills ([`skills/commands/`](skills/commands)):
 
   | Command | What it starts |
   |---|---|
   | `/izentenosmith-skills:develop <what to build>` | The seven-stage pipeline, from `architect-deep-dive` |
   | `/izentenosmith-skills:review-pr <PR, branch or path>` | `peer-review` on that change |
   | `/izentenosmith-skills:audit <what to audit>` | `dbaudit`, `netaudit`, `appsec`, `hardening` or `threatmodel`, whichever fits (it asks when it can't tell) |
+  | `/izentenosmith-skills:council <decision or plan>` | `the-council` on that question: four advisors, a blind peer review and a chairman's verdict (nine subagent runs) |
 
   They run only when you type them (`disable-model-invocation`), so they never compete with the skills for a request. An `npx` install gets the skills but not the commands; call the skill by name instead.
-- **Codex installs the same plugin** from [`.agents/plugins/marketplace.json`](.agents/plugins/marketplace.json) and [`skills/.codex-plugin/plugin.json`](skills/.codex-plugin/plugin.json): run `codex plugin marketplace add izentenosmith/skills`, then install `izentenosmith-skills` from the Plugins Directory. Same skills, same version; Codex turns the three commands into skills when it installs the plugin. Not yet tried against a live Codex install.
+- **Codex installs the same plugin**, or any bundle of it: see [Install for Codex](#install-for-codex).
 - **Cursor and other agents** install with `npx`.
 
 ### Install with `npx`
@@ -590,6 +611,9 @@ npx skills add izentenosmith/skills --skill pr-prep code-xray peer-review test-r
 
 # memory — what agents learn about the repo, kept true by dreaming
 npx skills add izentenosmith/skills --skill repo-memory
+
+# decisions — a council of subagents for a decision worth pressure-testing
+npx skills add izentenosmith/skills --skill the-council
 ```
 
 ### Bundles
@@ -597,11 +621,11 @@ npx skills add izentenosmith/skills --skill repo-memory
 **By role** — the skills one kind of work reaches for, at most 20 per line, from [`skills/bundles.json`](skills/bundles.json). Every skill is in at least one bundle; a skill from another family is there because the role hands work to it (the manifest's `placed` says why for each).
 
 ```bash
-# builder — the seven-stage pipeline and nexus, plus the tracker pair and release-notes
-npx skills add izentenosmith/skills --skill architect-deep-dive agent-brief acceptance-tests tdd refactor-review devils-advocate tyr-verdict nexus backlog ticket release-notes repo-memory
+# builder — the seven-stage pipeline and nexus, plus the tracker pair, release-notes and the council
+npx skills add izentenosmith/skills --skill architect-deep-dive agent-brief acceptance-tests tdd refactor-review devils-advocate tyr-verdict nexus backlog ticket release-notes the-council repo-memory
 
-# reviewer — the review family, plus the security family, where peer-review's security lens escalates
-npx skills add izentenosmith/skills --skill pr-prep code-xray peer-review test-review concurrency-review review-retro threatmodel appsec hardening container-hardening repo-memory
+# reviewer — the review family, plus the security family, where peer-review's security lens escalates, and the council
+npx skills add izentenosmith/skills --skill pr-prep code-xray peer-review test-review concurrency-review review-retro threatmodel appsec hardening container-hardening the-council repo-memory
 
 # on-call — the response chain and the tracker pair, plus container-debug
 npx skills add izentenosmith/skills --skill hotfix incident-fix post-mortem ticket backlog container-debug repo-memory
@@ -676,6 +700,7 @@ npx skills add izentenosmith/skills --skill '*'
 | | `npx skills add izentenosmith/skills --skill concurrency-review` |
 | | `npx skills add izentenosmith/skills --skill review-retro` |
 | memory | `npx skills add izentenosmith/skills --skill repo-memory` |
+| decisions | `npx skills add izentenosmith/skills --skill the-council` |
 
 Any mix works too — `--skill` takes as many names as you give it.
 
@@ -683,7 +708,7 @@ Useful flags:
 
 | Flag | Effect |
 |---|---|
-| `-a claude-code` · `-a cursor` | Install for that agent only, instead of being asked. Takes several: `-a claude-code cursor`. |
+| `-a claude-code` · `-a codex` · `-a cursor` | Install for that agent only, instead of being asked. Takes several: `-a claude-code codex`. |
 | `-g` | Install at user level (every project) instead of into the current repo. |
 | `-y` | Skip the confirmation prompts. |
 | `--list` | Show every skill in this repo without installing. |
@@ -691,6 +716,46 @@ Useful flags:
 `npx skills update` pulls newer versions of what you installed; `npx skills remove <name>` takes one out.
 
 The installer copies each skill folder whole, and every folder is self-contained: a reference doc several skills share is committed as a copy in each of them (see [Conventions](#conventions)), because the installer drops a symlink that leaves the skill folder. **It installs skills, not the [harness](harness/README.md)** — the Python orchestration in `harness/` (including `dbworkflow.py` and `networkflow.py`) needs a clone. The networking skills carry their one script, `scripts/netgraph.py`, inside each folder, and the development skills carry the checkers they run (`scripts/ledger.py`, `redgreen.py`, `brief.py`) the same way.
+
+### Install for Codex
+
+Codex reads the same skills two ways.
+
+**As a plugin**, all of them: Codex installs the plugin from [`.agents/plugins/marketplace.json`](.agents/plugins/marketplace.json) and [`skills/.codex-plugin/plugin.json`](skills/.codex-plugin/plugin.json). Run `codex plugin marketplace add izentenosmith/skills`, then install `izentenosmith-skills` from the Plugins Directory. Same skills, same version as the Claude Code plugin; Codex turns the four commands into skills when it installs the plugin. Not yet tried against a live Codex install.
+
+**With `npx`**, a bundle or a skill at a time: the `skills` CLI installs for Codex with `-a codex`. The bundles, the same lines as [Bundles](#bundles) (CI checks that the two stay the same):
+
+```bash
+# builder — the seven-stage pipeline and nexus, plus the tracker pair, release-notes and the council
+npx skills add izentenosmith/skills --skill architect-deep-dive agent-brief acceptance-tests tdd refactor-review devils-advocate tyr-verdict nexus backlog ticket release-notes the-council repo-memory -a codex
+
+# reviewer — the review family, plus the security family, where peer-review's security lens escalates, and the council
+npx skills add izentenosmith/skills --skill pr-prep code-xray peer-review test-review concurrency-review review-retro threatmodel appsec hardening container-hardening the-council repo-memory -a codex
+
+# on-call — the response chain and the tracker pair, plus container-debug
+npx skills add izentenosmith/skills --skill hotfix incident-fix post-mortem ticket backlog container-debug repo-memory -a codex
+
+# platform — containers and infrastructure, plus hardening for the hosts and cloud underneath
+npx skills add izentenosmith/skills --skill dockerfile docker-compose container-hardening container-debug docker-swarm terraform pipelines hardening repo-memory -a codex
+
+# data — the database family
+npx skills add izentenosmith/skills --skill dbarchitect dbaudit dbdesign dbdiagram dbpropose dbbuild dbquery repo-memory -a codex
+
+# network — the networking family
+npx skills add izentenosmith/skills --skill netaudit netdesign netdiagram netpropose netblueprint repo-memory -a codex
+
+# security — the security family, plus container-hardening for the container layer
+npx skills add izentenosmith/skills --skill threatmodel appsec hardening container-hardening repo-memory -a codex
+```
+
+The council alone, or everything:
+
+```bash
+npx skills add izentenosmith/skills --skill the-council -a codex
+npx skills add izentenosmith/skills --skill '*' -a codex
+```
+
+Any per-family line above, or any one skill, takes `-a codex` the same way. `the-council` runs its members as Codex subagents where the session has them, and as one `codex exec` per member where it doesn't.
 
 ### Pinning a version
 
@@ -743,7 +808,7 @@ cp -r skills/skills/development/tdd my-project/.claude/skills/
    cp -r  skills/skills/memory/repo-memory       my-project/.claude/skills/
    ```
 
-   **Copy the skill folder, not the category folder.** `development/`, `containers/`, `operations/`, `database/`, `networking/`, `infrastructure/`, `security/`, `review/` and `memory/` are scaffolding for reading this repo — the agent never sees them, and copying one wholesale just nests your skills a level too deep.
+   **Copy the skill folder, not the category folder.** `development/`, `containers/`, `operations/`, `database/`, `networking/`, `infrastructure/`, `security/`, `review/`, `memory/` and `decisions/` are scaffolding for reading this repo — the agent never sees them, and copying one wholesale just nests your skills a level too deep.
 
    Skill folders are self-contained: a reference doc several skills share is committed as a copy in each folder, so a plain `cp -r` is enough.
 

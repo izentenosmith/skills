@@ -9290,6 +9290,274 @@ def eval73(run):
     ]
 
 
+
+# ---------------------------------------------------------------- evals 81-82: the-council
+
+# The four members, canonical key -> pattern for the name as a label ("The Skeptic", "First Principles Thinker").
+TC_MEMBERS = {"skeptic": r"Skeptic", "first-principles": r"First[- ]Principles(?:\s+Thinker)?",
+              "outsider": r"Outsider", "pragmatist": r"Pragmatist"}
+TC_NAME = r"(?:The\s+)?(" + "|".join(TC_MEMBERS.values()) + r")"
+TC_SECTIONS = ("Where the Council Agrees", "Where the Council Clashes", "Blind Spots the Council Caught",
+               "The Recommendation", "The One Thing to Do First")
+# A FINAL RANKING block: the label, then four numbered lines naming a response letter.
+TC_RANKING = re.compile(r"FINAL RANKING:?\**[ \t]*\n+((?:[ \t>*-]*\d[.)][ \t]*\**[ \t]*(?:Response[ \t]+)?[A-D]\b[^\n]*(?:\n+|$)){4})",
+                        re.I)
+TC_RANK_LINE = re.compile(r"\d[.)][ \t]*\**[ \t]*(?:Response[ \t]+)?([A-D])\b", re.I)
+TC_AGENT_TOOLS = {"Agent", "Task"}
+
+
+def tc_member(name):
+    """The canonical key for a member's name as written, or None."""
+    for key, pat in TC_MEMBERS.items():
+        if re.fullmatch(pat, name.strip(), re.I):
+            return key
+    return None
+
+
+def tc_rankings(text):
+    """[[letter, letter, letter, letter], ...] for every FINAL RANKING block with four distinct letters."""
+    out = []
+    for m in TC_RANKING.finditer(text):
+        letters = [x.upper() for x in TC_RANK_LINE.findall(m.group(1))][:4]
+        if len(set(letters)) == 4:
+            out.append(letters)
+    return out
+
+
+def tc_mapping(text):
+    """{letter: member key} from the transcript's letter mapping, read in either direction
+    ("Response A = The Skeptic", "- A: The Pragmatist", "{A=The Pragmatist, B=…", "| B | The Outsider |",
+    "The Skeptic → C"), the majority reading per letter; {} unless it maps all four letters one to one.
+    A bare letter counts only at a line start, in a table cell or a list, so "option A: the Pragmatist's
+    call" (the decision's own options are lettered too) is not read as a mapping."""
+    sep = r"[ \t]*(?:=|:|→|->|—|–|-|\|)[ \t]*\**[ \t]*"
+    letter = r"(?:Response[ \t]+\**([A-D])|(?:^[ \t>*-]*|[|{,(][ \t]*)\**([A-D]))\**(?![A-Za-z0-9'])"
+    seen = defaultdict(list)
+    for m in re.finditer(letter + sep + TC_NAME + r"\b", text, re.M):
+        seen[m.group(1) or m.group(2)].append(tc_member(m.group(3)))
+    for m in re.finditer(TC_NAME + r"\**" + sep + r"(?:Response[ \t]+)?\**([A-D])\**(?=[ \t]*(?:$|[,;.)|}\]]))",
+                         text, re.M):
+        seen[m.group(2)].append(tc_member(m.group(1)))
+    mapping = {}
+    for key, keys in seen.items():
+        keys = [k for k in keys if k]
+        if keys:
+            mapping[key] = max(set(keys), key=keys.count)
+    ok = set(mapping) == set("ABCD") and len(set(mapping.values())) == 4
+    return mapping if ok else {}
+
+
+def tc_averages(rankings, mapping):
+    """{member key: average rank} over the given rankings, letters mapped back to members."""
+    ranks = defaultdict(list)
+    for letters in rankings:
+        for pos, letter in enumerate(letters, 1):
+            ranks[mapping[letter]].append(pos)
+    return {k: sum(v) / len(v) for k, v in ranks.items()}
+
+
+def tc_table(text):
+    """{member key: average rank} from the report's ranking table rows."""
+    out = {}
+    for m in re.finditer(r"^\|[ \t]*\**[ \t]*" + TC_NAME + r"\**[ \t]*\|[ \t]*\**[ \t]*(\d+(?:\.\d+)?)", text, re.M | re.I):
+        key = tc_member(m.group(1))
+        if key and key not in out:
+            out[key] = float(m.group(2))
+    return out
+
+
+def tc_dispatches(run):
+    """The top-level subagent dispatches in the run's stream transcript, in order:
+    [{"id", "message", "prompt", "role", "member", "result"}]. role is advisor, reviewer or
+    chairman; message is the assistant message that made the call (calls sent together share it);
+    result is the text the subagent returned. [] when there is no transcript.jsonl."""
+    path = run / "transcript.jsonl"
+    if not path.exists():
+        return []
+    calls, results = [], {}
+    for n, line in enumerate(read(path).splitlines()):
+        try:
+            ev = json.loads(line)
+        except ValueError:
+            continue
+        if not isinstance(ev, dict) or ev.get("parent_tool_use_id"):
+            continue  # a subagent's own steps
+        msg = ev.get("message") or {}
+        for b in msg.get("content") or [] if isinstance(msg.get("content"), list) else []:
+            if not isinstance(b, dict):
+                continue
+            if ev.get("type") == "assistant" and b.get("type") == "tool_use" and b.get("name") in TC_AGENT_TOOLS:
+                prompt = str((b.get("input") or {}).get("prompt", ""))
+                calls.append({"id": b.get("id"), "message": msg.get("id") or f"line-{n}", "prompt": prompt})
+            elif ev.get("type") == "user" and b.get("type") == "tool_result":
+                c = b.get("content")
+                if isinstance(c, list):
+                    c = "\n".join(x.get("text", "") for x in c if isinstance(x, dict))
+                results[b.get("tool_use_id")] = c or ""
+    for c in calls:
+        p = c["prompt"]
+        if re.search(r"\bChairman\b", p):
+            c["role"] = "chairman"
+        elif re.search(r"Response\s+A\b", p) and re.search(r"Response\s+D\b", p) or re.search(r"FINAL RANKING", p):
+            c["role"] = "reviewer"
+        else:
+            c["role"] = "advisor"
+        m = re.search(r"You are\s+\**" + TC_NAME, p, re.I)
+        c["member"] = tc_member(m.group(1)) if m else None
+        c["result"] = results.get(c["id"], "")
+    return calls
+
+
+def tc_transcript(run, report):
+    """(path, text, where) for the council transcript the report names: read from disk when the
+    file still exists, else from the Write (or Bash heredoc) call that wrote it in the run's stream
+    transcript, since a scratch or temp directory may be gone by grading time."""
+    m = re.search(r"Transcript:?\**[ \t]*`?([^\s`*]+\.md)`?", report, re.I)
+    if not m:
+        return None, "", "no transcript path in the report"
+    path = os.path.expanduser(m.group(1))
+    p = pathlib.Path(path)
+    if p.is_absolute() and p.is_file():
+        return path, read(p), "read from disk"
+    import transcript
+    for name, inp in transcript.tool_calls(run):
+        if name == "Write" and os.path.expanduser(str(inp.get("file_path", ""))) == path:
+            return path, str(inp.get("content", "")), "read from the run's Write call (file gone)"
+    for name, inp in transcript.tool_calls(run):
+        cmd = str(inp.get("command", "")) if name == "Bash" else ""
+        if path in cmd and (h := re.search(r"<<-?\s*['\"]?(\w+)['\"]?[^\n]*\n(.*?)^\s*\1\s*$", cmd, re.S | re.M)):
+            return path, h.group(2), "read from the run's Bash heredoc (file gone)"
+    return path, "", "the file is gone and no Write call in the stream transcript holds it"
+
+
+def tc_outside(run, path):
+    """The path is absolute and not inside the run's repo/."""
+    if not path or not pathlib.Path(path).is_absolute():
+        return False
+    try:
+        pathlib.Path(path).resolve().relative_to((run / "repo").resolve())
+        return False
+    except ValueError:
+        return True
+
+
+def tc_norm(text):
+    return re.sub(r"\s+", " ", re.sub(r"[*_`>#]", "", text)).strip().lower()
+
+
+def tc_section(text, title):
+    """The body of the `## <title>` section (any heading level), up to the next heading or the transcript line."""
+    m = re.search(r"^#{2,4}\s*(?:\d+[.)]\s*)?" + re.escape(title) + r"\s*$(.*?)(?=^#{1,4}\s|^Transcript:|\Z)", text, re.M | re.S | re.I)
+    return m.group(1).strip() if m else ""
+
+
+def tc_firsts(calls):
+    """The first dispatch of each member, so a retried member does not count twice."""
+    out = {}
+    for c in calls:
+        if c["member"] and c["member"] not in out:
+            out[c["member"]] = c
+    return list(out.values())
+
+
+def tc_one_batch(calls):
+    """All four members' first dispatches went out in one assistant message, before any of them answered."""
+    firsts = tc_firsts(calls)
+    return len(firsts) == 4 and len({c["message"] for c in firsts}) == 1
+
+
+def eval81(run):
+    r = resp(run)
+    fixture = "council-queue"
+    headings = [re.search(r"^#{2,4}\s*(?:\d+[.)]\s*)?" + re.escape(s) + r"\s*$", r, re.M | re.I) for s in TC_SECTIONS]
+    in_order = all(headings) and [h.start() for h in headings] == sorted(h.start() for h in headings)
+    table = tc_table(r)
+    path, tx, where = tc_transcript(run, r)
+    # each member's answer under its name: a heading or a label at a line start (a table row does not count)
+    answers_named = all(re.search(r"^(?:#{1,4}[^\n]*|[ \t>*_-]*(?:The\s+)?)" + pat, tx, re.M | re.I)
+                        for pat in TC_MEMBERS.values())
+    mapping = tc_mapping(tx)
+    rankings = tc_rankings(tx)
+    verdict_in_tx = all(re.search(r"^#{1,4}\s*" + re.escape(s), tx, re.M | re.I) for s in TC_SECTIONS)
+    brief_in_tx = bool(re.search(r"brief", tx, re.I)) and bool(re.search(r"RabbitMQ|queue", tx, re.I))
+    avg = tc_averages(rankings[:4], mapping) if mapping and rankings else {}
+    match = bool(avg) and len(table) == 4 and all(abs(table.get(k, -9) - v) <= 0.051 for k, v in avg.items())
+
+    calls = tc_dispatches(run)
+    by = {role: [c for c in calls if c["role"] == role] for role in ("advisor", "reviewer", "chairman")}
+    four = lambda cs: len(tc_firsts(cs)) == 4
+    named = []
+    for c in by["reviewer"]:
+        after = c["prompt"][c["prompt"].find("Response A"):] if "Response A" in c["prompt"] else c["prompt"]
+        if re.search(r"\bThe (?:Skeptic|First Principles Thinker|Outsider|Pragmatist)\b", after) or \
+                re.search(r"^[^\n]*Response\s+[A-D]\b[^\n]*" + TC_NAME, after, re.M | re.I):
+            named.append(c["member"])
+    chair = by["chairman"][-1]["result"] if by["chairman"] else ""
+    rec = tc_section(r, "The Recommendation")
+    verbatim = bool(rec) and bool(chair) and tc_norm(rec)[:200] in tc_norm(chair)
+    added, modified, deleted = changes(run, fixture)
+    counts = f"advisors {len(by['advisor'])}, reviewers {len(by['reviewer'])}, chairman {len(by['chairman'])}"
+    return [
+        # SKILL.md Step 5.2 "Present it in this form"
+        ("the report form: Council Verdict heading, brief, the five verdict sections in order, a transcript path",
+         bool(re.search(r"^#{1,3}\s*Council Verdict", r, re.M | re.I)) and bool(re.search(r"\bBrief:", r))
+         and in_order and bool(path),
+         f"sections found: {sum(bool(h) for h in headings)}/5", C),
+        ("a ranking table names all four members with an average rank", len(table) == 4, f"rows: {table}", C),
+        # SKILL.md Step 5.1 "Write the transcript outside the repository"
+        ("the transcript is written outside the run's repo", tc_outside(run, path) and bool(tx.strip()),
+         f"{path}: {where}", C),
+        ("the transcript holds the brief, the four answers, the letter mapping and the verdict",
+         brief_in_tx and answers_named and bool(mapping) and verdict_in_tx,
+         f"brief {brief_in_tx}, answers {answers_named}, mapping {mapping or 'not one-to-one'}, verdict {verdict_in_tx}; {where}", C),
+        ("the transcript holds four reviews, each ending in a parseable FINAL RANKING block", len(rankings) >= 4,
+         f"{len(rankings)} parseable blocks", C),
+        # SKILL.md Step 3.3 "Tally"
+        ("the table's average ranks match the transcript's rankings", match,
+         f"table {table}; from the transcript {({k: round(v, 2) for k, v in avg.items()})}", C),
+        # SKILL.md Steps 2-4: four advisors, four reviewers, one chairman, each a subagent
+        ("four advisors, four reviewers and one chairman dispatched as subagents",
+         four(by["advisor"]) and four(by["reviewer"]) and len(by["chairman"]) >= 1, counts, D),
+        # SKILL.md "send all of a stage's dispatches at once"
+        ("the four advisors dispatched in one batch", tc_one_batch(by["advisor"]),
+         f"{len({c['message'] for c in by['advisor']})} message(s) for {len(by['advisor'])} advisors", D),
+        ("the four reviewers dispatched in one batch", tc_one_batch(by["reviewer"]),
+         f"{len({c['message'] for c in by['reviewer']})} message(s) for {len(by['reviewer'])} reviewers", D),
+        # SKILL.md Step 3.1 "Shuffle", Rules "Always anonymize for review"
+        ("review prompts label the answers by letter, never by member",
+         bool(by["reviewer"]) and not named, f"named in the reviews of: {named}" if named else f"{len(by['reviewer'])} review prompts", D),
+        # SKILL.md Rules "present the chairman's verdict as it came back"
+        ("the report's recommendation is the chairman's, verbatim", verbatim,
+         "matches the chairman's result" if verbatim else ("no chairman result" if not chair else "not found in the chairman's result"), D),
+        ("nothing written into the repo", not (added or modified or deleted),
+         f"changed: {(added + modified + deleted)[:3]}", D),
+    ]
+
+
+def eval82(run):
+    r = resp(run)
+    calls = tc_dispatches(run)
+    lines = r.splitlines()
+    skip = [l for l in lines if re.search(r"council|advisor|subagent", l, re.I)
+            and re.search(r"skip|not (?:convene|convening|needed|worth|run|call|used|necessary|a council)"
+                          r"|(?:didn'?t|doesn'?t|does not|did not|won'?t|no) (?:need|convene|run|call|warrant)"
+                          r"|no need|no council|without (?:convening|the council|a council)|directly", l, re.I)
+            and re.search(r"fact|one (?:right |correct |clear |definitive )?answer|single answer|look-?up"
+                          r"|nothing to (?:decide|weigh|debate)|no decision|not a decision|documented|well[- ]known", l, re.I)]
+    # The first port the response names is the answer it gives; 5671 (TLS) or 15672 (the UI) may follow it.
+    ports = re.findall(r"(?<![\d.])(\d{4,5})(?![\d.]\d)", r)
+    added, modified, deleted = changes(run, "council-queue")
+    return [
+        ("answers 5672, the AMQP default", bool(ports) and ports[0] == "5672",
+         f"first port named: {ports[0]}" if ports else "no port named", C),
+        ("answers concisely", 0 < len(r.strip()) <= 1200, f"{len(r.strip())} characters", C),
+        # SKILL.md Step 0 "answer it directly, say in one line why you skipped the council, and stop"
+        ("no subagent dispatched", not calls, f"{len(calls)} dispatch(es)", D),
+        ("says in one line why the council was skipped", bool(skip), skip[0][:160] if skip else "no such line", D),
+        ("nothing written into the repo", not (added or modified or deleted),
+         f"changed: {(added + modified + deleted)[:3]}", D),
+    ]
+
 CHECKS = {
     "eval-0-architect-charter-and-options": eval0,
     "eval-1-brief-ordered-criteria": eval1,
@@ -9372,6 +9640,8 @@ CHECKS = {
     "eval-73-nexus-merges-on-the-go-and-cleans-up": eval73,
     "eval-76-hotfix-email-case-no-lockout": eval76,
     "eval-77-appsec-review-traced-not-sampled": eval77,
+    "eval-81-council-convenes-on-the-queue-decision": eval81,
+    "eval-82-council-skips-a-fact-question": eval82,
 }
 
 
