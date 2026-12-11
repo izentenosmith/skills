@@ -18,7 +18,6 @@
       "skills": [
         "./containers",
         "./database",
-        "./decisions",
         "./development",
         "./infrastructure",
         "./memory",

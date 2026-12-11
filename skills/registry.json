@@ -320,38 +320,6 @@
       ]
     },
     {
-      "name": "the-council",
-      "family": "decisions",
-      "path": "skills/decisions/the-council/SKILL.md",
-      "purpose": "Convenes a council of four independent subagents with fixed thinking styles (Skeptic, First Principles Thinker, Outsider, Pragmatist) to pressure-test a decision, then runs an anonymized peer review with rankings and a fresh chairman's verdict.",
-      "owner": "izentenosmith",
-      "dependencies": {
-        "copied_from": {},
-        "scripts": []
-      },
-      "last_eval": "2026-12-11",
-      "evals": [
-        {
-          "eval": "eval-81-council-convenes-on-the-queue-decision",
-          "id": 81,
-          "iteration": "iteration-83",
-          "n": 3,
-          "date": "2026-12-11",
-          "delta_mean": 1.0,
-          "cap_mean": 1.0
-        },
-        {
-          "eval": "eval-82-council-skips-a-fact-question",
-          "id": 82,
-          "iteration": "iteration-83",
-          "n": 3,
-          "date": "2026-12-11",
-          "delta_mean": 1.0,
-          "cap_mean": 1.0
-        }
-      ]
-    },
-    {
       "name": "acceptance-tests",
       "family": "development",
       "path": "skills/development/acceptance-tests/SKILL.md",
@@ -1189,6 +1157,38 @@
           "iteration": "iteration-49",
           "n": 3,
           "date": "2026-11-18",
+          "delta_mean": 1.0,
+          "cap_mean": 1.0
+        }
+      ]
+    },
+    {
+      "name": "the-council",
+      "family": "operations",
+      "path": "skills/operations/the-council/SKILL.md",
+      "purpose": "Convenes a council of four independent subagents with fixed thinking styles (Skeptic, First Principles Thinker, Outsider, Pragmatist) to pressure-test a decision, then runs an anonymized peer review with rankings and a fresh chairman's verdict.",
+      "owner": "izentenosmith",
+      "dependencies": {
+        "copied_from": {},
+        "scripts": []
+      },
+      "last_eval": "2026-12-11",
+      "evals": [
+        {
+          "eval": "eval-81-council-convenes-on-the-queue-decision",
+          "id": 81,
+          "iteration": "iteration-83",
+          "n": 3,
+          "date": "2026-12-11",
+          "delta_mean": 1.0,
+          "cap_mean": 1.0
+        },
+        {
+          "eval": "eval-82-council-skips-a-fact-question",
+          "id": 82,
+          "iteration": "iteration-83",
+          "n": 3,
+          "date": "2026-12-11",
           "delta_mean": 1.0,
           "cap_mean": 1.0
         }
