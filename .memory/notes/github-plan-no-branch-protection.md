@@ -3,7 +3,7 @@ name: github-plan-no-branch-protection
 description: main is protected by an active ruleset since the repo went public on 2026-11-20; before that, private on GitHub Free, the ruleset was only a record. Auto-merge is still off
 type: fact
 source: gh api repos/izentenosmith/skills/rulesets, .github/rulesets/main.json, user 2026-11-20
-verified: 2026-11-21
+verified: 2026-12-11
 volatility: high
 ---
 
@@ -16,8 +16,16 @@ blocks a merge, and a direct push to `main` is refused.
 
 On 2026-12-11 the two Python jobs were renamed from "harness tests (python …)" to "tests (python …)"
 when the harness folder was removed. A renamed required check never reports under its old name, so
-every PR waits until the owner re-applies the file with `gh api -X PUT
-repos/izentenosmith/skills/rulesets/25805362 --input .github/rulesets/main.json`.
+every PR waits until the ruleset is re-applied. That was done on 2026-12-11, before #59 merged.
+
+**Re-apply from the live ruleset, or check the file matches it first.** The live ruleset carries
+fields GitHub adds that the file did not: `require_extra_approval_for_unattributed_changes: true` and
+`required_reviewers: []` under `pull_request`. A `PUT` of a file without them could reset the first.
+On 2026-12-11 the rename was applied by fetching the live ruleset, changing only the two check
+names and sending that back; #62 then synced `.github/rulesets/main.json` to the live ruleset field
+for field. Before the next `PUT --input .github/rulesets/main.json`, diff the file against
+`gh api repos/izentenosmith/skills/rulesets/25805362` (name, target, enforcement, conditions,
+bypass_actors, rules) and bring any new live field into the file first.
 
 Still true: `allow_auto_merge` is `false` in the repo settings, so `gh pr merge --auto` fails;
 merge by hand once the checks are green. The classic branch-protection endpoint
