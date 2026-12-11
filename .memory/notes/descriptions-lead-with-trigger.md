@@ -3,7 +3,7 @@ name: descriptions-lead-with-trigger
 description: A description that opens with a list of capabilities lets Sonnet answer conversational questions inline; lead with when to use it
 type: gotcha
 source: evals/trigger/cases.json, skills/database/dbarchitect/SKILL.md
-verified: 2026-11-21
+verified: 2026-12-11
 volatility: high
 ---
 

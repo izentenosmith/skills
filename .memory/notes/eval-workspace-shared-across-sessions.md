@@ -3,7 +3,7 @@ name: eval-workspace-shared-across-sessions
 description: Several sessions write into the one eval workspace at once; run.py --iteration N does not check that another run already owns N, and a grade in one branch rewrites grading files another branch records
 type: gotcha
 source: skills-workspace/iteration-60 and iteration-60-run.log, iteration-49/eval-47, session 2026-11-21
-verified: 2026-11-21
+verified: 2026-12-11
 volatility: high
 ---
 

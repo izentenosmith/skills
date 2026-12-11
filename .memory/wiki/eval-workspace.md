@@ -2,7 +2,7 @@
 name: eval-workspace
 description: The eval workspace (../skills-workspace) — where every run lives, which iterations still exist, and how evals/benchmark.md is updated from it
 type: entity
-verified: 2026-11-18
+verified: 2026-12-11
 volatility: high
 ---
 
@@ -21,13 +21,13 @@ out superseded re-runs.
 
 **Traps.**
 - **`iteration-1` to `iteration-36` are gone.** The user deleted them on 2026-11-12 to free disk
-  space, on purpose. The workspace held `iteration-37` to `iteration-48` on 2026-11-18. For evals
-  not re-run since, the recorded rows are the only record. `aggregate.py --record` over the curated
-  list would write a benchmark with only the re-run evals and silently drop every other row.
-  **Avoid by:** aggregating the new iterations without `--record`, then replacing only the
-  re-scored evals' rows in `evals/benchmark.md` and their entries in `evals/scores.json`, and
-  recomputing the two overall lines from the table.
-- Old iterations may be deleted again. Check which folders exist before any rebuild.
+  space, on purpose. No recorded row depends on them any more: iteration 49 re-ran evals 0–58, and
+  every row now comes from iteration 48 or later, so `aggregate.py --record` over the curated list
+  rebuilds the whole benchmark. The list, and how to record from a scratch tree, are in
+  [[benchmark-recorded-from-iteration-49]].
+- Old iterations may be deleted again. Check which folders exist before any rebuild; if one the list
+  needs is gone, replace the re-scored rows by hand instead of recording.
+- The workspace is shared by every session in this repo: [[eval-workspace-shared-across-sessions]].
 
-**Sources.** `evals/run.py::main`, `evals/aggregate.py`, `evals/README.md`, user 2026-11-12. Absorbed
+**Sources.** `evals/run.py::main`, `evals/aggregate.py`, `evals/README.md`, user 2026-11-12, commits 636aa21 and 3ea15e9 (records over the list). Absorbed
 the notes eval-workspace, benchmark-from-curated-list and eval-iterations-1-36-missing.

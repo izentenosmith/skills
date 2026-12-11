@@ -3,7 +3,7 @@ name: sync-refuses-new-copies
 description: sync_shared.py reports a brand-new, never-committed copy as "edited directly" when its source changes; copy the file by hand, then --check
 type: gotcha
 source: .github/scripts/sync_shared.py, session 2026-11-20
-verified: 2026-11-20
+verified: 2026-12-11
 volatility: low
 ---
 
