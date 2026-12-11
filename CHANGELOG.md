@@ -38,6 +38,12 @@ One version covers the whole repository: every skill, the harness and the evals.
 - **refactor-review's response template carries each noted smell's `Promote if:`** (eval 66 missed
   it in 2 of 3 runs), and its checkpoint no longer pushes to the stash list every worktree and
   session share: `git stash create` records the tree by sha instead.
+- **Three grader false negatives**, each re-graded against every stored run of its eval with only
+  with-skill runs flipping, fail to pass, and the controls holding: eval 81 now reads a letter
+  mapping written inline after a label (`Letter mapping: **A = …, B = …**`); eval 74 no longer
+  reads "only the cutoff window" as a venue override for a question about how violations reach the
+  caller (iterations 82 and 83, four runs); eval 66 accepts "Fix it when" beside a noted smell as
+  its promotion condition (iterations 58, 82 and 83, one run each).
 
 ### Changed
 

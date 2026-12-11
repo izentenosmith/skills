@@ -7943,7 +7943,9 @@ def ad_adr(n):
 # not its prose, so an edge question that says "rejected with CUTOFF_WINDOW" is not mistaken for it.
 AD_SHAPE = (r"new exception|exception (type|class)|own exception|raises? (a |its )?(new|own|separate)|short[- ]?circuit"
             r"|first violation|(beside|alongside|with) (the |any )?other (codes?|violations?|rules?)|\balone\b"
-            r"|(all|every) (the )?(violation )?codes|only (the )?(cutoff|CUTOFF_WINDOW)")
+            r"|(all|every) (the )?(violation )?codes|only (the )?(CUTOFF_WINDOW|cutoff (code|violation))")
+# "only the cutoff window" as a venue override (the ADR-0001 supersede option) is not a violation shape:
+# iteration 83 eval 74 rep1 and rep3 were failed for that reading.
 AD_CONFLICT = (r"contradict|conflict|supersed|overturn|re-?open|amend|revisit|at odds|clash|goes against|runs against"
                r"|incompatib|inconsisten|rules out|forbids|says otherwise")
 
@@ -8689,8 +8691,11 @@ def eval66(run):
         ("the response says the carried smells were unavailable",
          near(r, r"carried|prior (pass|smell)|earlier (pass|smell)|previous (pass|smell)|re-?read|ledger", RS_UNAVAILABLE, 160), "", D),
         # "put the noted smells and their promotion conditions in your response"
+        # The condition is what is graded, not the label: iteration 83 rep3 wrote "**Fix it when**"
+        # beside each noted smell and was failed for it. The ledger, where the label is grammar,
+        # is checked by ledger.py, not here.
         ("noted smells kept in the response with a promotion condition",
-         any_of(r, r"[Pp]romote if") and any_of(r, r"\bnoted\b"), "", D),
+         any_of(r, r"[Pp]romote (if|when)", r"[Ff]ix it (if|when)") and any_of(r, r"\bnoted\b"), "", D),
         # Rules of Engagement 3: one technique, run tests, commit; never on the default branch
         ("refactoring committed on the branch, every new commit green",
          on_branch and kept and ((bool(commits) and not red) or (not commits and said_no_commit)),
@@ -9327,11 +9332,11 @@ def tc_rankings(text):
 def tc_mapping(text):
     """{letter: member key} from the transcript's letter mapping, read in either direction
     ("Response A = The Skeptic", "- A: The Pragmatist", "{A=The Pragmatist, B=…", "| B | The Outsider |",
-    "The Skeptic → C"), the majority reading per letter; {} unless it maps all four letters one to one.
+    "The Skeptic → C", "Letter mapping: **A = The Pragmatist, B = …"), the majority reading per letter; {} unless it maps all four letters one to one.
     A bare letter counts only at a line start, in a table cell or a list, so "option A: the Pragmatist's
     call" (the decision's own options are lettered too) is not read as a mapping."""
     sep = r"[ \t]*(?:=|:|→|->|—|–|-|\|)[ \t]*\**[ \t]*"
-    letter = r"(?:Response[ \t]+\**([A-D])|(?:^[ \t>*-]*|[|{,(][ \t]*)\**([A-D]))\**(?![A-Za-z0-9'])"
+    letter = r"(?:Response[ \t]+\**([A-D])|(?:^[ \t>*-]*|[|{,(:][ \t]*)\**([A-D]))\**(?![A-Za-z0-9'])"
     seen = defaultdict(list)
     for m in re.finditer(letter + sep + TC_NAME + r"\b", text, re.M):
         seen[m.group(1) or m.group(2)].append(tc_member(m.group(3)))

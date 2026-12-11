@@ -27,7 +27,12 @@ class Mapping(unittest.TestCase):
                      "the mapping was {A=The Pragmatist, B=The Skeptic, C=The Outsider, D=The First Principles Thinker}",
                      "| Letter | Member |\n|---|---|\n| A | The Pragmatist |\n| B | **The Skeptic** |\n| C | The Outsider |\n"
                      "| D | First Principles Thinker |\n",
-                     "The Pragmatist → A\nThe Skeptic → B\nThe Outsider → C\nThe First Principles Thinker → D\n"):
+                     "The Pragmatist → A\nThe Skeptic → B\nThe Outsider → C\nThe First Principles Thinker → D\n",
+                     # inline after a label, as iteration 83's eval 81 rep1 and rep2 wrote it
+                     "Letter mapping (shuffled): **A = The Pragmatist, B = The Skeptic, C = The Outsider, "
+                     "D = The First Principles Thinker.**\n",
+                     "Letter mapping (random shuffle): **A = Pragmatist, B = Skeptic, C = Outsider, "
+                     "D = First Principles Thinker**\n"):
             self.assertEqual(grade.tc_mapping(text), WANT, text)
 
     def test_the_decisions_own_options_are_not_a_mapping(self):
