@@ -3,7 +3,7 @@ name: benchmark-recorded-from-iteration-49
 description: The benchmark's rows come from iteration 49 (a full re-run), with eval 59 from 48, the development evals 0–5, 27, 58, 60–63 from 55 64–75 from 57, and nine evals from 58; --record over 48, 49, 50, 55, 56, 57, 58, filtered 60, 62, 70 is complete
 type: fact
 source: evals/benchmark.md, evals/scores.json, evals/aggregate.py, session 2026-11-19
-verified: 2026-12-10
+verified: 2026-12-11
 volatility: high
 ---
 
@@ -37,3 +37,7 @@ Since 2026-12-10 the 24 development rows (evals 0–5, 27, 58, 60–75) come fro
 baseline the row used before. The record is `--record` over 48, 49, 50, 55, 56, 57, 58, filtered 60,
 62, 70, 80, 81 and 82 (81 holds evals 76–80), 81 rows. `iteration-82/uncut-check/` holds eval 74 re-run
 on architect-deep-dive's uncut text; aggregate.py skips it.
+
+Since 2026-12-11 eval 15 (the removed harness's closing loop) is retired, and aggregate.py skips any
+eval folder whose eval is no longer in `evals/evals.json`, so the same `--record` list gives 80 rows;
+re-recorded from a scratch tree of symlinks, only eval 15's two rows and the saturated count moved.

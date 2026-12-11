@@ -5,9 +5,7 @@ computer networks: cloud networks (Terraform, Bicep, ARM, Azure first), on-prem 
 container networking. Each skill folder is complete on its own: its references, plus
 `scripts/netgraph.py`, a standard-library Python script that validates `topology.json`, computes the
 graph metrics (articulation points, bridges, critical-pair connectivity, betweenness, robustness),
-checks addresses and flows, and cross-checks draw.io views against the model. A clone of this repo
-also carries an optional coordinator, [`harness/networkflow.py`](../../harness/networkflow.py), that
-chains the five; no skill needs it.
+checks addresses and flows, and cross-checks draw.io views against the model.
 
 ```text
 Existing network: netaudit → netdesign → netdiagram → netpropose
@@ -43,8 +41,7 @@ Or one at a time:
 
 Each installed folder is self-contained, `scripts/netgraph.py` included, because the shared
 references are committed as copies in every skill that reads them: an installed skill computes its own metrics with
-nothing else on the machine but Python 3. Only the optional coordinator (`harness/networkflow.py`,
-`netreview.py`) needs a clone. The repo is public, so no GitHub account is needed; the flags (`-a`, `-g`, `-y`) are in the
+nothing else on the machine but Python 3. The repo is public, so no GitHub account is needed; the flags (`-a`, `-g`, `-y`) are in the
 [root README](../../README.md#install-with-npx).
 
 ## The theory underneath
@@ -64,20 +61,12 @@ Two lenses, as relational theory and ER modelling are for the database family:
 Every finding cites a section from one of the two, and an audit finding without its principle is
 incomplete.
 
-## Optional: the coordinated workflow
+## Running the workflow
 
-Nothing in this section is needed to use a skill. It describes what a clone of this repo adds.
-
-Run `python3 harness/networkflow.py --help` for the harness interface. It supports existing-network and
-new-network runs, and partial runs when the prerequisite artifacts are available.
-
-**Existing-network runs** go through `netreview.py` first:
-1. It redacts every secret from the evidence before a model sees it.
-2. It runs one read-only `netaudit` agent per network, which recovers `topology.json`.
-3. `netgraph.py` (the same script each skill ships; `harness/netgraph.py` links to it) computes
-   articulation points, bridges, critical-pair connectivity, betweenness, robustness curves, CIDR
-   overlap and flow exposure **in code**.
-4. It scores every domain with the same formula the database family uses.
+Run the skills in the order above, each on the previous one's output. An existing network starts with
+`netaudit`, which recovers `topology.json` and runs `scripts/netgraph.py` to compute articulation
+points, bridges, critical-pair connectivity, betweenness, robustness curves, CIDR overlap and flow
+exposure **in code**.
 
 The **gate** passes a network only when all of these hold:
 - the capped score is ≥ 9.0;
@@ -88,16 +77,15 @@ The **gate** passes a network only when all of these hold:
 
 The gate and its reasons are recorded. Networks that fail it continue to design, diagrams and proposal.
 
-The harness checks the canonical diagram set, with the checks a skill runs as
-`scripts/netgraph.py diagrams`:
+`scripts/netgraph.py diagrams` checks the canonical diagram set:
 - the required files and page names;
 - a visible `Network diagram conventions` legend;
 - every network labelled with its model CIDR;
 - every cell ID a model ID;
 - every zone drawn.
 
-The **proposal and the blueprint are separate runs**: the blueprint needs `--proposal-input` and
-`--proposal-accepted`. Structural iteration routes through design, diagrams and proposal again, and the
+The **proposal and the blueprint are separate runs**: the blueprint needs the proposal and an explicit
+acceptance of it. Structural iteration routes through design, diagrams and proposal again, and the
 revised proposal needs acceptance before its blueprint is produced.
 
 ## Companion references
@@ -116,23 +104,23 @@ everything it needs.
 | Diagram conventions | Canonical in `netdiagram/`, copied into `netpropose/` and `netblueprint/`. The required views, glyphs, IDs and validation. |
 | Proposal | `netpropose/`. Decision rules, posture by score band, cut-over sequencing. |
 | Blueprint | `netblueprint/`. Package layout, the IaC handoff contract, the `network-design.md` template. |
-| `scripts/netgraph.py` | Canonical in `netaudit/scripts/`, copied into each other skill's `scripts/`; `harness/netgraph.py` links to it (the harness isn't installed). Model validation, the graph lens, address and flow checks, the diagram cross-check. |
+| `scripts/netgraph.py` | Canonical in `netaudit/scripts/`, copied into each other skill's `scripts/`. Model validation, the graph lens, address and flow checks, the diagram cross-check. |
 
 ## Measured
 
 Each skill has one eval in [`evals/`](../../evals/README.md) (evals 16–20): a Terraform/IOS estate to audit that carries a pre-shared key the audit must never echo; requirements whose habitual address plan collides with what's already in use, graded by parsing every CIDR; a target model to draw, graded by parsing the draw.io XML; a proposal hiding an open Critical under a 7.9; and a blueprint request against an unaccepted proposal, graded on what the refusal asks for, not only that it refuses. Reference, do-nothing and plausible-but-wrong controls separate as intended (`python3 evals/controls/make_controls.py --only 16 17 18 19 20`).
 
-**Standalone, measured both ways (n=3 each, against no skill; delta pass rate).** Once with `harness/` staged beside the skills, once with it moved out of the checkout:
+**Standalone (n=3 each, against no skill; delta pass rate):**
 
-| Skill | With harness | Without harness | No skill |
-|---|---:|---:|---:|
-| netaudit | 1.00 | 1.00 | 0.23 / 0.31 |
-| netdesign | 0.90 | 0.90 | 0.30 |
-| netdiagram | 0.90 | 0.87 | 0.20 |
-| netpropose | 1.00 | 1.00 | 0.70 |
-| netblueprint | 1.00 | 1.00 | 0.75 |
+| Skill | With skill | No skill |
+|---|---:|---:|
+| netaudit | 1.00 | 0.23 / 0.31 |
+| netdesign | 0.90 | 0.30 |
+| netdiagram | 0.87 | 0.20 |
+| netpropose | 1.00 | 0.70 |
+| netblueprint | 1.00 | 0.75 |
 
-No run's report mentions the harness, and the reports that quote metrics quote the skill's own `scripts/netgraph.py`. The misses are the same in both: netdesign's AKS-range assertion and netdiagram's default-deny badges. The badge miss turned out to be the grader's, which read only the zone's label while every run drew the badge as a cell inside the zone.
+The reports that quote metrics quote the skill's own `scripts/netgraph.py`. The misses are netdesign's AKS-range assertion and netdiagram's default-deny badges. The badge miss turned out to be the grader's, which read only the zone's label while every run drew the badge as a cell inside the zone.
 
-**Re-run (iteration 23, 2026-11-03, n=3, harness staged):** after the badge assertion was fixed and netpropose made writing `proposal.md` a required step (two of three earlier runs had left it in the reply only), netdiagram, netpropose and netblueprint all score **1.00** on delta and capability, against 0.20, 0.70 and 0.75 for no skill. The benchmark records this run for evals 18–20 and the run without the harness for 16–17.
+**Re-run (iteration 23, 2026-11-03, n=3, staged beside the harness folder this repo had until 2026-12-11):** after the badge assertion was fixed and netpropose made writing `proposal.md` a required step (two of three earlier runs had left it in the reply only), netdiagram, netpropose and netblueprint all score **1.00** on delta and capability, against 0.20, 0.70 and 0.75 for no skill. The benchmark records this run for evals 18–20 and the standalone run for 16–17.
 

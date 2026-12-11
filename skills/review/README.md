@@ -25,19 +25,6 @@ pipeline. This family reviews *a change as it arrives*: a pull request, a branch
 | [concurrency-review](concurrency-review/SKILL.md) | The specialist for lens G. Shared state, check-then-act, atomicity, deadlock, async, pools, transactions, idempotency and delivery, distributed locks. Every scenario is an interleaving; CONFIRMED needs a reproduction. |
 | [review-retro](review-retro/SKILL.md) | After review. A retrievable record of one PR, and over many reviews: metrics by type, severity, lens and area (never by person), and checklist, rule and lint proposals for a human to approve. |
 
-## Running all of them on one PR
-
-[`harness/prreview.py`](../../harness/README.md#one-pull-request-through-every-review-skill--prreviewpy) runs
-the whole family on a single pull request: pr-prep's readiness pass, code-xray's script, peer-review's lens
-groups with test-review, concurrency-review and appsec routed in by what the diff touches, one verifier per
-candidate, the gap sweep, synthesis, and a report whose recommendation is computed by peer-review's rule.
-`--re-review` verifies the fixes, `--retro` writes the record, and `--post` leaves one COMMENT review. Every
-skill above still works on its own, in any agent, without it.
-
-```bash
-python3 harness/prreview.py --repo . --pr 482
-```
-
 ## Install
 
 ```bash

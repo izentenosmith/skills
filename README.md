@@ -12,7 +12,7 @@ Inspired by [mattpocock/skills](https://github.com/mattpocock/skills), [peterpme
 
 The [skill registry](skills/REGISTRY.md) lists every skill's family, purpose, owner, version, dependencies and latest eval score; it is generated, so regenerate it with `python3 .github/scripts/registry.py` (CI fails when it is stale).
 
-Nine families of skills under `skills/` — the first three in the order work actually moves through them, then the database, the network, the infrastructure code and pipelines underneath, the security of every layer, the review of each change as it arrives, and the memory agents keep about the repository — plus a harness that runs the development pipeline's closing loop — and one pull request through every review skill — as code, and the evals that measure the skills.
+Nine families of skills under `skills/` — the first three in the order work actually moves through them, then the database, the network, the infrastructure code and pipelines underneath, the security of every layer, the review of each change as it arrives, and the memory agents keep about the repository — and the evals that measure the skills.
 
 ```
 skills/
@@ -25,7 +25,6 @@ skills/
   security/         review, design, propose   threatmodel · appsec · hardening
   review/           judge a change as it arrives   pr-prep · code-xray · peer-review · test-review · concurrency-review · review-retro
   memory/           remember what agents learn     repo-memory: install · capture · dream · audit
-harness/            the skills' rules as code: the closing loop, bug → PR, incident → post-mortem, DB and network audit → proposal
 evals/              seeded fixtures, scored assertions, the recorded benchmark
 ```
 
@@ -41,7 +40,7 @@ evals/              seeded fixtures, scored assertions, the recorded benchmark
 | **[review/](skills/review/README.md)** | [pr-prep](skills/review/pr-prep/SKILL.md) · [code-xray](skills/review/code-xray/SKILL.md) · [peer-review](skills/review/peer-review/SKILL.md) · [test-review](skills/review/test-review/SKILL.md) · [concurrency-review](skills/review/concurrency-review/SKILL.md) · [review-retro](skills/review/review-retro/SKILL.md) |
 | **[memory/](skills/memory/README.md)** | [repo-memory](skills/memory/repo-memory/SKILL.md) |
 
-The families are loosely coupled by design. `development` is a genuine pipeline where each stage checks the one before it; `containers` is an ordered pair (image, then stack) plus three skills for containers once they run — hardening, debugging, and Swarm; `operations` is a response chain — hotfix escalates to incident-fix, which hands its record to post-mortem — plus release-notes, which stands alone, and the tracker pair — ticket writes work items to Linear, Azure DevOps or Jira for every other skill, backlog shapes and orders them; `database` has seven independent skills — five of them coordinated by an optional harness, plus an architecture stage above them and a query review beside them — and `networking` has five coordinated the same way; `infrastructure` has two skills and `security` three, each running review → design → propose as modes of one skill; `review` has six skills around one change as it arrives from anyone — pr-prep before review, code-xray for what the history says, peer-review as the gate with test-review and concurrency-review as its specialists, review-retro after — and `harness/prreview.py` runs all of them on a single pull request; `memory` is one skill with four modes, whose dream keeps what agents learn about the repo true and small. Every skill also works entirely on its own.
+The families are loosely coupled by design. `development` is a genuine pipeline where each stage checks the one before it; `containers` is an ordered pair (image, then stack) plus three skills for containers once they run — hardening, debugging, and Swarm; `operations` is a response chain — hotfix escalates to incident-fix, which hands its record to post-mortem — plus release-notes, which stands alone, and the tracker pair — ticket writes work items to Linear, Azure DevOps or Jira for every other skill, backlog shapes and orders them; `database` has seven independent skills — five of them a workflow run in order, plus an architecture stage above them and a query review beside them — and `networking` has five run the same way; `infrastructure` has two skills and `security` three, each running review → design → propose as modes of one skill; `review` has six skills around one change as it arrives from anyone — pr-prep before review, code-xray for what the history says, peer-review as the gate with test-review and concurrency-review as its specialists, review-retro after; `memory` is one skill with four modes, whose dream keeps what agents learn about the repo true and small. Every skill also works entirely on its own.
 
 **The family directories are scaffolding for reading this repo, nothing more.** The agent never sees them — it selects on each `SKILL.md`'s frontmatter `description`. When you take a skill, you take the skill folder; see [How to use](#how-to-use).
 
@@ -94,7 +93,7 @@ A build that runs for hours crosses many context windows, and each new session s
 - **Nobody rediscovers the repo.** The nexus writes the test, build, start and smoke commands and the base branch's baseline once, and every session's brief carries them.
 - **Done is a list, not a feeling.** `increment.json` holds every requirement and user journey, all failing at the start. An entry passes only when its test is seen passing on the base branch after the merge, and the increment is done when the list says so, not when the PRs are merged.
 
-The details are in the [development README](skills/development/README.md#work-that-outlives-one-session), and [harness/](harness/README.md) runs the same flow headless.
+The details are in the [development README](skills/development/README.md#work-that-outlives-one-session).
 
 ### How much pipeline does this change need?
 
@@ -112,22 +111,6 @@ Two rules that make the tiering honest:
 - **Stages 6–7 don't get dropped** on anything touching data, money, permissions, or tenancy — regardless of how small the diff is. Those are the failures a green suite is worst at catching, and a two-line diff is perfectly capable of causing one.
 
 Stage numbers throughout the skills refer to position in the full pipeline, not to a requirement that all seven run.
-
-### Running the closing loop as code
-
-The loop's rules — read-only teardown, one verifier per finding, sticky refutations, one evidence re-run per INCONCLUSIVE, three iterations, a verdict that follows from what's open — are prose in the skills, which means the agent is both worker and referee. **[harness/](harness/README.md)** moves the referee into a program: `loop.py` drives refactor-review → devils-advocate → tyr-verdict (and tdd on NO-GO) through headless `claude -p` calls, enforces each rule in code, and keeps the ledger as an append-only log in a [strict grammar](harness/LEDGER.md) it can replay and resume from. `ledger.py` checks any ledger, including one the skills wrote by hand, and `brief.py` does the same for a brief.
-
-```bash
-python3 harness/loop.py --repo ../my-service --test-cmd ".venv/bin/python -m pytest -q"
-```
-
-`pipeline.py` goes one step further back: you work the design with architect-deep-dive, which writes the design to its own file under `.workflow/designs/`, and it runs the brief, the acceptance tests, tdd and that loop from there to GO or ESCALATED. It never approves a brief on its own: pass `--approve-brief`, or the run builds on the draft and says so in its report.
-
-```bash
-python3 harness/pipeline.py --repo ../my-service --design .workflow/designs/<file>.md --test-cmd ".venv/bin/python -m pytest -q"
-```
-
-The same folder holds three more: `fix.py` takes a bug report to a draft PR (the hotfix lane, or incident-fix's fix phase), `postmortem.py` turns a resolved incident log into a linted post-mortem with an owned follow-through, and the database and network workflow harnesses coordinate audit, design, diagram, and proposal stages. It's optional and Claude Code only; the skills don't depend on it.
 
 ---
 
@@ -187,7 +170,7 @@ It needs inputs you supply: a **date range for the git history** and whatever **
 
 ## database
 
-Seven independent skills. Five of them — audit to build — are coordinated by [`harness/dbworkflow.py`](harness/dbworkflow.py) when the user wants a full or partial workflow; `dbarchitect` sits above them and `dbquery` beside them, and the harness runs neither.
+Seven independent skills. Five of them — audit to build — form a workflow you run in order; `dbarchitect` sits above them and `dbquery` beside them.
 
 ```
 Which stores, which flows:    dbarchitect → (one dbdesign per relational system of record)
@@ -207,7 +190,7 @@ Running workload:  dbquery  (settles dbaudit's needs-data flags; index changes �
 | [dbbuild](skills/database/dbbuild/SKILL.md) | Generates reviewable DDL from an explicitly accepted proposal and its design; stops on an unaccepted proposal, mismatched inputs or an open structural decision. |
 | [dbquery](skills/database/dbquery/SKILL.md) | Reviews the SQL a system actually runs — query text, execution plans and workload statistics — for cost, wrong results, races and injection, with prescriptions weighed against the whole workload and a 0–10 score. |
 
-**The audit doesn't prescribe; design owns the model; proposal assembles the recommendation; dbbuild generates DDL only after proposal acceptance.** Conceptual ER diagrams use Barker notation throughout; relational diagrams keep table/key notation. The harness checks the required Barker page name/legend and diagram pair. The harness applies the 9.0 score threshold plus Critical/High, unused/copy, and unresolved needs-data ratio conditions. Structural iterations return through design, diagrams, and proposal before a revised proposal can be accepted for DDL generation. Skills remain independently usable outside the harness.
+**The audit doesn't prescribe; design owns the model; proposal assembles the recommendation; dbbuild generates DDL only after proposal acceptance.** Conceptual ER diagrams use Barker notation throughout; relational diagrams keep table/key notation. Structural iterations return through design, diagrams, and proposal before a revised proposal can be accepted for DDL generation. Each skill is independently usable.
 
 **The theory comes from the relational canon and its practitioners:** Codd; Date & Darwen (*The Third Manifesto*, *Database Explorations*); Silberschatz, Korth & Sudarshan; Ramakrishnan & Gehrke; Barker's CASE\*METHOD; Watt & Eng, Sharma et al. and Booth on design; Karwin's *SQL Antipatterns*; Winand's *SQL Performance Explained* and Faroult's *The Art of SQL*; Kleppmann's *Designing Data-Intensive Applications* and Petrov's *Database Internals*; and Obe & Hsu and Fontaine on PostgreSQL. Every term a finding cites is defined once in [theory.md](skills/database/dbaudit/theory.md), and its reference list says what each book contributes.
 
@@ -215,7 +198,7 @@ Running workload:  dbquery  (settles dbaudit's needs-data flags; index changes �
 
 ## networking
 
-Five independent skills. Each ships `scripts/netgraph.py`, a standard-library Python script that computes the graph metrics and the address, flow and diagram checks, so an installed skill needs nothing from this repo. A clone adds an optional coordinator, [`harness/networkflow.py`](harness/networkflow.py), for a full or partial workflow.
+Five independent skills. Each ships `scripts/netgraph.py`, a standard-library Python script that computes the graph metrics and the address, flow and diagram checks, so an installed skill needs nothing from this repo.
 
 ```
 Existing network: netaudit → netdesign → netdiagram (L3 + zones/flows [+ L1/L2]) → netpropose
@@ -231,7 +214,7 @@ Accepted proposal:                                                    netbluepri
 | [netpropose](skills/networking/netpropose/SKILL.md) | Assembles the recommendation, with cut-over sequencing, validation and rollback. |
 | [netblueprint](skills/networking/netblueprint/SKILL.md) | After acceptance, produces the final diagrams, a companion `network-design.md`, and the accepted `topology.json` for a separate IaC skill. Writes no IaC. |
 
-**Two lenses carry the theory:** computer networking (Kurose & Ross; Tanenbaum & Wetherall) and network science (Newman; Barabási) — articulation points, Menger connectivity, betweenness and percolation make "single point of failure" and "blast radius" computable, and each skill computes them with its own `scripts/netgraph.py`. The optional harness adds secret redaction before any model reads evidence, runs the same script, scores by the database family's formula, and gates on score, open Critical/High findings, critical-pair connectivity ≥ 2, the 🔬 ratio, and usage. Blueprints need an explicitly accepted proposal, in a separate run.
+**Two lenses carry the theory:** computer networking (Kurose & Ross; Tanenbaum & Wetherall) and network science (Newman; Barabási) — articulation points, Menger connectivity, betweenness and percolation make "single point of failure" and "blast radius" computable, and each skill computes them with its own `scripts/netgraph.py`. Blueprints need an explicitly accepted proposal, in a separate run.
 
 ---
 
@@ -275,7 +258,7 @@ hardening    is the platform locked down   identity · network · data · host �
 
 ## review
 
-Six skills for a change as it arrives — a pull request, a branch, a diff — rather than work you are building inside the pipeline. Each works alone; [`harness/prreview.py`](harness/README.md#one-pull-request-through-every-review-skill--prreviewpy) runs them all on one PR.
+Six skills for a change as it arrives — a pull request, a branch, a diff — rather than work you are building inside the pipeline. Each works alone.
 
 ```
 pr-prep ─► code-xray ─► peer-review ◄─ test-review · concurrency-review · appsec ─► re-review ─► review-retro
@@ -292,7 +275,7 @@ readiness  history      lenses, verify,   specialists for lenses K, G and L     
 | [concurrency-review](skills/review/concurrency-review/SKILL.md) | The specialist for peer-review's concurrency lens: shared state and lock scope, check-then-act, atomicity, deadlock, async pitfalls, pools, transactions and isolation, idempotency and at-least-once delivery, distributed locks, schedulers on many instances. Every finding's scenario is an interleaving; CONFIRMED needs a reproduction, re-run, because one green run proves nothing. |
 | [review-retro](skills/review/review-retro/SKILL.md) | After review: a retrievable record of one PR (decisions, final outcomes, deferrals without an issue, answers that belong in the code), and over many reviews, metrics by type, severity, lens and area — never by person — plus checklist, rule and lint proposals a human approves. Nothing is applied. |
 
-**The theory comes from six sources plus the built-in recipe:** *Best Kept Secrets of Peer Code Review* (the Cisco study), *Software Design X-Rays*, the *OWASP Code Review Guide* v2, *Clean Code*, Liddament's *Effective Code Review*, and *Rethinking Code Review in the Age of AI* (2026) — distilled into R1–R32 (peer-review), PP1–PP20 (pr-prep), X1–X22 (code-xray), TR1–TR22 (test-review), CR1–CR23 (concurrency-review) and RR1–RR17 (review-retro), and every finding cites one. **First run (n=3, 2026-11-03), out of 1.00 on delta:** peer-review **1.00** vs 0.29 with no skill, pr-prep **0.97** vs 0.31, code-xray **1.00** vs 0.40, test-review **1.00** vs 0.20, concurrency-review **1.00** vs 0.39, review-retro **1.00** vs 0.36 (re-run 2026-11-05 after it was made to stand alone, against a fresh baseline). Every eval is standalone: the run sees only the skill's own folder, with no harness and no sibling skills, as a single-skill install does. `harness/prreview.py` is tested against a stub model.
+**The theory comes from six sources plus the built-in recipe:** *Best Kept Secrets of Peer Code Review* (the Cisco study), *Software Design X-Rays*, the *OWASP Code Review Guide* v2, *Clean Code*, Liddament's *Effective Code Review*, and *Rethinking Code Review in the Age of AI* (2026) — distilled into R1–R32 (peer-review), PP1–PP20 (pr-prep), X1–X22 (code-xray), TR1–TR22 (test-review), CR1–CR23 (concurrency-review) and RR1–RR17 (review-retro), and every finding cites one. **First run (n=3, 2026-11-03), out of 1.00 on delta:** peer-review **1.00** vs 0.29 with no skill, pr-prep **0.97** vs 0.31, code-xray **1.00** vs 0.40, test-review **1.00** vs 0.20, concurrency-review **1.00** vs 0.39, review-retro **1.00** vs 0.36 (re-run 2026-11-05 after it was made to stand alone, against a fresh baseline). Every eval is standalone: the run sees only the skill's own folder, with no sibling skills, as a single-skill install does.
 
 ---
 
@@ -339,7 +322,7 @@ These carry no workflow of their own — the skill in the same folder links into
 | [loop-and-tracks](skills/development/tdd/loop-and-tracks.md) | tdd — the loop-back pass on remediation slices, and building as one track |
 | [targets](skills/development/devils-advocate/targets.md) | devils-advocate — what to trace on each of the ten attack-surface targets |
 | [special-findings](skills/development/tyr-verdict/special-findings.md) | tyr-verdict — the extra rules for a security finding and a weakened check |
-| ledger-format ([tdd](skills/development/tdd/ledger-format.md) · [refactor-review](skills/development/refactor-review/ledger-format.md) · [devils-advocate](skills/development/devils-advocate/ledger-format.md) · [tyr-verdict](skills/development/tyr-verdict/ledger-format.md) · [nexus](skills/development/nexus/ledger-format.md)) | the ledger's grammar and error codes — copies of [harness/LEDGER.md](harness/LEDGER.md) |
+| ledger-format ([tdd](skills/development/tdd/ledger-format.md) · [refactor-review](skills/development/refactor-review/ledger-format.md) · [devils-advocate](skills/development/devils-advocate/ledger-format.md) · [tyr-verdict](skills/development/tyr-verdict/ledger-format.md) · [nexus](skills/development/nexus/ledger-format.md)) | the ledger's grammar and error codes — refactor-review's is the source, the rest are copies |
 | [notes](skills/development/nexus/notes.md) · [contract](skills/development/nexus/contract.md) | nexus — the shared notes folder; the brief every sub-session gets |
 | [setup](skills/development/nexus/setup.md) · [tracks](skills/development/nexus/tracks.md) · [after-merge](skills/development/nexus/after-merge.md) | nexus — setting up an increment and starting sessions; a tree of sessions per track; merging, cleanup and the end of the increment |
 | [optimization](skills/containers/dockerfile/optimization.md) | dockerfile — base image trade-offs, layer order, cache mounts, secrets, signals |
@@ -477,7 +460,7 @@ Each skill carries its own copy of the dispatch contract it needs, so the folder
 
 ## Do they work?
 
-[`evals/`](evals/README.md) holds the harness that measures it — seeded fixtures with planted defects (a rule that ignores its config, and a vacuous test that hides it), scored assertions, and the recorded result in [evals/benchmark.md](evals/benchmark.md).
+[`evals/`](evals/README.md) holds what measures it — seeded fixtures with planted defects (a rule that ignores its config, and a vacuous test that hides it), scored assertions, and the recorded result in [evals/benchmark.md](evals/benchmark.md).
 
 Assertions are split: **capability** (does the stage do its job at all) from **delta** (does it do what the skill instructs). The headline is the **outcome gain**, capability with the skill minus capability without it: across the 80 evals with a baseline it is **+0.12** (1.00 vs 0.88), against an instruction-following (delta) gain of +0.47. A baseline that never read the skill fails most delta assertions by construction, so delta gain overstates what a skill adds; and 58 of the 80 baselines already pass every capability assertion, so those evals can only catch a regression on outcome ([evals/README.md](evals/README.md#capability-vs-delta)). The figures below predate this framing and quote delta first. The seven `development` stages were re-run on 2026-11-03, after the security material landed in them. Each eval ran three times with the skill and once against the pre-session baseline, 28 runs in all. tdd, refactor-review and devils-advocate were then fixed and evals 2–4 re-run the same way (12 runs). All seven were re-run on 2026-11-11 (28 runs) after save points, the brief's approval gate, the bar-itself attack surface and the ship checklist were added, and score **0.99 vs 0.15** on delta and **0.99 vs 0.95** on capability.
 
@@ -521,7 +504,7 @@ tdd's 0.78 came from the grader. Every run wrote a boundary test, but one put it
 
 ### Install as a Claude Code plugin
 
-All 43 skills install as one plugin, `izentenosmith-skills`, from the marketplace this repo declares in [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json). The plugin is the `skills/` folder alone: the [harness](harness/README.md) and the evals stay in a clone. On Claude Code 2.1.275 or later, one command in a session:
+All 43 skills install as one plugin, `izentenosmith-skills`, from the marketplace this repo declares in [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json). The plugin is the `skills/` folder alone: the evals stay in a clone. On Claude Code 2.1.275 or later, one command in a session:
 
 ```
 /plugin install izentenosmith-skills --marketplace izentenosmith/skills
@@ -690,7 +673,7 @@ Useful flags:
 
 `npx skills update` pulls newer versions of what you installed; `npx skills remove <name>` takes one out.
 
-The installer copies each skill folder whole, and every folder is self-contained: a reference doc several skills share is committed as a copy in each of them (see [Conventions](#conventions)), because the installer drops a symlink that leaves the skill folder. **It installs skills, not the [harness](harness/README.md)** — the Python orchestration in `harness/` (including `dbworkflow.py` and `networkflow.py`) needs a clone. The networking skills carry their one script, `scripts/netgraph.py`, inside each folder, and the development skills carry the checkers they run (`scripts/ledger.py`, `redgreen.py`, `brief.py`) the same way.
+The installer copies each skill folder whole, and every folder is self-contained: a reference doc several skills share is committed as a copy in each of them (see [Conventions](#conventions)), because the installer drops a symlink that leaves the skill folder. The networking skills carry their one script, `scripts/netgraph.py`, inside each folder, and the development skills carry the checkers they run (`scripts/ledger.py`, `redgreen.py`, `brief.py`) the same way.
 
 ### Pinning a version
 
@@ -773,16 +756,16 @@ Each family has its own README with more detail: [development](skills/developmen
 
 - **One skill per folder, and the folder stands alone.** Each folder contains a `SKILL.md` (the workflow) plus every reference doc it needs. **Copy any one folder into any project and it works** — no shared root docs, no reference doc outside its own folder. The only cross-folder links are the stage list and the handoff, which name the next skill; if it isn't installed, the prompt still tells you which one to run.
 - **Families are scaffolding, not structure.** The family directories under `skills/` exist to make this repo readable; the agent selects on the frontmatter `description` and never sees a folder name. A family install is just a list of skill names, and no skill depends on its family's path — so families are free to reorganize, and skills are free to cross-link between them.
-- **The harness is a layer, not a dependency.** `harness/` enforces the development pipeline's rules when you run it, and no skill needs it. The three checkers a stage runs on its own output (`ledger.py`, `redgreen.py`, `brief.py`) and the ledger grammar have their sources there and a committed copy in each skill folder that uses them. The grammar is the same one the skills write by hand — so a skill folder copied alone still produces a ledger the harness can check and resume.
+- **A stage checks its own output.** The development stages carry three checkers (`ledger.py`, `redgreen.py`, `brief.py`) and the ledger grammar in their own folders, so a skill folder copied alone still writes a ledger and a brief that any other stage can check.
 - **No installer of its own.** Skills go into a target repo one folder at a time — by name through the external `skills` CLI, or by copying. A family command is a list of names, not a managed set that stays in sync; this is still a shelf you take things off.
 - **Self-containment beats DRY here.** The dispatch contract and the seven-stage list are repeated across folders on purpose. That is real duplication with a real cost — change the pipeline's shape and you edit eight files — and it buys the thing that matters more: a folder you can paste anywhere. What the stages share word for word (`pipeline.md`, the ledger grammar) is one source with a synced copy per folder, below.
 - **Every `SKILL.md` carries frontmatter** (`name`, `description`) so the agent can decide relevance.
 - **Every skill carries a calibration tier and a stopping rule.** The tier says how much of the skill to run before starting; the stopping rule says when to stop, so a workflow with an open-ended quality goal terminates instead of iterating on taste.
 - **Skills cross-link** with relative Markdown links to compose into pipelines.
 - **Behavioral, not procedural** — skills describe *what* to achieve and let the agent figure out *how* against the live codebase. No hard-coded file paths or line numbers.
-- **A shared reference doc has one source and committed copies.** Some docs (and `netgraph.py`) serve several skills — among them the development pipeline's `pipeline.md` (what every stage shares: where questions go, what counts as an instruction, which commands may be run) and its checkers `scripts/ledger.py`, `scripts/redgreen.py` and `scripts/brief.py` with `ledger-format.md`, whose sources are in `harness/` — and each skill folder carries its own copy, because `npx skills add` installs one folder at a time and drops any symlink that leaves it. [`skills/shared.json`](skills/shared.json) maps each source to its copies, and its `_why` says, per source, why its skills can't point at the one file instead (CI fails on a source with no reason). Edit the source only, then run `python3 .github/scripts/sync_shared.py`, or install the pre-commit hook once per clone (`git config core.hooksPath .githooks`) and it syncs and stages the copies for you. CI fails if a copy drifts from its source; the script refuses to overwrite a copy that was edited directly and names the source the edit belongs in.
+- **A shared reference doc has one source and committed copies.** Some docs (and `netgraph.py`) serve several skills — among them the development pipeline's `pipeline.md` (what every stage shares: where questions go, what counts as an instruction, which commands may be run) and its checkers `scripts/ledger.py`, `scripts/redgreen.py` and `scripts/brief.py` with `ledger-format.md`, whose sources are refactor-review's ledger files, tdd's `redgreen.py` and agent-brief's `brief.py` — and each skill folder carries its own copy, because `npx skills add` installs one folder at a time and drops any symlink that leaves it. [`skills/shared.json`](skills/shared.json) maps each source to its copies, and its `_why` says, per source, why its skills can't point at the one file instead (CI fails on a source with no reason). Edit the source only, then run `python3 .github/scripts/sync_shared.py`, or install the pre-commit hook once per clone (`git config core.hooksPath .githooks`) and it syncs and stages the copies for you. CI fails if a copy drifts from its source; the script refuses to overwrite a copy that was edited directly and names the source the edit belongs in.
 - **A change starts from an observed failure.** [SCOPE.md](SCOPE.md) says what gets in and what gets cut: a failure seen in a real session, no new skill where existing ones compose, a description under 500 characters and a SKILL.md body under 375 lines and 3,700 words. Ideas already turned down, and why, are in [.out-of-scope/](.out-of-scope/README.md).
-- **CI checks structure, not quality.** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every PR and push to `main`, and calls no model. It checks every skill's frontmatter, that `skills/` has no symlinks and every shared copy matches its source, every relative link, and that `evals.json`, `grade.py` and the controls agree ([`check_repo.py`](.github/scripts/check_repo.py)). It also checks eval health: a skill with no eval fails, and a skill that changed since its last scored run gets a warning, found by comparing the skill's hash with the one its scored run recorded in [`evals/scores.json`](evals/scores.json) (see [Is a score still current?](evals/README.md#is-a-score-still-current)). It also runs `actionlint`, the harness unit tests on Python 3.13 and 3.14, and every eval control. Whether a skill *works* is still the job of a scored eval run. `main` is protected by the ruleset in [`.github/rulesets/main.json`](.github/rulesets/main.json), enforced by GitHub since the repo went public on 2026-11-20 (while it was private on GitHub Free the ruleset was only a record): changes arrive by pull request with all five CI checks green, no approving review is required, and nobody (admins included) can force-push or delete the branch. Auto-merge is switched off in the repo settings, so a green PR is still merged by hand. To re-apply it after editing, update the existing ruleset: `gh api -X PUT repos/izentenosmith/skills/rulesets/<id> --input .github/rulesets/main.json` (`gh api repos/izentenosmith/skills/rulesets` lists the id).
+- **CI checks structure, not quality.** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every PR and push to `main`, and calls no model. It checks every skill's frontmatter, that `skills/` has no symlinks and every shared copy matches its source, every relative link, and that `evals.json`, `grade.py` and the controls agree ([`check_repo.py`](.github/scripts/check_repo.py)). It also checks eval health: a skill with no eval fails, and a skill that changed since its last scored run gets a warning, found by comparing the skill's hash with the one its scored run recorded in [`evals/scores.json`](evals/scores.json) (see [Is a score still current?](evals/README.md#is-a-score-still-current)). It also runs `actionlint`, the unit tests of the eval tooling and of the scripts the skills ship on Python 3.13 and 3.14, and every eval control. Whether a skill *works* is still the job of a scored eval run. `main` is protected by the ruleset in [`.github/rulesets/main.json`](.github/rulesets/main.json), enforced by GitHub since the repo went public on 2026-11-20 (while it was private on GitHub Free the ruleset was only a record): changes arrive by pull request with all five CI checks green, no approving review is required, and nobody (admins included) can force-push or delete the branch. Auto-merge is switched off in the repo settings, so a green PR is still merged by hand. To re-apply it after editing, update the existing ruleset: `gh api -X PUT repos/izentenosmith/skills/rulesets/<id> --input .github/rulesets/main.json` (`gh api repos/izentenosmith/skills/rulesets` lists the id).
 
 ## License
 

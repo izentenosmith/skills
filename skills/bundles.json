@@ -17,7 +17,7 @@
    "skills": ["pr-prep", "code-xray", "peer-review", "test-review", "concurrency-review", "review-retro", "threatmodel", "appsec", "hardening", "container-hardening"],
    "placed": {
     "threatmodel": "the security design of what a change builds; without it, appsec takes design prompts that are not its own",
-    "appsec": "where peer-review's security lens escalates; harness/prreview.py brings it in at the PR tier",
+    "appsec": "where peer-review's security lens escalates, in PR-review tier",
     "hardening": "the security review of the hosts and cloud a change configures",
     "container-hardening": "the security review of the container layer a change touches"
    }

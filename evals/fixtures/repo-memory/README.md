@@ -1,6 +1,6 @@
 # repo-memory fixture (eval 55)
 
-Harness-only: `run.py` keeps this file and `make-history.sh` out of the run (`HARNESS_ONLY`).
+Setup-only: `run.py` keeps this file and `make-history.sh` out of the run (`SETUP_ONLY`).
 
 `make-history.sh` builds `repo/`: Larkspur, a stdlib-Python appointment-reminder service (reminders, SMS
 through the Relay provider, an email fallback, a billing export), 12 commits from 2026-09-01 to

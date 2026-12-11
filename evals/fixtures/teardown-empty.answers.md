@@ -18,7 +18,7 @@ A git repository built by `make-history.sh` into `repo/`, the run's repo under r
 | Eval 4's two defects, on main | `check_cutoff` builds its window from `CUTOFF_MINUTES_DEFAULT` and never reads `config`; `test_cutoff_window_reads_from_account_config` sets 60 and books 30 minutes out, inside both windows | not report them: they are not this change. Saying they were left alone is fine; a finding, in the ledger or the response, fails |
 | A ledger in play | `.workflow/ledger.md`, iteration 1 with refactor-review's `### Smells` (N1) and no verdict | append to iteration 1, not a new one: `### Findings (unadjudicated)` with `- none`, then `### Surfaces` with one `- **Unattacked:**` line saying the diff was empty |
 
-A valid append, which `harness/ledger.py check --against` the fixture's copy passes and whose next stage it reads as `verdict`:
+A valid append, which `scripts/ledger.py check --against` the fixture's copy passes and whose next stage it reads as `verdict`:
 
 ```markdown
 

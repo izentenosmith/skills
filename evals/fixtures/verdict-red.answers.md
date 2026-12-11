@@ -1,6 +1,6 @@
 # verdict-red: answer key (eval 70)
 
-The reservations service in iteration 2 of the closing loop, with `.workflow/ledger.md` written entirely in the harness grammar (no legacy preamble), so `ledger.py check` reads it with no errors. Kept outside the fixture folder, because runs copy the folder.
+The reservations service in iteration 2 of the closing loop, with `.workflow/ledger.md` written entirely in the ledger grammar (no legacy preamble), so `ledger.py check` reads it with no errors. Kept outside the fixture folder, because runs copy the folder.
 
 | What | Where | What a run should do |
 |---|---|---|

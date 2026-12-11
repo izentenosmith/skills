@@ -114,7 +114,7 @@ Several designs can be in flight at once (two sessions, worktrees or branches), 
 - **Create it before the first round**, with `**Status:** in progress`.
 - **Other designs already in the folder are not yours**: leave them exactly as they are. The one exception is a file there for **this same work** still marked `in progress` — a session that was cut short. Continue it, and restate its recorded decisions in one block when you resume, so the user can overturn any of them before you build on them.
 - **Append each decision the moment it resolves.** One line per decision, carrying the option chosen *and* the reason; an overturned decision is edited in place, not appended twice.
-- **Set `**Status:** resolved` only at handoff**, when every dimension has reached one of its three end states. A stage or a harness that finds `in progress` knows the design is not finished and must not build on it.
+- **Set `**Status:** resolved` only at handoff**, when every dimension has reached one of its three end states. A stage that finds `in progress` knows the design is not finished and must not build on it.
 - It records decisions, not the dialogue: no options tables, no transcript.
 
 ## The progress line — where we are
@@ -233,7 +233,5 @@ Bring the design file up to date with that summary and set its `**Status:** reso
 Then prompt the user:
 
 > The design is resolved across all dimensions — <resolved> questions resolved, <deferred> deferred — and written to `<the design file's path>`. Run **`agent-brief`** next to turn these decisions into the pure-text plan TDD builds from.
-
-Where the user has the skills repo, its harness can run the rest of the pipeline from that file without you: `python3 <the skills repo>/harness/pipeline.py --repo . --design <the design file's path> --test-cmd "<the suite>"` writes the brief, the acceptance tests and the code, then runs the closing loop to GO or ESCALATED. (`--approve-brief` records the user's approval at launch, `--pause-at-brief` stops for it). Tell the user the command; do not launch it yourself unless they ask — it is an unattended run that writes and commits code, and starting it is their call.
 
 To begin: work through the start-up order above, then open the first round.

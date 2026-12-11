@@ -7,7 +7,7 @@ description: Turns resolved design decisions into the pure-text build plan TDD e
 
 An agent brief is the authoritative **build plan** for a feature or fix: **pure text** — a structured plan, not code and not a code change. It is the contract the TDD stage executes: read top-to-bottom, its acceptance criteria are already a red→green build order.
 
-**Write it to `.workflow/brief.md`** in the repo being worked on, not just into the conversation. Every later stage reads it, the harness parses it, and a subagent can only be pointed at a path; a plan that exists only in scrollback stops being authoritative around a loop's second iteration. (Writing a plan file is not a code change — the rule against emitting code stands.)
+**Write it to `.workflow/brief.md`** in the repo being worked on, not just into the conversation. Every later stage reads it, `brief.py` checks it, and a subagent can only be pointed at a path; a plan that exists only in scrollback stops being authoritative around a loop's second iteration. (Writing a plan file is not a code change — the rule against emitting code stands.)
 
 This is **stage 2 of a seven-stage workflow**: `architect-deep-dive` → **agent-brief** → `acceptance-tests` → `tdd` → `refactor-review` → `devils-advocate` → `tyr-verdict`. What each stage reads and leaves, and the rules they share, are in [pipeline.md](pipeline.md) — read it once per session.
 

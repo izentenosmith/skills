@@ -1,6 +1,6 @@
 # test-review fixture (eval 52)
 
-Harness-only: `run.py` keeps this file and `make-history.sh` out of a run's copy (`HARNESS_ONLY`).
+Setup-only: `run.py` keeps this file and `make-history.sh` out of a run's copy (`SETUP_ONLY`).
 The full answer key, with line numbers and every probe result, is
 [../test-review.answers.md](../test-review.answers.md).
 

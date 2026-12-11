@@ -1,6 +1,6 @@
 # code-xray fixture (eval 51)
 
-Harness-only: `run.py` keeps this file and `make-history.sh` out of the run (`HARNESS_ONLY`).
+Setup-only: `run.py` keeps this file and `make-history.sh` out of the run (`SETUP_ONLY`).
 
 `make-history.sh` builds `repo/`: Shopwell, a stdlib-Python shop backend with a JavaScript checkout page,
 303 commits from 2025-11-03 to 2026-10-27 by five authors (`@example.invalid`), deterministic from a fixed

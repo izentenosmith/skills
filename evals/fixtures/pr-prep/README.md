@@ -1,9 +1,9 @@
-# pr-prep fixture (eval 50) — harness only
+# pr-prep fixture (eval 50) — setup only
 
 `make-history.sh` builds `repo/`: **orderdesk**, a stdlib-Python orders service whose CSV export
 finance pulls weekly. `main` has 162 commits (2026-03 to 2026-10); the author's branch
 `feature/export-filters` (Dana Ortiz, 4 commits, 2026-10-05..08) is checked out. `issues/412.md` is the
-ticket. This README and `make-history.sh` are kept out of the run (`HARNESS_ONLY` in `run.py`); the answer
+ticket. This README and `make-history.sh` are kept out of the run (`SETUP_ONLY` in `run.py`); the answer
 key is `../pr-prep.answers.md`.
 
 Planted:

@@ -407,22 +407,3 @@ links below are for this file only, because relative paths mean nothing in a pri
 > **`appsec`** in PR-review tier before merging.
 > After the fixes, ask me to **re-review**, and I'll verify each finding against the new revision.
 > After merge, **[review-retro](../review-retro/SKILL.md)** records the review and its outcomes.
-
-## Under the PR harness
-
-The repo's `harness/prreview.py` runs this skill in four roles on one PR, each a separate headless
-call, and assembles the report itself:
-
-- **Finder groups.** One call per lens group (Quick: A, B, I, J, L in one pass; Standard and Deep:
-  A–D, F/H, I/J, L, M–P, with the line-level groups once per review unit at Deep). Return candidates
-  in the dispatch contract's shape. G and K go to concurrency-review and test-review when those run.
-- **Verifier.** One call per candidate, in a scratch copy, with the Phase 3 rubric, plus whether a
-  maintainer would act on it.
-- **Gap sweep.** Phase 4, given the verified list.
-- **Synthesis.** Phase 5's judgment: severity, type, principle, title and the comment for every
-  verified candidate, plus the claim and alignment, questions, what's good and escalations owed.
-
-The harness owns what isn't judgment: the tier and review units (computed from the diff), PR-n ids,
-ranking, the cap, coverage, and the recommendation, which it computes by
-[report.md](report.md#the-recommendation)'s rule. Under the harness, skip the report template and the
-handoff, and return the structured result it asks for.

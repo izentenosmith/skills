@@ -18,3 +18,4 @@ A rejection is a decision, not a law. To bring an idea back, show the failure th
 | [Sharing reference docs through symlinks](symlinked-shared-docs.md) | removed 2026-11-18 |
 | [A fixed cap of four parallel agents](fixed-parallel-agent-cap.md) | removed 2026-11-19 |
 | [A cut-only gardener script for skill folders](cut-only-gardener.md) | dropped 2026-11-26 |
+| [The harness: Python drivers that ran the skills headless](harness.md) | removed 2026-12-11 |

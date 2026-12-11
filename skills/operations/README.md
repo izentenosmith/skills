@@ -46,7 +46,7 @@ Or one at a time:
 | ticket | `npx skills add izentenosmith/skills --skill ticket` |
 | backlog | `npx skills add izentenosmith/skills --skill backlog` |
 
-The repo is public, so no GitHub account is needed; the flags (`-a`, `-g`, `-y`) are in the [root README](../../README.md#install-with-npx). The harnesses below are not skills and need a clone.
+The repo is public, so no GitHub account is needed; the flags (`-a`, `-g`, `-y`) are in the [root README](../../README.md#install-with-npx).
 
 Or **copy the folder you want into the repo you're working in**, alongside wherever that repo keeps its agent skills. Each folder is self-contained — `SKILL.md` plus its reference docs — so one folder is a complete install of one skill.
 
@@ -57,8 +57,6 @@ Then either let the agent trigger the skill when your request matches its `descr
 ```
 
 **`hotfix` and `incident-fix` hardcode nothing about your environment.** Build, test and lint commands come from your CI config; the merge convention from your instructions and history; the tracker only from evidence (otherwise a local log); rollback levers, observability and data access from what the repo and the machine expose. Where `ticket` is installed, both hand it their tracker writes. The result is cached in `.workflow/env.md`, which both skills share, and anything that can't be discovered is asked once, in one question.
-
-**Both have harnesses** in [`harness/`](../../harness/README.md): `fix.py` runs the hotfix lane (or incident-fix's fix phase) from a bug report to a committed branch and, with `--open-pr`, a draft PR; `postmortem.py` runs Phase 4 from a resolved incident log to a linted post-mortem. Neither runs containment — that needs a person at every step.
 
 **Both stop before anything outward-facing** — push, merge, deploy, publish, a ticket, a flag flip, a data write — and wait for your confirmation, one action at a time.
 

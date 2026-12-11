@@ -1,6 +1,6 @@
 # Database skills
 
-Seven independently usable skills: one that decides which data stores a system needs, five that evaluate, design, diagram, propose and generate DDL for a relational database, and one that reviews the SQL it actually runs. For coordinated audit-to-build work, use [`harness/dbworkflow.py`](../../harness/dbworkflow.py); the harness lives in `harness/`, calls the five schema skills, and runs neither dbarchitect nor dbquery.
+Seven independently usable skills: one that decides which data stores a system needs, five that evaluate, design, diagram, propose and generate DDL for a relational database, and one that reviews the SQL it actually runs.
 
 ```text
 Which stores, which flows:    dbarchitect → one dbdesign per relational system of record
@@ -40,13 +40,13 @@ Or one at a time:
 | dbbuild | `npx skills add izentenosmith/skills --skill dbbuild` |
 | dbquery | `npx skills add izentenosmith/skills --skill dbquery` |
 
-Each installed folder is self-contained: the shared companion references are committed as copies in every skill that reads them. It installs the skills only — `harness/dbworkflow.py` needs a clone. The repo is public, so no GitHub account is needed; the flags (`-a`, `-g`, `-y`) are in the [root README](../../README.md#install-with-npx).
+Each installed folder is self-contained: the shared companion references are committed as copies in every skill that reads them. The repo is public, so no GitHub account is needed; the flags (`-a`, `-g`, `-y`) are in the [root README](../../README.md#install-with-npx).
 
-## Coordinated workflow
+## Running the workflow
 
-Run `python3 harness/dbworkflow.py --help` for the harness interface. It supports existing-database and new-database runs, plus partial runs when prerequisite artifacts are available. Existing-database runs use the audit gate: a score at or above 9.0 is necessary for a good-enough result, but open Critical or High findings, unused/copy status, or too many unresolved needs-data flags still route the database to design, diagrams, and proposal. The gate and reasons are recorded.
+Run the skills in the order above, each on the previous one's output. An existing database uses dbaudit's gate: a score at or above 9.0 is necessary for a good-enough result, but open Critical or High findings, unused/copy status, or too many unresolved needs-data flags still route the database to design, diagrams, and proposal.
 
-The conceptual ER model uses Barker notation throughout; the relational model remains in table/key notation. The harness prompts for a Barker ER page and legend and checks the canonical editable draw.io pair before proposal and DDL stages. The harness orchestrates; it does not replace skill instructions. The proposal and DDL build are separate runs: DDL generation requires an explicit accepted-proposal input. Structural iteration routes through design, diagrams, and proposal again; the revised proposal needs acceptance before its DDL is generated. A skill invoked directly remains responsible for stating its evidence, assumptions, and missing prerequisites. Diagram outputs are editable `.drawio` files for both the **Barker ER model** and the **relational model**.
+The conceptual ER model uses Barker notation throughout; the relational model remains in table/key notation. The proposal and DDL build are separate runs: DDL generation requires an explicit accepted-proposal input. Structural iteration routes through design, diagrams, and proposal again; the revised proposal needs acceptance before its DDL is generated. Each skill is responsible for stating its evidence, assumptions, and missing prerequisites. Diagram outputs are editable `.drawio` files for both the **Barker ER model** and the **relational model**.
 
 ## Evals
 
