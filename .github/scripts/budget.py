@@ -45,9 +45,7 @@ SLACK = (10, 150)  # lines, words: room for the When NOT to use section
 ALLOWLIST = {
     "peer-review": (416, 4361, "2027-02-28"),
     "pr-prep": (407, 4018, "2027-02-28"),
-    "architect-deep-dive": (242, 4004, "2027-02-28"),
     "dockerfile": (177, 3820, "2027-02-28"),
-    "tdd": (223, 3816, "2027-02-28"),
 }
 
 FRONTMATTER = re.compile(r"\A---\n.*?\n---\n", re.S)

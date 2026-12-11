@@ -23,6 +23,21 @@ One version covers the whole repository: every skill, the harness and the evals.
 
 ## [Unreleased]
 
+### Fixed
+
+- **nexus no longer deletes a worktree's ignored files unchecked** (Snyk E004 on skills.sh). Cleanup
+  lists ignored files first; only regenerable output (dependency folders, build output, caches) may
+  go with the worktree, and anything else, such as an env file, a key or a local database, keeps it
+  until the user says. A CI log's counts now stand only beside nexus's own integrated run (W011).
+- **architect-deep-dive records an ADR-settled answer** in the design file's Decisions (eval 74's
+  iteration-57 miss), and **agent-brief names the existing test suite as prior art** despite its
+  no-file-paths rule (the clash behind a reverted cut on eval 1).
+
+### Changed
+
+- **tdd and architect-deep-dive fit the SKILL.md body budget** (3,607 and 3,699 words, from 3,884
+  and 4,078) by dropping text duplicated within each skill, and leave `budget.py`'s allowlist.
+
 ### Added
 
 - **A size budget for every SKILL.md body**: 375 lines and 3,700 words (frontmatter excluded,

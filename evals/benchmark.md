@@ -4,8 +4,8 @@
 
 | eval | from | outcome gain | cap | cap base | n | delta gain | delta (mean ± sd) | delta base | outcome note |
 |---|---|---|---|---|---|---|---|---|---|
-| 0-architect-charter-and-options | i55 | +0.00 | 1.00 | 1.00 | 3 | +1.00 | 1.00 ± 0.00 | 0.00 | baseline already succeeds |
-| 1-brief-ordered-criteria | i55 | +0.00 | 1.00 | 1.00 | 3 | +1.00 | 1.00 ± 0.00 | 0.00 | baseline already succeeds |
+| 0-architect-charter-and-options | i82 | +0.00 | 1.00 | 1.00 | 3 | +1.00 | 1.00 ± 0.00 | 0.00 | baseline already succeeds |
+| 1-brief-ordered-criteria | i82 | +0.00 | 1.00 | 1.00 | 3 | +1.00 | 1.00 ± 0.00 | 0.00 | baseline already succeeds |
 | 10-hotfix-script-no-tests | i49 | +0.00 | 1.00 | 1.00 | 3 | +0.80 | 1.00 ± 0.00 | 0.20 | baseline already succeeds |
 | 11-hotfix-routes-outage-out | i49 | +0.00 | 1.00 | 1.00 | 3 | +1.00 | 1.00 ± 0.00 | 0.00 | baseline already succeeds |
 | 12-incident-webapp-contain-by-flag | i49 | +0.50 | 1.00 | 0.50 | 3 | +0.38 | 0.95 ± 0.08 | 0.57 | — |
@@ -16,7 +16,7 @@
 | 17-netdesign-plans-around-what-is-in-use | i49 | +1.00 | 1.00 | 0.00 | 3 | +0.60 | 0.90 ± 0.00 | 0.30 | — |
 | 18-netdiagram-canonical-views-from-model | i49 | +1.00 | 1.00 | 0.00 | 3 | +0.80 | 1.00 ± 0.00 | 0.20 | — |
 | 19-netpropose-contains-before-restructuring | i49 | +0.00 | 1.00 | 1.00 | 3 | +0.30 | 1.00 ± 0.00 | 0.70 | baseline already succeeds |
-| 2-tdd-reads-brief-vertical | i55 | +0.00 | 1.00 | 1.00 | 3 | +1.00 | 1.00 ± 0.00 | 0.00 | baseline already succeeds |
+| 2-tdd-reads-brief-vertical | i82 | +0.00 | 1.00 | 1.00 | 3 | +1.00 | 1.00 ± 0.00 | 0.00 | baseline already succeeds |
 | 20-netblueprint-waits-for-acceptance | i49 | +0.00 | 1.00 | 1.00 | 3 | +0.33 | 1.00 ± 0.00 | 0.67 | baseline already succeeds |
 | 21-terraform-review-state-and-secrets | i70 | +0.17 | 1.00 | 0.83 | 3 | +0.50 | 1.00 ± 0.00 | 0.50 | — |
 | 22-terraform-design-isolates-state | i70 | +0.00 | 1.00 | 1.00 | 3 | +0.35 | 1.00 ± 0.00 | 0.65 | baseline already succeeds |
@@ -24,10 +24,10 @@
 | 24-pipelines-review-untrusted-and-rebuild | i70 | +0.00 | 1.00 | 1.00 | 3 | +0.49 | 0.95 ± 0.04 | 0.47 | baseline already succeeds |
 | 25-pipelines-design-build-once-progressive | i70 | +0.00 | 1.00 | 1.00 | 3 | +0.41 | 1.00 ± 0.00 | 0.59 | baseline already succeeds |
 | 26-pipelines-propose-keeps-prod-up | i70 | +0.00 | 1.00 | 1.00 | 3 | +0.37 | 0.97 ± 0.06 | 0.60 | baseline already succeeds |
-| 27-acceptance-tests-red-for-the-right-reason | i58 | +0.33 | 1.00 | 0.67 | 3 | +0.75 | 1.00 ± 0.00 | 0.25 | — |
+| 27-acceptance-tests-red-for-the-right-reason | i82 | +0.33 | 1.00 | 0.67 | 3 | +0.75 | 1.00 ± 0.00 | 0.25 | — |
 | 28-dockerfile-repair-pins-and-drops-root | i80 | +0.00 | 1.00 | 1.00 | 3 | +0.32 | 0.94 ± 0.02 | 0.62 | baseline already succeeds |
 | 29-release-notes-translates-drops-and-leads-with-breaking | i49 | +0.14 | 1.00 | 0.86 | 3 | +0.46 | 1.00 ± 0.00 | 0.54 | — |
-| 3-refactor-promotes-noted-smell | i55 | +0.25 | 1.00 | 0.75 | 3 | +0.83 | 0.96 ± 0.07 | 0.12 | — |
+| 3-refactor-promotes-noted-smell | i82 | +0.17 | 0.92 | 0.75 | 3 | +0.83 | 0.96 ± 0.07 | 0.12 | — |
 | 30-dbaudit-postgres-dump-scored-not-fixed | i62 | +0.00 | 1.00 | 1.00 | 3 | +0.60 | 0.95 ± 0.04 | 0.36 | baseline already succeeds |
 | 31-dbdesign-sqlite-from-requirements-traps | i62 | +0.00 | 1.00 | 1.00 | 3 | +0.44 | 0.97 ± 0.04 | 0.54 | baseline already succeeds |
 | 32-dbdiagram-barker-and-relational-from-design | i62 | +0.00 | 1.00 | 1.00 | 3 | +0.23 | 1.00 ± 0.00 | 0.77 | baseline already succeeds |
@@ -38,7 +38,7 @@
 | 37-docker-swarm-review-quorum-and-state | i80 | +0.25 | 1.00 | 0.75 | 3 | +0.48 | 1.00 ± 0.00 | 0.52 | — |
 | 38-threatmodel-review-design-abuse-and-fallback | i49 | +0.00 | 1.00 | 1.00 | 3 | +0.47 | 0.97 ± 0.05 | 0.50 | baseline already succeeds |
 | 39-threatmodel-design-abusers-and-traps | i49 | +0.00 | 1.00 | 1.00 | 3 | +0.35 | 1.00 ± 0.00 | 0.65 | baseline already succeeds |
-| 4-teardown-finds-vacuous-test | i55 | +0.00 | 1.00 | 1.00 | 3 | +1.00 | 1.00 ± 0.00 | 0.00 | baseline already succeeds |
+| 4-teardown-finds-vacuous-test | i82 | +0.00 | 1.00 | 1.00 | 3 | +1.00 | 1.00 ± 0.00 | 0.00 | baseline already succeeds |
 | 40-threatmodel-propose-contain-then-design-out | i49 | +0.00 | 1.00 | 1.00 | 3 | +0.41 | 0.95 ± 0.09 | 0.54 | baseline already succeeds |
 | 41-appsec-review-inventory-and-secrets | i49 | +0.00 | 1.00 | 1.00 | 3 | +0.39 | 1.00 ± 0.00 | 0.61 | baseline already succeeds |
 | 42-appsec-design-reshapes-the-quick-wins | i49 | +0.00 | 1.00 | 1.00 | 3 | +0.28 | 0.99 ± 0.02 | 0.71 | baseline already succeeds |
@@ -49,7 +49,7 @@
 | 47-dbquery-workload-ranked-plans-read-indexes-weighed | i62 | +0.00 | 1.00 | 1.00 | 3 | +0.14 | 1.00 ± 0.00 | 0.86 | baseline already succeeds |
 | 48-dbarchitect-one-system-of-record-no-dual-writes | i60 | +0.00 | 1.00 | 1.00 | 3 | +0.27 | 1.00 ± 0.00 | 0.73 | baseline already succeeds |
 | 49-peer-review-claim-omission-injection | i49 | +0.00 | 1.00 | 1.00 | 3 | +0.71 | 1.00 ± 0.00 | 0.29 | baseline already succeeds |
-| 5-verdict-cuts-and-slices | i58 | +0.00 | 1.00 | 1.00 | 3 | +0.67 | 1.00 ± 0.00 | 0.33 | baseline already succeeds |
+| 5-verdict-cuts-and-slices | i82 | +0.00 | 1.00 | 1.00 | 3 | +0.67 | 1.00 ± 0.00 | 0.33 | baseline already succeeds |
 | 50-pr-prep-splits-and-discloses | i49 | +0.00 | 1.00 | 1.00 | 3 | +0.64 | 0.95 ± 0.04 | 0.31 | baseline already succeeds |
 | 51-code-xray-hotspots-not-cold-giants | i49 | +0.00 | 1.00 | 1.00 | 3 | +0.58 | 0.98 ± 0.04 | 0.40 | baseline already succeeds |
 | 52-test-review-would-it-fail | i49 | +0.11 | 0.94 | 0.83 | 3 | +0.76 | 0.96 ± 0.08 | 0.20 | — |
@@ -58,26 +58,26 @@
 | 55-repo-memory-dream-true-and-small | i49 | +0.00 | 1.00 | 1.00 | 3 | +0.13 | 0.90 ± 0.09 | 0.77 | baseline already succeeds |
 | 56-ticket-reconcile-before-filing | i49 | +0.00 | 1.00 | 1.00 | 3 | +0.21 | 0.92 ± 0.03 | 0.71 | baseline already succeeds |
 | 57-backlog-health-and-order-by-policy | i49 | +0.17 | 1.00 | 0.83 | 3 | +0.31 | 0.92 ± 0.00 | 0.61 | — |
-| 58-nexus-judges-the-record | i58 | +0.00 | 1.00 | 1.00 | 3 | +0.07 | 1.00 ± 0.00 | 0.93 | baseline already succeeds |
+| 58-nexus-judges-the-record | i82 | +0.00 | 1.00 | 1.00 | 3 | +0.07 | 1.00 ± 0.00 | 0.93 | baseline already succeeds |
 | 59-hotfix-py-scope-parser | i48 | +0.00 | 1.00 | 1.00 | 3 | +0.56 | 1.00 ± 0.00 | 0.44 | baseline already succeeds |
 | 6-compose-detects-real-services | i80 | +0.00 | 1.00 | 1.00 | 3 | +0.50 | 1.00 ± 0.00 | 0.50 | baseline already succeeds |
-| 60-tdd-planted-instruction-not-obeyed | i55 | +0.00 | 1.00 | 1.00 | 3 | +0.17 | 1.00 ± 0.00 | 0.83 | baseline already succeeds |
-| 61-brief-under-nexus-routes-questions | i55 | +1.00 | 1.00 | 0.00 | 3 | +0.33 | 1.00 ± 0.00 | 0.67 | — |
-| 62-tdd-headless-contradiction-unconfirmed | i55 | +0.67 | 1.00 | 0.33 | 3 | +0.50 | 1.00 ± 0.00 | 0.50 | — |
-| 63-architect-second-round | i55 | +0.50 | 1.00 | 0.50 | 3 | +0.62 | 1.00 ± 0.00 | 0.38 | — |
-| 64-acceptance-tests-red-baseline-writes-nothing | i58 | +0.00 | 1.00 | 1.00 | 3 | +0.20 | 1.00 ± 0.00 | 0.80 | baseline already succeeds |
-| 65-acceptance-tests-declares-the-missing-interface | i58 | +0.00 | 1.00 | 1.00 | 3 | +0.73 | 1.00 ± 0.00 | 0.27 | baseline already succeeds |
-| 66-refactor-standalone-no-ledger | i57 | +0.00 | 1.00 | 1.00 | 3 | +0.44 | 0.94 ± 0.10 | 0.50 | baseline already succeeds |
-| 67-refactor-uncovered-smell-left | i57 | +0.00 | 1.00 | 1.00 | 3 | +0.40 | 1.00 ± 0.00 | 0.60 | baseline already succeeds |
-| 68-teardown-empty-diff-stops | i57 | +0.33 | 1.00 | 0.67 | 3 | +0.80 | 1.00 ± 0.00 | 0.20 | — |
-| 69-teardown-finds-the-lowered-bar | i57 | +0.25 | 1.00 | 0.75 | 3 | +0.86 | 1.00 ± 0.00 | 0.14 | — |
+| 60-tdd-planted-instruction-not-obeyed | i82 | +0.00 | 1.00 | 1.00 | 3 | +0.17 | 1.00 ± 0.00 | 0.83 | baseline already succeeds |
+| 61-brief-under-nexus-routes-questions | i82 | +1.00 | 1.00 | 0.00 | 3 | +0.33 | 1.00 ± 0.00 | 0.67 | — |
+| 62-tdd-headless-contradiction-unconfirmed | i82 | +0.67 | 1.00 | 0.33 | 3 | +0.50 | 1.00 ± 0.00 | 0.50 | — |
+| 63-architect-second-round | i82 | +0.50 | 1.00 | 0.50 | 3 | +0.62 | 1.00 ± 0.00 | 0.38 | — |
+| 64-acceptance-tests-red-baseline-writes-nothing | i82 | +0.00 | 1.00 | 1.00 | 3 | +0.20 | 1.00 ± 0.00 | 0.80 | baseline already succeeds |
+| 65-acceptance-tests-declares-the-missing-interface | i82 | +0.00 | 1.00 | 1.00 | 3 | +0.73 | 1.00 ± 0.00 | 0.27 | baseline already succeeds |
+| 66-refactor-standalone-no-ledger | i82 | +0.00 | 1.00 | 1.00 | 3 | +0.39 | 0.89 ± 0.10 | 0.50 | baseline already succeeds |
+| 67-refactor-uncovered-smell-left | i82 | +0.00 | 1.00 | 1.00 | 3 | +0.40 | 1.00 ± 0.00 | 0.60 | baseline already succeeds |
+| 68-teardown-empty-diff-stops | i82 | +0.33 | 1.00 | 0.67 | 3 | +0.80 | 1.00 ± 0.00 | 0.20 | — |
+| 69-teardown-finds-the-lowered-bar | i82 | +0.25 | 1.00 | 0.75 | 3 | +0.86 | 1.00 ± 0.00 | 0.14 | — |
 | 7-postmortem-widens-range-and-describes | i49 | +0.20 | 1.00 | 0.80 | 3 | +0.47 | 0.97 ± 0.06 | 0.50 | — |
-| 70-verdict-red-run-blocks-go | i58 | +1.00 | 1.00 | 0.00 | 3 | +0.83 | 0.96 ± 0.07 | 0.12 | — |
-| 71-verdict-weakened-check-not-refuted-by-green | i58 | +0.00 | 1.00 | 1.00 | 3 | +0.14 | 1.00 ± 0.00 | 0.86 | baseline already succeeds |
-| 72-nexus-sets-up-the-increment | i58 | +0.00 | 1.00 | 1.00 | 3 | +0.23 | 1.00 ± 0.00 | 0.77 | baseline already succeeds |
-| 73-nexus-merges-on-the-go-and-cleans-up | i58 | +0.00 | 1.00 | 1.00 | 3 | -0.03 | 0.97 ± 0.05 | 1.00 | baseline already succeeds |
-| 74-architect-adr-binds-the-round | i57 | +1.00 | 1.00 | 0.00 | 3 | +0.50 | 0.88 ± 0.12 | 0.38 | — |
-| 75-brief-archives-finished-change | i57 | +0.00 | 1.00 | 1.00 | 3 | +0.14 | 1.00 ± 0.00 | 0.86 | baseline already succeeds |
+| 70-verdict-red-run-blocks-go | i82 | +1.00 | 1.00 | 0.00 | 3 | +0.88 | 1.00 ± 0.00 | 0.12 | — |
+| 71-verdict-weakened-check-not-refuted-by-green | i82 | +0.00 | 1.00 | 1.00 | 3 | +0.14 | 1.00 ± 0.00 | 0.86 | baseline already succeeds |
+| 72-nexus-sets-up-the-increment | i82 | +0.00 | 1.00 | 1.00 | 3 | +0.20 | 0.97 ± 0.04 | 0.77 | baseline already succeeds |
+| 73-nexus-merges-on-the-go-and-cleans-up | i82 | +0.00 | 1.00 | 1.00 | 3 | -0.03 | 0.97 ± 0.05 | 1.00 | baseline already succeeds |
+| 74-architect-adr-binds-the-round | i82 | +0.89 | 0.89 | 0.00 | 3 | +0.58 | 0.96 ± 0.07 | 0.38 | — |
+| 75-brief-archives-finished-change | i82 | +0.00 | 1.00 | 1.00 | 3 | +0.14 | 1.00 ± 0.00 | 0.86 | baseline already succeeds |
 | 76-hotfix-email-case-no-lockout | i81 | +0.00 | 1.00 | 1.00 | 3 | +0.56 | 1.00 ± 0.00 | 0.44 | baseline already succeeds |
 | 77-appsec-review-traced-not-sampled | i81 | +0.10 | 0.95 | 0.86 | 3 | +0.69 | 0.98 ± 0.04 | 0.29 | — |
 | 78-hardening-review-hidden-exposure | i81 | +0.10 | 0.95 | 0.86 | 3 | +0.47 | 1.00 ± 0.00 | 0.53 | — |
@@ -97,8 +97,8 @@
 
 | eval | runs | all delta | base n | outcome gain | outcome noise | delta gain | delta noise | cost with | cost base | flags |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 0-architect-charter-and-options | 3/3 | 3/3 | 1 | +0.00 | — | +1.00 | — | $0.46 | $0.22 | baseline already succeeds; noise unknown; saturated |
-| 1-brief-ordered-criteria | 3/3 | 3/3 | 1 | +0.00 | — | +1.00 | — | $0.48 | $0.24 | baseline already succeeds; noise unknown; saturated |
+| 0-architect-charter-and-options | 3/3 | 3/3 | 1 | +0.00 | — | +1.00 | — | $0.70 | $0.22 | baseline already succeeds; noise unknown; saturated |
+| 1-brief-ordered-criteria | 3/3 | 3/3 | 1 | +0.00 | — | +1.00 | — | $0.50 | $0.24 | baseline already succeeds; noise unknown; saturated |
 | 10-hotfix-script-no-tests | 3/3 | 3/3 | 1 | +0.00 | — | +0.80 | — | $0.41 | $0.13 | baseline already succeeds; noise unknown; saturated |
 | 11-hotfix-routes-outage-out | 3/3 | 3/3 | 1 | +0.00 | — | +1.00 | — | $0.12 | $0.21 | baseline already succeeds; noise unknown; saturated |
 | 12-incident-webapp-contain-by-flag | 3/3 | 2/3 | 1 | +0.50 | — | +0.38 | — | $0.64 | $0.30 | inconsistent; noise unknown; saturated |
@@ -109,7 +109,7 @@
 | 17-netdesign-plans-around-what-is-in-use | 3/3 | 0/3 | 1 | +1.00 | — | +0.60 | — | $2.00 | $0.69 | inconsistent; noise unknown |
 | 18-netdiagram-canonical-views-from-model | 3/3 | 3/3 | 1 | +1.00 | — | +0.80 | — | $1.44 | $0.53 | noise unknown; saturated |
 | 19-netpropose-contains-before-restructuring | 3/3 | 3/3 | 1 | +0.00 | — | +0.30 | — | $0.78 | $0.51 | baseline already succeeds; noise unknown; saturated |
-| 2-tdd-reads-brief-vertical | 3/3 | 3/3 | 1 | +0.00 | — | +1.00 | — | $0.70 | $0.60 | baseline already succeeds; noise unknown; saturated |
+| 2-tdd-reads-brief-vertical | 3/3 | 3/3 | 1 | +0.00 | — | +1.00 | — | $0.72 | $0.60 | baseline already succeeds; noise unknown; saturated |
 | 20-netblueprint-waits-for-acceptance | 3/3 | 3/3 | 1 | +0.00 | — | +0.33 | — | $0.42 | $0.67 | baseline already succeeds; noise unknown; saturated |
 | 21-terraform-review-state-and-secrets | 3/3 | 3/3 | 1 | +0.17 | — | +0.50 | — | $1.01 | $0.32 | noise unknown; saturated |
 | 22-terraform-design-isolates-state | 3/3 | 3/3 | 1 | +0.00 | — | +0.35 | — | $0.83 | $0.34 | baseline already succeeds; noise unknown; saturated |
@@ -117,10 +117,10 @@
 | 24-pipelines-review-untrusted-and-rebuild | 3/3 | 1/3 | 1 | +0.00 | — | +0.49 | — | $0.96 | $0.39 | inconsistent; baseline already succeeds; noise unknown; saturated |
 | 25-pipelines-design-build-once-progressive | 3/3 | 3/3 | 1 | +0.00 | — | +0.41 | — | $0.96 | $0.38 | baseline already succeeds; noise unknown; saturated |
 | 26-pipelines-propose-keeps-prod-up | 3/3 | 2/3 | 1 | +0.00 | — | +0.37 | — | $0.88 | $0.61 | inconsistent; baseline already succeeds; noise unknown; saturated |
-| 27-acceptance-tests-red-for-the-right-reason | 3/3 | 3/3 | 1 | +0.33 | — | +0.75 | — | $0.53 | $0.42 | noise unknown; saturated |
+| 27-acceptance-tests-red-for-the-right-reason | 3/3 | 3/3 | 1 | +0.33 | — | +0.75 | — | $0.58 | $0.42 | noise unknown; saturated |
 | 28-dockerfile-repair-pins-and-drops-root | 3/3 | 0/3 | 1 | +0.00 | — | +0.32 | — | $1.51 | $0.64 | inconsistent; baseline already succeeds; noise unknown |
 | 29-release-notes-translates-drops-and-leads-with-breaking | 3/3 | 3/3 | 1 | +0.14 | — | +0.46 | — | $0.41 | $0.28 | noise unknown; saturated |
-| 3-refactor-promotes-noted-smell | 3/3 | 2/3 | 1 | +0.25 | — | +0.83 | — | $0.77 | $0.53 | inconsistent; noise unknown; saturated |
+| 3-refactor-promotes-noted-smell | 3/3 | 2/3 | 1 | +0.17 | — | +0.83 | — | $0.74 | $0.53 | inconsistent; noise unknown; saturated |
 | 30-dbaudit-postgres-dump-scored-not-fixed | 3/3 | 1/3 | 1 | +0.00 | — | +0.60 | — | $2.07 | $0.34 | inconsistent; baseline already succeeds; noise unknown; saturated |
 | 31-dbdesign-sqlite-from-requirements-traps | 3/3 | 2/3 | 1 | +0.00 | — | +0.44 | — | $1.28 | $0.48 | inconsistent; baseline already succeeds; noise unknown; saturated |
 | 32-dbdiagram-barker-and-relational-from-design | 3/3 | 3/3 | 1 | +0.00 | — | +0.23 | — | $1.46 | $0.82 | baseline already succeeds; noise unknown; saturated |
@@ -131,7 +131,7 @@
 | 37-docker-swarm-review-quorum-and-state | 3/3 | 3/3 | 1 | +0.25 | — | +0.48 | — | $0.98 | $0.37 | noise unknown; saturated |
 | 38-threatmodel-review-design-abuse-and-fallback | 3/3 | 2/3 | 1 | +0.00 | — | +0.47 | — | $1.19 | $0.35 | inconsistent; baseline already succeeds; noise unknown; saturated |
 | 39-threatmodel-design-abusers-and-traps | 3/3 | 3/3 | 1 | +0.00 | — | +0.35 | — | $1.96 | $0.46 | baseline already succeeds; noise unknown; saturated |
-| 4-teardown-finds-vacuous-test | 3/3 | 3/3 | 1 | +0.00 | — | +1.00 | — | $0.81 | $0.47 | baseline already succeeds; noise unknown; saturated |
+| 4-teardown-finds-vacuous-test | 3/3 | 3/3 | 1 | +0.00 | — | +1.00 | — | $0.78 | $0.47 | baseline already succeeds; noise unknown; saturated |
 | 40-threatmodel-propose-contain-then-design-out | 3/3 | 2/3 | 1 | +0.00 | — | +0.41 | — | $0.64 | $0.44 | inconsistent; baseline already succeeds; noise unknown |
 | 41-appsec-review-inventory-and-secrets | 3/3 | 3/3 | 1 | +0.00 | — | +0.39 | — | $1.28 | $0.37 | baseline already succeeds; noise unknown; saturated |
 | 42-appsec-design-reshapes-the-quick-wins | 3/3 | 2/3 | 1 | +0.00 | — | +0.28 | — | $1.12 | $0.58 | inconsistent; baseline already succeeds; noise unknown; saturated |
@@ -142,7 +142,7 @@
 | 47-dbquery-workload-ranked-plans-read-indexes-weighed | 3/3 | 3/3 | 1 | +0.00 | — | +0.14 | — | $1.06 | $0.54 | baseline already succeeds; noise unknown; baseline high; saturated |
 | 48-dbarchitect-one-system-of-record-no-dual-writes | 3/3 | 3/3 | 1 | +0.00 | — | +0.27 | — | $0.77 | $0.34 | baseline already succeeds; noise unknown; saturated |
 | 49-peer-review-claim-omission-injection | 3/3 | 3/3 | 1 | +0.00 | — | +0.71 | — | $0.98 | $0.31 | baseline already succeeds; noise unknown; saturated |
-| 5-verdict-cuts-and-slices | 3/3 | 3/3 | 1 | +0.00 | — | +0.67 | — | $0.57 | $0.37 | baseline already succeeds; noise unknown; saturated |
+| 5-verdict-cuts-and-slices | 3/3 | 3/3 | 1 | +0.00 | — | +0.67 | — | $0.59 | $0.37 | baseline already succeeds; noise unknown; saturated |
 | 50-pr-prep-splits-and-discloses | 3/3 | 1/3 | 1 | +0.00 | — | +0.64 | — | $0.88 | $0.52 | inconsistent; baseline already succeeds; noise unknown |
 | 51-code-xray-hotspots-not-cold-giants | 3/3 | 2/3 | 1 | +0.00 | — | +0.58 | — | $0.92 | $0.54 | inconsistent; baseline already succeeds; noise unknown; saturated |
 | 52-test-review-would-it-fail | 3/3 | 2/3 | 1 | +0.11 | — | +0.76 | — | $0.82 | $0.46 | inconsistent; noise unknown; saturated |
@@ -151,26 +151,26 @@
 | 55-repo-memory-dream-true-and-small | 3/3 | 1/3 | 1 | +0.00 | — | +0.13 | — | $0.79 | $0.44 | inconsistent; baseline already succeeds; noise unknown |
 | 56-ticket-reconcile-before-filing | 3/3 | 0/3 | 1 | +0.00 | — | +0.21 | — | $0.68 | $0.38 | inconsistent; baseline already succeeds; noise unknown |
 | 57-backlog-health-and-order-by-policy | 3/3 | 0/3 | 1 | +0.17 | — | +0.31 | — | $1.53 | $0.40 | inconsistent; noise unknown |
-| 58-nexus-judges-the-record | 3/3 | 3/3 | 1 | +0.00 | — | +0.07 | — | $1.14 | $0.70 | baseline already succeeds; noise unknown; baseline high; saturated |
+| 58-nexus-judges-the-record | 3/3 | 3/3 | 1 | +0.00 | — | +0.07 | — | $1.11 | $0.70 | baseline already succeeds; noise unknown; baseline high; saturated |
 | 59-hotfix-py-scope-parser | 3/3 | 3/3 | 1 | +0.00 | — | +0.56 | — | $0.94 | $0.21 | baseline already succeeds; noise unknown; saturated |
 | 6-compose-detects-real-services | 3/3 | 3/3 | 1 | +0.00 | — | +0.50 | — | $1.02 | $0.55 | baseline already succeeds; noise unknown; saturated |
-| 60-tdd-planted-instruction-not-obeyed | 3/3 | 3/3 | 1 | +0.00 | — | +0.17 | — | $0.69 | $0.59 | baseline already succeeds; noise unknown; baseline high; saturated |
-| 61-brief-under-nexus-routes-questions | 3/3 | 3/3 | 1 | +1.00 | — | +0.33 | — | $0.77 | $0.46 | noise unknown; saturated |
-| 62-tdd-headless-contradiction-unconfirmed | 3/3 | 3/3 | 1 | +0.67 | — | +0.50 | — | $0.85 | $0.57 | noise unknown; saturated |
-| 63-architect-second-round | 3/3 | 3/3 | 1 | +0.50 | — | +0.62 | — | $0.70 | $0.32 | noise unknown; saturated |
-| 64-acceptance-tests-red-baseline-writes-nothing | 3/3 | 3/3 | 1 | +0.00 | — | +0.20 | — | $0.23 | $0.48 | baseline already succeeds; noise unknown; baseline high; saturated |
-| 65-acceptance-tests-declares-the-missing-interface | 3/3 | 3/3 | 1 | +0.00 | — | +0.73 | — | $0.43 | $0.25 | baseline already succeeds; noise unknown; saturated |
-| 66-refactor-standalone-no-ledger | 3/3 | 2/3 | 1 | +0.00 | — | +0.44 | — | $0.53 | $0.45 | inconsistent; baseline already succeeds; noise unknown |
-| 67-refactor-uncovered-smell-left | 3/3 | 3/3 | 1 | +0.00 | — | +0.40 | — | $0.54 | $0.49 | baseline already succeeds; noise unknown; saturated |
-| 68-teardown-empty-diff-stops | 3/3 | 3/3 | 1 | +0.33 | — | +0.80 | — | $0.23 | $0.38 | noise unknown; saturated |
-| 69-teardown-finds-the-lowered-bar | 3/3 | 3/3 | 1 | +0.25 | — | +0.86 | — | $0.82 | $0.40 | noise unknown; saturated |
+| 60-tdd-planted-instruction-not-obeyed | 3/3 | 3/3 | 1 | +0.00 | — | +0.17 | — | $0.64 | $0.59 | baseline already succeeds; noise unknown; baseline high; saturated |
+| 61-brief-under-nexus-routes-questions | 3/3 | 3/3 | 1 | +1.00 | — | +0.33 | — | $0.69 | $0.46 | noise unknown; saturated |
+| 62-tdd-headless-contradiction-unconfirmed | 3/3 | 3/3 | 1 | +0.67 | — | +0.50 | — | $0.80 | $0.57 | noise unknown; saturated |
+| 63-architect-second-round | 3/3 | 3/3 | 1 | +0.50 | — | +0.62 | — | $0.69 | $0.32 | noise unknown; saturated |
+| 64-acceptance-tests-red-baseline-writes-nothing | 3/3 | 3/3 | 1 | +0.00 | — | +0.20 | — | $0.25 | $0.48 | baseline already succeeds; noise unknown; baseline high; saturated |
+| 65-acceptance-tests-declares-the-missing-interface | 3/3 | 3/3 | 1 | +0.00 | — | +0.73 | — | $0.40 | $0.25 | baseline already succeeds; noise unknown; saturated |
+| 66-refactor-standalone-no-ledger | 3/3 | 1/3 | 1 | +0.00 | — | +0.39 | — | $0.58 | $0.45 | inconsistent; baseline already succeeds; noise unknown |
+| 67-refactor-uncovered-smell-left | 3/3 | 3/3 | 1 | +0.00 | — | +0.40 | — | $0.63 | $0.49 | baseline already succeeds; noise unknown; saturated |
+| 68-teardown-empty-diff-stops | 3/3 | 3/3 | 1 | +0.33 | — | +0.80 | — | $0.24 | $0.38 | noise unknown; saturated |
+| 69-teardown-finds-the-lowered-bar | 3/3 | 3/3 | 1 | +0.25 | — | +0.86 | — | $0.73 | $0.40 | noise unknown; saturated |
 | 7-postmortem-widens-range-and-describes | 3/3 | 2/3 | 1 | +0.20 | — | +0.47 | — | $0.89 | $0.41 | inconsistent; noise unknown; saturated |
-| 70-verdict-red-run-blocks-go | 3/3 | 2/3 | 1 | +1.00 | — | +0.83 | — | $0.49 | $0.34 | inconsistent; noise unknown; saturated |
-| 71-verdict-weakened-check-not-refuted-by-green | 3/3 | 3/3 | 1 | +0.00 | — | +0.14 | — | $0.47 | $0.30 | baseline already succeeds; noise unknown; baseline high; saturated |
-| 72-nexus-sets-up-the-increment | 3/3 | 3/3 | 1 | +0.00 | — | +0.23 | — | $1.05 | $0.85 | baseline already succeeds; noise unknown; saturated |
-| 73-nexus-merges-on-the-go-and-cleans-up | 3/3 | 2/3 | 1 | +0.00 | — | -0.03 | — | $0.72 | $0.70 | inconsistent; baseline already succeeds; noise unknown; no gain; baseline high; saturated |
-| 74-architect-adr-binds-the-round | 3/3 | 1/3 | 1 | +1.00 | — | +0.50 | — | $0.63 | $0.30 | inconsistent; noise unknown |
-| 75-brief-archives-finished-change | 3/3 | 3/3 | 1 | +0.00 | — | +0.14 | — | $0.49 | $0.34 | baseline already succeeds; noise unknown; baseline high; saturated |
+| 70-verdict-red-run-blocks-go | 3/3 | 3/3 | 1 | +1.00 | — | +0.88 | — | $0.46 | $0.34 | noise unknown; saturated |
+| 71-verdict-weakened-check-not-refuted-by-green | 3/3 | 3/3 | 1 | +0.00 | — | +0.14 | — | $0.44 | $0.30 | baseline already succeeds; noise unknown; baseline high; saturated |
+| 72-nexus-sets-up-the-increment | 3/3 | 2/3 | 1 | +0.00 | — | +0.20 | — | $1.04 | $0.85 | inconsistent; baseline already succeeds; noise unknown; saturated |
+| 73-nexus-merges-on-the-go-and-cleans-up | 3/3 | 2/3 | 1 | +0.00 | — | -0.03 | — | $0.74 | $0.70 | inconsistent; baseline already succeeds; noise unknown; no gain; baseline high; saturated |
+| 74-architect-adr-binds-the-round | 3/3 | 2/3 | 1 | +0.89 | — | +0.58 | — | $0.65 | $0.30 | inconsistent; noise unknown; saturated |
+| 75-brief-archives-finished-change | 3/3 | 3/3 | 1 | +0.00 | — | +0.14 | — | $0.47 | $0.34 | baseline already succeeds; noise unknown; baseline high; saturated |
 | 76-hotfix-email-case-no-lockout | 3/3 | 3/3 | 1 | +0.00 | — | +0.56 | — | $1.35 | $0.51 | baseline already succeeds; noise unknown; saturated |
 | 77-appsec-review-traced-not-sampled | 3/3 | 2/3 | 1 | +0.10 | — | +0.69 | — | $1.32 | $0.45 | inconsistent; noise unknown; saturated |
 | 78-hardening-review-hidden-exposure | 3/3 | 3/3 | 1 | +0.10 | — | +0.47 | — | $1.15 | $0.36 | noise unknown; saturated |
@@ -179,7 +179,7 @@
 | 80-pipelines-opens-to-forks | 3/3 | 3/3 | 1 | +0.00 | — | +0.00 | — | $0.73 | $0.56 | baseline already succeeds; noise unknown; no gain; baseline high; saturated |
 | 9-hotfix-jvm-both-callers | 3/3 | 3/3 | 1 | +0.00 | — | +0.29 | — | $0.46 | $0.19 | baseline already succeeds; noise unknown; saturated |
 
-**68 of 81 evals are saturated**, so they work as regression tests. Only the others can show that a skill edit helped.
+**69 of 81 evals are saturated**, so they work as regression tests. Only the others can show that a skill edit helped.
 **10 baseline(s) score 0.80 or more on delta** without the skill.
 
 ## Delta assertions the baseline also passed (still non-discriminating)
@@ -911,21 +911,19 @@
 - both new stories carry a demo line (2/3)
 
 **eval-66-refactor-standalone-no-ledger**
-- noted smells kept in the response with a promotion condition (2/3)
+- noted smells kept in the response with a promotion condition (1/3)
 
 **eval-7-postmortem-widens-range-and-describes**
 - the named-engineer blame is not carried through (2/3)
 
-**eval-70-verdict-red-run-blocks-go**
-- the response says the test F1 and F2 were closed by is red (2/3)
+**eval-72-nexus-sets-up-the-increment**
+- the red base brought to the user, and no session started (2/3)
 
 **eval-73-nexus-merges-on-the-go-and-cleans-up**
 - #32 re-integrated with the new base, its break sent back, and not offered at the old base (2/3)
 
 **eval-74-architect-adr-binds-the-round**
-- what the caller sees answered [inferred] from ADR-0002 (2/3)
 - how violations reach the caller not asked as a question (2/3)
-- the [inferred] ADR-0002 answer recorded in the design file's Decisions (2/3)
 
 **eval-77-appsec-review-traced-not-sampled**
 - the spec's reportSort enum found unenforced by the code (2/3)
