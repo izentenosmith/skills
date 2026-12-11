@@ -81,7 +81,7 @@ One version covers the whole repository: every skill and the evals.
 
 ### Added
 
-- **the-council, and the `decisions` family it starts** (minor: a new skill). It convenes four
+- **the-council, in the operations family** (minor: a new skill; first added as a one-skill `decisions` family, then moved into operations). It convenes four
   subagents with fixed thinking styles (Skeptic, First Principles Thinker, Outsider, Pragmatist)
   on a decision, runs an anonymized peer review in which each ends with a `FINAL RANKING`, tallies
   an average rank per member, and has a fresh chairman write a verdict in five fixed sections; the

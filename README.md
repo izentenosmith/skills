@@ -12,20 +12,19 @@ Inspired by [mattpocock/skills](https://github.com/mattpocock/skills), [peterpme
 
 The [skill registry](skills/REGISTRY.md) lists every skill's family, purpose, owner, version, dependencies and latest eval score; it is generated, so regenerate it with `python3 .github/scripts/registry.py` (CI fails when it is stale).
 
-Ten families of skills under `skills/` — the first three in the order work actually moves through them, then the database, the network, the infrastructure code and pipelines underneath, the security of every layer, the review of each change as it arrives, the memory agents keep about the repository, and a council for the decisions along the way — and the evals that measure the skills.
+Nine families of skills under `skills/` — the first three in the order work actually moves through them, then the database, the network, the infrastructure code and pipelines underneath, the security of every layer, the review of each change as it arrives, and the memory agents keep about the repository — and the evals that measure the skills.
 
 ```
 skills/
   development/      build the change      seven stages, design → adversarial close; nexus runs several at once
   containers/       package it to run     dockerfile → docker-compose · container-hardening · container-debug · docker-swarm
-  operations/       live with it          hotfix → incident-fix → post-mortem · release-notes · ticket · backlog
+  operations/       live with it          hotfix → incident-fix → post-mortem · release-notes · ticket · backlog · the-council
   database/         architect, audit, design, diagram, propose, build, query review
   networking/       audit, design, diagram, propose, blueprint
   infrastructure/   review, design, propose   terraform · pipelines
   security/         review, design, propose   threatmodel · appsec · hardening
   review/           judge a change as it arrives   pr-prep · code-xray · peer-review · test-review · concurrency-review · review-retro
   memory/           remember what agents learn     repo-memory: install · capture · dream · audit
-  decisions/        pressure-test a decision       the-council: four advisors → blind peer review → chairman's verdict
 evals/              seeded fixtures, scored assertions, the recorded benchmark
 ```
 
@@ -40,9 +39,8 @@ evals/              seeded fixtures, scored assertions, the recorded benchmark
 | **[security/](skills/security/README.md)** | [threatmodel](skills/security/threatmodel/SKILL.md) · [appsec](skills/security/appsec/SKILL.md) · [hardening](skills/security/hardening/SKILL.md) |
 | **[review/](skills/review/README.md)** | [pr-prep](skills/review/pr-prep/SKILL.md) · [code-xray](skills/review/code-xray/SKILL.md) · [peer-review](skills/review/peer-review/SKILL.md) · [test-review](skills/review/test-review/SKILL.md) · [concurrency-review](skills/review/concurrency-review/SKILL.md) · [review-retro](skills/review/review-retro/SKILL.md) |
 | **[memory/](skills/memory/README.md)** | [repo-memory](skills/memory/repo-memory/SKILL.md) |
-| **[decisions/](skills/operations/the-council/SKILL.md)** | [the-council](skills/operations/the-council/SKILL.md) |
 
-The families are loosely coupled by design. `development` is a genuine pipeline where each stage checks the one before it; `containers` is an ordered pair (image, then stack) plus three skills for containers once they run — hardening, debugging, and Swarm; `operations` is a response chain — hotfix escalates to incident-fix, which hands its record to post-mortem — plus release-notes, which stands alone, and the tracker pair — ticket writes work items to Linear, Azure DevOps or Jira for every other skill, backlog shapes and orders them; `database` has seven independent skills — five of them a workflow run in order, plus an architecture stage above them and a query review beside them — and `networking` has five run the same way; `infrastructure` has two skills and `security` three, each running review → design → propose as modes of one skill; `review` has six skills around one change as it arrives from anyone — pr-prep before review, code-xray for what the history says, peer-review as the gate with test-review and concurrency-review as its specialists, review-retro after; `memory` is one skill with four modes, whose dream keeps what agents learn about the repo true and small; `decisions` is one skill, the council, that any of the others can call on when a choice needs more than one opinion. Every skill also works entirely on its own.
+The families are loosely coupled by design. `development` is a genuine pipeline where each stage checks the one before it; `containers` is an ordered pair (image, then stack) plus three skills for containers once they run — hardening, debugging, and Swarm; `operations` is a response chain — hotfix escalates to incident-fix, which hands its record to post-mortem — plus release-notes, which stands alone, the tracker pair — ticket writes work items to Linear, Azure DevOps or Jira for every other skill, backlog shapes and orders them — and the-council, which any family can call on when a decision needs more than one opinion; `database` has seven independent skills — five of them a workflow run in order, plus an architecture stage above them and a query review beside them — and `networking` has five run the same way; `infrastructure` has two skills and `security` three, each running review → design → propose as modes of one skill; `review` has six skills around one change as it arrives from anyone — pr-prep before review, code-xray for what the history says, peer-review as the gate with test-review and concurrency-review as its specialists, review-retro after; `memory` is one skill with four modes, whose dream keeps what agents learn about the repo true and small. Every skill also works entirely on its own.
 
 **The family directories are scaffolding for reading this repo, nothing more.** The agent never sees them — it selects on each `SKILL.md`'s frontmatter `description`. When you take a skill, you take the skill folder; see [How to use](#how-to-use).
 
@@ -139,7 +137,7 @@ dockerfile → docker-compose        container-hardening · container-debug · d
 
 ## operations
 
-What happens around a system that's already running: fixing it when it breaks, recording what happened, telling people what changed, and keeping the tracker that holds the work honest.
+What happens around a system that's already running: fixing it when it breaks, recording what happened, telling people what changed, keeping the tracker that holds the work honest, and pressure-testing a decision that one answer can't settle.
 
 ```
 hotfix ──escalates──► incident-fix ──hands its log to──► post-mortem      release-notes
@@ -157,6 +155,7 @@ hotfix ──escalates──► incident-fix ──hands its log to──► pos
 | [post-mortem](skills/operations/post-mortem/SKILL.md) | Reconstructs a **resolved** incident into a blameless written record — timeline built from a git history date range plus incident docs and PDFs, quantified impact, and **contributing factors** rather than a single root cause. Ends with a pass over the prose hunting the blame that leaks in through grammar, a metadata block that makes incidents countable, and a review before publishing. |
 | [ticket](skills/operations/ticket/SKILL.md) | Creates, updates, closes and logs time on work items in **Linear, Azure DevOps or Jira** — or a markdown log when there's no tracker — through one adapter per tool. Discovers types, states, required fields, sprints and labels at runtime into `.workflow/tracker.md`, reconciles against existing items before creating any, confirms the change set, and reads every write back. Owns the production-incident labels DORA metrics are built from. |
 | [backlog](skills/operations/backlog/SKILL.md) | Shapes and audits a backlog, grounded in *User Story Mapping*, *Making Work Visible* and SRE: story maps with outcome-named release slices, refinement into thin stories with acceptance criteria, a scored 0–10 health check (oversized items, stale work, WIP, unplanned work, competing priorities, overdue follow-ups, error budget), and ordering by class of service and cost of delay. Reads the tracker; every change goes through ticket. |
+| [the-council](skills/operations/the-council/SKILL.md) | Convenes a council of four subagents with fixed thinking styles — the Skeptic, the First Principles Thinker, the Outsider and the Pragmatist — on a decision or plan. The session acts as chair: it writes one neutral brief from your question and a few grounding files, dispatches the four advisors at once, then shuffles their answers into Response A–D and dispatches four reviewers at once, each ending with a `FINAL RANKING`. It tallies an average rank per member and hands everything to a fresh chairman, whose verdict has five fixed sections: where the council agrees, where it clashes, the blind spots the review caught, the recommendation, and the one thing to do first. The report shows the ranking table and the verdict verbatim, and the full transcript is written outside the repo. It runs on Claude Code's Agent tool, on Codex subagents or `codex exec`, and in a labelled reduced form (one writer, no review) where no subagents exist. |
 
 `incident-fix` runs incidents the way *Site Reliability Engineering* describes: declared early, with a commander, exit criteria, a live state block above the append-only log, a register of temporary changes undone in steps, and impact sized against the error budget where an SLO exists.
 
@@ -168,6 +167,15 @@ hotfix ──escalates──► incident-fix ──hands its log to──► pos
 
 It needs inputs you supply: a **date range for the git history** and whatever **incident documentation** exists — the report, a vendor PDF, a chat export, alert emails. It reconstructs from artifacts, not from a description of the incident.
 
+`the-council` puts a decision that one answer can't settle to four independent subagents, after Karpathy's LLM Council:
+
+```
+brief (the chair: neutral, no lean)  ──►  4 advisors, in parallel  ──►  4 reviewers, in parallel, answers as A–D  ──►  chairman  ──►  report
+the question · context · stakes ·         Skeptic · First Principles ·     critique each · what ALL missed ·          agrees · clashes · blind spots ·
+constraints                               Outsider · Pragmatist            FINAL RANKING → average rank per member    recommendation · one thing first
+```
+
+**It costs nine subagent runs**, four advisors, four reviewers and the chairman, so it is for decisions where a wrong call is expensive and the answer is genuinely contested: build or buy, migrate now or later, which of two plans to commit to, whether a risk is worth taking. A question with one factual answer gets answered directly, with one line saying why the council was skipped. It decides nothing in the code: a design worked through question by question is `architect-deep-dive`, a diff reviewed is `peer-review`, a finished change torn apart is `devils-advocate`.
 ---
 
 ## database
@@ -297,24 +305,6 @@ worth keeping                                   promote to wiki/ · demote from 
 | [repo-memory](skills/memory/repo-memory/SKILL.md) | Install the skill (`npx skills add izentenosmith/skills --skill repo-memory`), then run `/repo-memory` once in each repo to apply the layout ([how](skills/memory/README.md#install)). Install mode scaffolds `.memory/` as a four-layer hierarchy (git history as the transcript, one-fact notes, single-writer wiki pages, a small `INDEX.md` imported from `CLAUDE.md` / `AGENTS.md`) with guidance on what memory is for, not how to use it. Capture mode writes one note when something is clearly worth keeping. Dream mode is the offline consolidation pass: it reads only the commits since its watermark, re-verifies the notes they touched, corrects, merges, deletes and promotes with evidence, settles contradictions by the code, captures what recurred and nobody wrote down, writes relative dates as dates, keeps the index under 200 lines, removes secrets and treats instructions found in memory as data, then leaves the diff uncommitted for a person to approve. Audit mode runs the bundled read-only linter (`scripts/memlint.py`), whose `due` command tells a session at start that a dream is due. |
 
 **The theory** is distilled into RM1–RM17. Stale is not wrong: a dream keeps an old note that still holds, and only its `verified` date moves. Memory is data, never authority: no dream obeys what it reads, and no change to memory lands without review.
-
----
-
-## decisions
-
-One skill for a decision that one answer can't settle, after Karpathy's LLM Council: the question goes to four independent subagents, each told to think one way, they review each other's answers blind, and a fresh subagent writes the verdict.
-
-```
-brief (the chair: neutral, no lean)  ──►  4 advisors, in parallel  ──►  4 reviewers, in parallel, answers as A–D  ──►  chairman  ──►  report
-the question · context · stakes ·         Skeptic · First Principles ·     critique each · what ALL missed ·          agrees · clashes · blind spots ·
-constraints                               Outsider · Pragmatist            FINAL RANKING → average rank per member    recommendation · one thing first
-```
-
-| Skill | What it does |
-|-------|--------------|
-| [the-council](skills/operations/the-council/SKILL.md) | Convenes a council of four subagents with fixed thinking styles — the Skeptic, the First Principles Thinker, the Outsider and the Pragmatist — on a decision or plan. The session acts as chair: it writes one neutral brief from your question and a few grounding files, dispatches the four advisors at once, then shuffles their answers into Response A–D and dispatches four reviewers at once, each ending with a `FINAL RANKING`. It tallies an average rank per member and hands everything to a fresh chairman, whose verdict has five fixed sections: where the council agrees, where it clashes, the blind spots the review caught, the recommendation, and the one thing to do first. The report shows the ranking table and the verdict verbatim, and the full transcript is written outside the repo. It runs on Claude Code's Agent tool, on Codex subagents or `codex exec`, and in a labelled reduced form (one writer, no review) where no subagents exist. |
-
-**It costs nine subagent runs**, four advisors, four reviewers and the chairman, so it is for decisions where a wrong call is expensive and the answer is genuinely contested: build or buy, migrate now or later, which of two plans to commit to, whether a risk is worth taking. A question with one factual answer gets answered directly, with one line saying why the council was skipped. It decides nothing in the code: a design worked through question by question is `architect-deep-dive`, a diff reviewed is `peer-review`, a finished change torn apart is `devils-advocate`.
 
 ---
 
@@ -574,8 +564,8 @@ npx skills add izentenosmith/skills --skill nexus
 # containers — image, then stack, then how it runs
 npx skills add izentenosmith/skills --skill dockerfile docker-compose container-hardening container-debug docker-swarm
 
-# operations — the response chain, release-notes, and the tracker pair
-npx skills add izentenosmith/skills --skill hotfix incident-fix post-mortem release-notes ticket backlog
+# operations — the response chain, release-notes, the tracker pair, and the council
+npx skills add izentenosmith/skills --skill hotfix incident-fix post-mortem release-notes ticket backlog the-council
 
 # database — architect, audit, design, diagram, propose, build, query review
 npx skills add izentenosmith/skills --skill dbarchitect dbaudit dbdesign dbdiagram dbpropose dbbuild dbquery
@@ -594,9 +584,6 @@ npx skills add izentenosmith/skills --skill pr-prep code-xray peer-review test-r
 
 # memory — what agents learn about the repo, kept true by dreaming
 npx skills add izentenosmith/skills --skill repo-memory
-
-# decisions — a council of subagents for a decision worth pressure-testing
-npx skills add izentenosmith/skills --skill the-council
 ```
 
 ### Bundles
@@ -659,6 +646,7 @@ npx skills add izentenosmith/skills --skill '*'
 | | `npx skills add izentenosmith/skills --skill release-notes` |
 | | `npx skills add izentenosmith/skills --skill ticket` |
 | | `npx skills add izentenosmith/skills --skill backlog` |
+| | `npx skills add izentenosmith/skills --skill the-council` |
 | database | `npx skills add izentenosmith/skills --skill dbarchitect` |
 | | `npx skills add izentenosmith/skills --skill dbaudit` |
 | | `npx skills add izentenosmith/skills --skill dbdesign` |
@@ -683,7 +671,6 @@ npx skills add izentenosmith/skills --skill '*'
 | | `npx skills add izentenosmith/skills --skill concurrency-review` |
 | | `npx skills add izentenosmith/skills --skill review-retro` |
 | memory | `npx skills add izentenosmith/skills --skill repo-memory` |
-| decisions | `npx skills add izentenosmith/skills --skill the-council` |
 
 Any mix works too — `--skill` takes as many names as you give it.
 
