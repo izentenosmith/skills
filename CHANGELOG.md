@@ -42,6 +42,11 @@ One version covers the whole repository: every skill and the evals.
 
 ### Fixed
 
+- **Eval 3's fixture covers the refactoring it grades.** `evals/fixtures/refactor/tests/test_booking.py`
+  gains a test passing every config key as a string, so the duplicated coercion branch is exercised.
+  Before, refactor-review's Rule 2 (no refactoring without a covering test) correctly made runs hand
+  the duplication on, and eval 3 scored that as a capability failure (0.83 in iteration 83).
+  Re-run on the new fixture (iteration 84): 1.00 in all three runs, against 0.75 without the skill.
 - **nexus no longer deletes a worktree's ignored files unchecked** (Snyk E004 on skills.sh). Cleanup
   lists ignored files first; only regenerable output (dependency folders, build output, caches) may
   go with the worktree, and anything else, such as an env file, a key or a local database, keeps it

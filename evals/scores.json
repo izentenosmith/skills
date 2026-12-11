@@ -289,16 +289,16 @@
     },
     "eval-3-refactor-promotes-noted-smell": {
       "skill": "refactor-review",
-      "iteration": "iteration-83",
+      "iteration": "iteration-84",
       "n": 3,
-      "staging": "harness",
-      "skill_hash": "844c0a666a3d4169d46a1e7a05b358e7ca41e5b2d906491b72887f564388975a",
+      "staging": "standalone",
+      "skill_hash": "668d08456ecf952c41495b8705807d7c297dc9121542bb75704a15db5e0e6fef",
       "date": "2026-12-11",
       "date_from": "run.json finished",
       "delta_mean": 1.0,
-      "cap_mean": 0.833,
+      "cap_mean": 1.0,
       "cap_base": 0.75,
-      "outcome_gain": 0.083
+      "outcome_gain": 0.25
     },
     "eval-30-dbaudit-postgres-dump-scored-not-fixed": {
       "skill": "dbaudit",

@@ -40,3 +40,22 @@ def test_booking_outside_opening_hours_is_rejected(service):
     with pytest.raises(Rejected) as e:
         service.submit("acct-1", "venue-1", slot(hour=3), 2)
     assert "VENUE_CLOSED" in e.value.codes
+
+
+# Account settings can arrive as strings from the config store; every rule coerces them.
+@pytest.mark.parametrize("cfg,party_size,hour,expected", [
+    ({"max_party_size": "4"}, 5, 19, ["PARTY_TOO_LARGE"]),
+    ({"max_party_size": "4"}, 4, 19, []),
+    ({"opens_at": "18"}, 2, 17, ["VENUE_CLOSED"]),
+    ({"closes_at": "20"}, 2, 20, ["VENUE_CLOSED"]),
+    ({"opens_at": "18", "closes_at": "20"}, 2, 19, []),
+    ({"cutoff_minutes": "100000"}, 2, 19, ["CUTOFF_WINDOW"]),
+])
+def test_string_config_values_are_coerced(cfg, party_size, hour, expected):
+    service = BookingService(FakeStore(), FakeConfig(cfg))
+    if expected:
+        with pytest.raises(Rejected) as e:
+            service.submit("acct-1", "venue-1", slot(hour=hour), party_size)
+        assert e.value.codes == expected
+    else:
+        assert service.submit("acct-1", "venue-1", slot(hour=hour), party_size).party_size == party_size
