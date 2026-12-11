@@ -18,7 +18,7 @@ in `skills/bundles.json` has cases) `dockerfile` and `docker-compose`, `netaudit
 `acceptance-tests` and `tdd`, `code-xray`, `concurrency-review`, `test-review` and `review-retro`,
 `container-debug`, `container-hardening` and `docker-swarm`, `hardening`, `pipelines` and `terraform`,
 `netdiagram`, `netpropose` and `netblueprint`, `post-mortem` and `release-notes`, and `repo-memory`; and (added
-2026-12-11, with the new `decisions` family) `the-council`, whose near-misses go to `architect-deep-dive`,
+2026-12-11) `the-council`, whose near-misses go to `architect-deep-dive`,
 `devils-advocate` and, for a one-fact question, no skill.
 
 - Three **should trigger**: the skill under test is the right first pick.

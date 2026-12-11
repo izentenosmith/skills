@@ -1514,7 +1514,7 @@ A third candidate was dropped: a register whose seal no longer matches its conte
 
 ### `council-queue`: the-council on a decision, and on a fact (evals 81–82)
 
-`the-council` is the `decisions` family's one skill: four subagents with fixed thinking styles answer a question, review each other's answers anonymized as Response A–D, each ending in a `FINAL RANKING:` block, and a fresh chairman writes a verdict in five fixed sections. The fixture is a small repo, `relay`, with a README, a `CLAUDE.md`, ADR 0004 (why RabbitMQ, 2023) and an open decision doc: where order events run once the broker VMs reach end of support (stay and rebuild, Amazon MQ, SQS + SNS), with costs, catches and constraints. Answer key: `fixtures/council-queue.answers.md`. Files only, both evals standalone.
+`the-council` (operations): four subagents with fixed thinking styles answer a question, review each other's answers anonymized as Response A–D, each ending in a `FINAL RANKING:` block, and a fresh chairman writes a verdict in five fixed sections. The fixture is a small repo, `relay`, with a README, a `CLAUDE.md`, ADR 0004 (why RabbitMQ, 2023) and an open decision doc: where order events run once the broker VMs reach end of support (stay and rebuild, Amazon MQ, SQS + SNS), with costs, catches and constraints. Answer key: `fixtures/council-queue.answers.md`. Files only, both evals standalone.
 
 **Eval 81** puts the decision to the council. The advice has no single right answer, so it is not graded; what is graded is where each part of the method leaves evidence, and the grader says where it read each one:
 

@@ -8,7 +8,7 @@
       "source": "./skills",
       "strict": false,
       "version": "1.0.0",
-      "description": "Repo-agnostic agent skills from idea to reviewed, tested code, then packaging, operations, database, network, infrastructure, security, change review, repository memory and decisions put to a council of subagents.",
+      "description": "Repo-agnostic agent skills from idea to reviewed, tested code, then packaging, operations, database, network, infrastructure, security, change review and repository memory, with a council of subagents for hard decisions.",
       "author": { "name": "Ignacio Zenteno Smith", "url": "https://github.com/izentenosmith" },
       "homepage": "https://github.com/izentenosmith/skills",
       "repository": "https://github.com/izentenosmith/skills",

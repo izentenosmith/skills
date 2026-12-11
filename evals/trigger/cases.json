@@ -9,7 +9,7 @@
   "added_2026_11_21": "36 cases for the platform, network and security bundles (dockerfile, docker-compose, netaudit, netdesign, threatmodel, appsec), split the same way with seed 20261121; no earlier case moved",
   "added_2026_11_21_database": "30 cases for the five database skills that had none (dbquery, dbpropose, dbbuild, dbdiagram, dbarchitect), split the same way with seed 20261121; no earlier case moved",
   "added_2026_11_24": "108 cases for the eighteen skills that had none (acceptance-tests, code-xray, concurrency-review, container-debug, container-hardening, docker-swarm, hardening, netblueprint, netdiagram, netpropose, pipelines, post-mortem, release-notes, repo-memory, review-retro, tdd, terraform, test-review), split the same way with seed 20261124 (random.Random(seed).randrange(3) picks the held-out case of each (skill, should_trigger) group, skills in alphabetical order, should-trigger first); no earlier case moved",
-  "added_2026_12_11": "6 cases for the-council, the decisions family's one skill, split the same way with seed 20261211 (one random.Random(seed).randrange(3) per group, should-trigger first); no earlier case moved"
+  "added_2026_12_11": "6 cases for the-council (operations), split the same way with seed 20261211 (one random.Random(seed).randrange(3) per group, should-trigger first); no earlier case moved"
  },
  "cases": [
   {

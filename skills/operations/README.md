@@ -1,6 +1,6 @@
 # operations
 
-Six skills for a system that is already running and already shipped. Three of them form a response chain; release-notes stands alone; and two keep the tracker that holds the work — `ticket` writes to it for every other skill, `backlog` shapes and orders what's in it.
+Seven skills for a system that is already running and already shipped. Three of them form a response chain; release-notes stands alone; two keep the tracker that holds the work — `ticket` writes to it for every other skill, `backlog` shapes and orders what's in it; and `the-council` pressure-tests a decision that one answer can't settle.
 
 ```
 hotfix ──escalates──► incident-fix ──hands its log to──► post-mortem      release-notes
@@ -20,13 +20,14 @@ hotfix ──escalates──► incident-fix ──hands its log to──► pos
 | [post-mortem](post-mortem/SKILL.md) | Reconstructs a **resolved** incident into a blameless written record — timeline built from a git history date range plus incident docs and PDFs, quantified impact, and contributing factors rather than a single root cause. A metadata block makes incidents countable by cause and time to detect; a review gate comes before publishing. |
 | [ticket](ticket/SKILL.md) | Creates, updates, closes and logs time on work items in **Linear, Azure DevOps or Jira**, or in a markdown log when there's no tracker. Discovers the tracker's schema and the team's conventions into `.workflow/tracker.md`, reconciles against existing items before creating, confirms the change set, writes through one adapter per tool, and reads every write back. Owns the canonical labels — production incidents for DORA, causes, follow-up action types, unplanned work, toil. |
 | [backlog](backlog/SKILL.md) | Four modes over a whole backlog: **map** an initiative into a story map with outcome-named release slices, **refine** the next slice into thin stories with acceptance criteria, **health**-check a backlog and board with a repeatable 0–10 score (oversized items, stale work, WIP, unplanned work, competing priorities, hidden dependencies, overdue follow-ups, error budget), and **order** it by class of service and cost of delay. Reads the tracker; every change goes through ticket. |
+| [the-council](the-council/SKILL.md) | Convenes four independent subagents with fixed thinking styles (Skeptic, First Principles Thinker, Outsider, Pragmatist) on a decision or plan, runs an anonymized peer review in which each ranks the others, and has a fresh chairman write the verdict: where they agree, where they clash, blind spots, a recommendation and the one thing to do first. Nine subagent runs, so it is for decisions where a wrong call is expensive; a one-fact question is answered directly. |
 
 ## How to use them
 
-Install all six from the root of the repo you're working in:
+Install all seven from the root of the repo you're working in:
 
 ```bash
-npx skills add izentenosmith/skills --skill hotfix incident-fix post-mortem release-notes ticket backlog
+npx skills add izentenosmith/skills --skill hotfix incident-fix post-mortem release-notes ticket backlog the-council
 ```
 
 Just the response chain:
