@@ -32,6 +32,12 @@ One version covers the whole repository: every skill, the harness and the evals.
 - **architect-deep-dive records an ADR-settled answer** in the design file's Decisions (eval 74's
   iteration-57 miss), and **agent-brief names the existing test suite as prior art** despite its
   no-file-paths rule (the clash behind a reverted cut on eval 1).
+- **architect-deep-dive keeps the four question headings on a binary question.** "Scale the format
+  to the question" let a two-option question drop **[Options]** (eval 74, 1 of 3 runs in iteration
+  82, with and without the word cuts); a question an ADR answers is now inferred, not asked.
+- **refactor-review's response template carries each noted smell's `Promote if:`** (eval 66 missed
+  it in 2 of 3 runs), and its checkpoint no longer pushes to the stash list every worktree and
+  session share: `git stash create` records the tree by sha instead.
 
 ### Changed
 

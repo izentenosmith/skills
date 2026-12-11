@@ -165,7 +165,7 @@ Smells deliberately not acted on:
 **Action Items** (in severity order — one technique per item, tests run between each):
 1. `[blocking]` <smell at location> → <technique> — <what the structure looks like afterwards>
 2. `[worthwhile]` <smell at location> → <technique> — <what the structure looks like afterwards>
-3. `[noted]` <smell at location> → recorded, not acted on: <reason>
+3. `[noted]` <smell at location> → recorded, not acted on: <reason>. **Promote if:** <the change that would make it worth fixing>
 
 ---
 
