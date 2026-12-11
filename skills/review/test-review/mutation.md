@@ -100,9 +100,7 @@ calls for it, never in the work tree, and never with a change to the user's envi
 copy, revert only the production hunks of the fix and keep the new tests. Run the new regression
 test twice. It must fail on an assertion that matches the reported bug. If it passes, the test
 doesn't capture the defect: CONFIRMED. If it fails only to load because it imports something the fix
-added, that is the wrong reason, so the probe hasn't shown anything yet. Where this repo's harness is
-installed, `harness/redgreen.py check` does the regression probe mechanically, with the same
-wrong-reason rule.
+added, that is the wrong reason, so the probe hasn't shown anything yet.
 
 ---
 
@@ -139,7 +137,7 @@ A flaky test near concurrent code is a probable race in the code, not only a def
 | A regression test doesn't capture the bug (TQ-4) | The regression probe: the new test passes on the pre-fix code | The probe wasn't run | The probe: it fails on the pre-fix code, on an assertion that matches the bug |
 | A test is flaky (TQ-21 to TQ-27) | A reproduction from section 4 that flips the outcome | The mechanism is visible but no reproduction was run. Name the run | The reproduction run in each condition, passing every time, *and* the mechanism shown not to affect the outcome |
 
-Under the PR harness, the finder never runs any of this. It names the mutation and the probe in the
+As peer-review's finder, this skill never runs any of this. It names the mutation and the probe in the
 candidate's scenario, and a separate verifier with a scratch copy runs it.
 
 ---

@@ -1,6 +1,6 @@
 """memlint.py (skills/memory/repo-memory/scripts): every audit code on a hand-built .memory/ tree, the
 dream delta on a small git history, and the CLI's exit codes.
-Run: python3 -m unittest discover harness/tests"""
+Run: python3 -m unittest discover evals/tests"""
 import contextlib
 import datetime
 import importlib.util
@@ -15,7 +15,7 @@ import textwrap
 import unittest
 
 HERE = pathlib.Path(__file__).resolve().parent
-SCRIPT = HERE.parent.parent / "skills/memory/repo-memory/scripts/memlint.py"
+SCRIPT = HERE.parents[1] / "skills/memory/repo-memory/scripts/memlint.py"
 spec = importlib.util.spec_from_file_location("memlint", SCRIPT)
 ML = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ML)

@@ -94,9 +94,9 @@ The pipeline keeps two files in the repo it's working on — `.workflow/brief.md
 
 **Only agent-brief's approval gate sets Status to `approved`**, on the user's explicit yes (under a nexus, a reply that cites a `DEC-n`). Every later stage reads Status and never writes it: on a draft it goes ahead and says, in its last line, that the work rests on an unapproved brief. Changing the criteria, scope or interfaces of an approved brief sets it back to `draft — awaiting approval` and reopens the gate.
 
-Stage 1 leaves a file of its own per design, `.workflow/designs/<YYYYMMDD-HHMM>-<slug>.md` — a name no other design takes, so parallel sessions, worktrees and merging branches never share or conflict on one. architect-deep-dive writes the charter to it before the first round of questions, appends each decision as it resolves, lists the increments of a large effort under `## Decomposition`, and marks it `resolved` at handoff. agent-brief reads the design from there, so it survives a new session — and [harness/pipeline.py](../../harness/README.md) can run stages 2–7 from it without you.
+Stage 1 leaves a file of its own per design, `.workflow/designs/<YYYYMMDD-HHMM>-<slug>.md` — a name no other design takes, so parallel sessions, worktrees and merging branches never share or conflict on one. architect-deep-dive writes the charter to it before the first round of questions, appends each decision as it resolves, lists the increments of a large effort under `## Decomposition`, and marks it `resolved` at handoff. agent-brief reads the design from there, so it survives a new session.
 
-The ledger is an **append-only log** in a strict grammar — every stage appends its own section to the current iteration, and state (what's open, what's closed, which smells are carried) is read by replaying it. The grammar is `ledger-format.md` beside each skill that writes or checks the ledger — a copy of [harness/LEDGER.md](../../harness/LEDGER.md) — with `scripts/ledger.py` to check an append before handing off; [harness/](../../harness/README.md) can run stages 5–7 and the loop itself.
+The ledger is an **append-only log** in a strict grammar — every stage appends its own section to the current iteration, and state (what's open, what's closed, which smells are carried) is read by replaying it. The grammar is `ledger-format.md` beside each skill that writes or checks the ledger — a copy of [refactor-review/ledger-format.md](refactor-review/ledger-format.md) — with `scripts/ledger.py` to check an append before handing off.
 
 Three things keep the build honest between those files and the code. **Save points:** tdd records the commit it started from as `**Base:**` in the brief, commits stage 3's acceptance tests as its first save point, and then commits each green slice on a working branch, so a slice that goes wrong costs that slice. refactor-review takes a checkpoint before its first refactoring, and it and devils-advocate both read the change as the diff from Base to `HEAD` plus anything uncommitted. **The bar itself:** devils-advocate reads the diff for a check that got weaker — a skipped or deleted test, a suppressed checker, a lowered threshold, an acceptance test edited without a brief revision — and tyr-verdict does not accept a green suite as the refutation. **The run before a GO:** tyr-verdict runs the full suite and the acceptance command itself; a red run is recorded as an `R<id>` remediation slice, which is a NO-GO and cannot be waived, and a GO names its head commit and the counts. A waiver is the user's: tyr-verdict writes the line only by quoting their words or a `DEC-n`. **The ship checklist:** rollout, rollback, observability and documentation decisions that no test can prove are checkboxes in the brief; a GO names the ones still open.
 
@@ -116,9 +116,9 @@ The checkers and the ledger grammar are shared the same way, each a copy synced 
 | File | Source | In |
 |---|---|---|
 | `pipeline.md` | [architect-deep-dive/pipeline.md](architect-deep-dive/pipeline.md) | all eight |
-| `ledger-format.md`, `scripts/ledger.py` | [harness/LEDGER.md](../../harness/LEDGER.md), [harness/ledger.py](../../harness/ledger.py) | tdd, refactor-review, devils-advocate, tyr-verdict, nexus |
-| `scripts/redgreen.py` | [harness/redgreen.py](../../harness/redgreen.py) | acceptance-tests, tdd |
-| `scripts/brief.py` | [harness/brief.py](../../harness/brief.py) | agent-brief, acceptance-tests, tdd, tyr-verdict, nexus |
+| `ledger-format.md`, `scripts/ledger.py` | [refactor-review/ledger-format.md](refactor-review/ledger-format.md), [refactor-review/scripts/ledger.py](refactor-review/scripts/ledger.py) | tdd, refactor-review, devils-advocate, tyr-verdict, nexus |
+| `scripts/redgreen.py` | [tdd/scripts/redgreen.py](tdd/scripts/redgreen.py) | acceptance-tests, tdd |
+| `scripts/brief.py` | [agent-brief/scripts/brief.py](agent-brief/scripts/brief.py) | agent-brief, acceptance-tests, tdd, tyr-verdict, nexus |
 
 ## Several pipelines at once — nexus
 
@@ -149,7 +149,7 @@ A long build crosses many context windows: usage limits, compactions, crashes, a
 | Never remove or edit a test to get green | Acceptance tests change only through a brief revision; devils-advocate reads the diff for the bar itself moving; the contract's "never loosen a check" |
 | Mark a feature passing only after testing it as a user would | A tick names its test, `redgreen.py` proves the test was red on the old code, a GO is pinned to the head commit, and the nexus judges the record, not the chat |
 
-**What is not there yet.** Nothing requires driving the running app through a browser for a user-facing change: acceptance tests go through the outermost seam the test tooling can drive, which is usually in-process. The harness guards the ledger against edits; the brief is linted for its shape (`brief.py`) but not guarded against edits, and `pipeline.py` hands the whole brief to one tdd call, not one criterion per fresh call. A standalone run keeps no progress note between stages 2 and 4 beyond the brief's ticks and its commits.
+**What is not there yet.** Nothing requires driving the running app through a browser for a user-facing change: acceptance tests go through the outermost seam the test tooling can drive, which is usually in-process. The brief is linted for its shape (`brief.py`) but not guarded against edits. A standalone run keeps no progress note between stages 2 and 4 beyond the brief's ticks and its commits.
 
 ## Security runs through the pipeline, not after it
 

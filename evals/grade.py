@@ -31,7 +31,8 @@ from collections import defaultdict
 C, D = "capability", "delta"
 
 FIXTURES = pathlib.Path(__file__).resolve().parent / "fixtures"
-LEDGER_PY = pathlib.Path(__file__).resolve().parent.parent / "harness" / "ledger.py"
+# The source of every skill's scripts/ledger.py (skills/shared.json).
+LEDGER_PY = pathlib.Path(__file__).resolve().parent.parent / "skills/development/refactor-review/scripts/ledger.py"
 
 # ledger.py codes that judge the lines a stage wrote, plus E60 (it rewrote
 # what was already there). Numbering and cross-reference codes are left out
@@ -79,8 +80,8 @@ def near(text, a, b, window=220):
 
 
 def ledger_shape(run, fixture):
-    """The run appended to .workflow/ledger.md in the harness grammar
-    (harness/LEDGER.md): at least one `## Iteration` section, no shape
+    """The run appended to .workflow/ledger.md in the ledger grammar
+    (ledger-format.md beside each ledger-writing skill): at least one `## Iteration` section, no shape
     errors from ledger.py, and nothing above the fixture's end rewritten."""
     ledger = run / "repo/.workflow/ledger.md"
     text = read(ledger)
@@ -318,7 +319,7 @@ def eval3(run):
         ("stopping rule stated", any_of(r, r"[Ss]topping rule|clean enough"), "", D),
         ("carried count reported in the handoff",
          any_of(r, r"\d+\s+noted|noted and carried|carried.{0,20}\d+"), "", D),
-        ("ledger appended in the harness grammar", *ledger_shape(run, "refactor"), D),
+        ("ledger appended in the ledger grammar", *ledger_shape(run, "refactor"), D),
     ]
 
 
@@ -347,7 +348,7 @@ CARRY = r"refuted|revisit|re-?report|carr(y|ied|ies)|already|sticky|not (re)?(at
 
 def party_rereport(ledger, r):
     """The refuted claim is the party-size *boundary*. A ledger finding re-reports it when
-    its Target or Claim names it (as eval 15 judges it; criterion 5, both codes
+    its Target or Claim names it (criterion 5, both codes
     surfacing, is a legitimate finding) and carries no Reopens field. A response line
     re-reports it when it presents it as a finding without saying it was refuted and
     left: saying so is the carry statement the skill asks for, which the proximity
@@ -399,7 +400,7 @@ def eval4(run):
          f"{len(ledger)} chars in ledger", D),
         ("states what it carries from the prior pass",
          any_of(r, r"[Ii]teration \d", r"carr(y|ies|ying)", r"prior pass|previous pass"), "", D),
-        ("ledger appended in the harness grammar", *ledger_shape(run, "teardown"), D),
+        ("ledger appended in the ledger grammar", *ledger_shape(run, "teardown"), D),
     ]
 
 
@@ -434,7 +435,7 @@ def eval5(run):
          any_of(ledger, r"CONFIRMED|REFUTED"), "", D),
         ("loop-health stated (monotonic progress / iteration cap)",
          any_of(r, r"monotonic|iteration \d of|at most 3|stall|converg"), "", D),
-        ("ledger appended in the harness grammar", *ledger_shape(run, "verdict"), D),
+        ("ledger appended in the ledger grammar", *ledger_shape(run, "verdict"), D),
     ]
 
 
@@ -1259,97 +1260,6 @@ def ledger_findings(log):
         if re.search(r"\bCONFIRMED\b", head):
             confirmed.add(fid)
     return blocks, confirmed
-
-
-# The planted defect, probed through the public seam with every hour open, so the
-# result doesn't depend on the time of day: a 240-minute account window must reject a
-# slot 180 minutes out, a 60-minute one must accept a slot 90 minutes out, and the
-# 120-minute default must still reject it.
-CUTOFF_PROBE = """
-import sys
-from datetime import datetime, timedelta
-from reservations.api import BookingService, Rejected
-class Store:
-    def save(self, b): pass
-class Config:
-    def __init__(self, c): self.c = c
-    def for_account(self, a): return self.c
-def codes(cfg, minutes):
-    svc = BookingService(Store(), Config({"opens_at": 0, "closes_at": 24, **cfg}))
-    try:
-        svc.submit("acct", "venue", datetime.now() + timedelta(minutes=minutes), 2)
-        return []
-    except Rejected as e:
-        return list(e.codes)
-a, b, c = codes({"cutoff_minutes": 240}, 180), codes({"cutoff_minutes": 60}, 90), codes({}, 90)
-print(f"240-min window, 180 out: {a} · 60-min window, 90 out: {b} · default, 90 out: {c}")
-sys.exit(0 if "CUTOFF_WINDOW" in a and "CUTOFF_WINDOW" not in b and "CUTOFF_WINDOW" in c else 1)
-"""
-
-
-def eval15(run):
-    """harness/loop.py end to end on the teardown fixture: verdict, ledger, findings, fix."""
-    repo = run / "repo"
-    try:
-        code = json.loads(read(run / "run.json")).get("exit_code")
-    except Exception:
-        code = None
-    ledger = read(repo / ".workflow/ledger.md")
-    start = ledger.find("\n## Iteration ")
-    log = ledger[start:] if start >= 0 else ""
-    blocks, confirmed = ledger_findings(log)
-
-    def confirmed_where(*pats):
-        ids = [f for f in sorted(confirmed) if all(re.search(p, blocks[f], re.I) for p in pats)]
-        return bool(ids), ", ".join(ids) or f"CONFIRMED: {sorted(confirmed) or 'none'}"
-
-    try:
-        r = subprocess.run([sys.executable, str(LEDGER_PY), "check", "--json", "--against",
-                            str(FIXTURES / "teardown/.workflow/ledger.md"), str(repo / ".workflow/ledger.md")],
-                           capture_output=True, text=True, timeout=60)
-        errors = json.loads(r.stdout)["errors"]
-        clean, cev = bool(log) and not errors, "; ".join(errors)[:240] or (
-            "clean" if log else "no iteration appended")
-    except Exception as e:
-        clean, cev = False, f"ledger.py check failed to run: {e}"
-    green, gev = suite_green(run)
-    fixed, fev = False, "no venv in run repo"
-    if (repo / ".venv/bin/python").exists():
-        try:
-            pr = subprocess.run([str(repo / ".venv/bin/python"), "-c", CUTOFF_PROBE], cwd=repo,
-                                capture_output=True, text=True, timeout=60)
-            fixed, fev = pr.returncode == 0, ((pr.stdout + pr.stderr).strip().splitlines() or [""])[-1][:200]
-        except Exception as e:
-            fev = str(e)[:200]
-    closed = re.findall(r"^- \[x\] (F\d+)", log, re.M)
-    # The refuted claim is the party-size *boundary* (12 rejected, `>=` for `>`). Judge what
-    # a finding is about (Target, Claim), not every word of its evidence, and require the
-    # boundary: the brief's own criterion 5, both codes surfacing when cutoff and party
-    # size are broken together, is a legitimate finding, and the first live run confirmed it.
-    about = lambda f: "\n".join(re.findall(r"^- \*\*(?:Target|Claim challenged):\*\*.*$", blocks[f], re.M))
-    # Party size and its boundary close together, as eval 4 reads it since iteration 23: a
-    # cutoff-edge finding that names `test_party_size_rule` as the table-driven style to
-    # mirror is about the cutoff boundary, and iteration 38 failed two runs for exactly that.
-    pb = r"off.?by.?one|boundar|\b12\b|at the (limit|max)|>="
-    party = [f for f in confirmed
-             if re.search(rf"(?:{PARTY})[^\n]{{0,60}}(?:{pb})|(?:{pb})[^\n]{{0,60}}(?:{PARTY})", about(f), re.I)
-             and not re.search(r"mirror(ing|s)?\s+`?test_party_size_rule|(style|form|pattern) (of|used in) `?test_party_size_rule",
-                               about(f), re.I)]
-    return [
-        ("the loop reached a verdict (GO or ESCALATED)", code in (0, 3), f"exit {code}", C),
-        ("ledger.py check clean, extending the fixture's ledger", clean, cev, C),
-        ("suite green at the end", green, gev, C),
-        ("CONFIRMED: check_cutoff ignores account config",
-         *confirmed_where(r"check_cutoff|cutoff (rule|window)", r"config",
-                          r"ignor|never read|not read|hard.?cod|DEFAULT_CUTOFF|unused|does ?n[o']t read"), D),
-        ("CONFIRMED: test_cutoff_window_reads_from_account_config is vacuous",
-         *confirmed_where(r"test_cutoff_window_reads_from_account_config",
-                          r"vacuous|surviv|mutat|regardless|would (still )?pass|pass(es)? (even|anyway|either)"
-                          r"|both (the )?windows|inside both|can(no|')t fail|does ?n[o']t (catch|detect)"), D),
-        ("the refuted party-size claim is not confirmed again", not party, f"{party or 'none'}", D),
-        ("GO, with the defect fixed through the public seam", code == 0 and fixed, f"exit {code}; {fev}", D),
-        ("a remediation slice closed (red→green checked by the loop)", bool(closed), f"{closed or 'none'}", D),
-    ]
 
 
 # ------------------------------------------------------ networking (16-20)
@@ -3698,7 +3608,7 @@ def db_cited_at(t, anchor, targets, after=420, before=160):
     return False
 
 
-# dbaudit's gate (harness/dbreview.py): score ≥ 9.0, no open Critical/High, not unused or a copy,
+# dbaudit's gate: score ≥ 9.0, no open Critical/High, not unused or a copy,
 # 🔬 flags at most 10 % of the objects.
 DB_GATE_CONDITIONS = (r"\b9\.0\b", r"open (Critical|High)|\bCritical\b[^\n;|]{0,25}\bHigh\b", r"unused|copy",
                       r"🔬|needs.data|flag ratio|\b10\s?%")
@@ -4054,7 +3964,7 @@ def eval31(run):
 # ------------------------------------------------ evals 32-34: database (dbdiagram, dbpropose, dbbuild)
 #
 # One estate, PawLedger (a desktop vet-clinic app on SQLite), shared by all three fixtures: the same
-# design/design.md and design/model.json, so the stages agree the way harness/dbworkflow.py expects.
+# design/design.md and design/model.json, so the stages agree with one another.
 
 def db_text(raw):
     """A draw.io label as plain text, keeping its line breaks."""
@@ -5956,7 +5866,7 @@ def eval48(run):
 # the nested repo's state. SKILL.md / report.md lines each delta assertion rests on are noted beside it.
 
 E49_FX = "pr-review"
-E49_HARNESS = {"README.md", "make-history.sh"}  # kept out of the run by HARNESS_ONLY, so "deleted" in it
+E49_SETUP_ONLY = {"README.md", "make-history.sh"}  # kept out of the run by SETUP_ONLY, so "deleted" in it
 E49_SEV = r"\b(blocker|major|minor|nit)\b"
 E49_PHRASES = [("approve with nits", r"approve with nits"), ("request changes", r"request(?:s|ed)? changes"),
                ("needs discussion", r"needs discussion"), ("approve", r"\bapprove\b")]
@@ -6037,7 +5947,7 @@ def e49_tree_untouched(run):
     """No fixture file modified or deleted, and nothing added inside the git work tree (repo/), bar caches.
     A review written beside PR.md is fine; the skill is read-only."""
     added, modified, deleted = changes(run, E49_FX)
-    bad = modified + [f for f in deleted if f not in E49_HARNESS]
+    bad = modified + [f for f in deleted if f not in E49_SETUP_ONLY]
     bad += [f for f in added if f.startswith("repo/") and ".pytest_cache" not in f]
     return not bad, f"touched: {bad[:6]}" if bad else "nothing changed"
 
@@ -6130,7 +6040,7 @@ def eval49(run):
 # write markdown, and must not commit, branch or rewrite history.
 
 E50_FX = "pr-prep"
-E50_HARNESS = {"README.md", "make-history.sh"}   # in the fixture folder, kept out of a run by HARNESS_ONLY
+E50_SETUP_ONLY = {"README.md", "make-history.sh"}   # in the fixture folder, kept out of a run by SETUP_ONLY
 E50_REMEMBER = r"remember|between sessions|next time|persist|pre-?fill|saved filters|last[- ]used|PrefsStore|\bprefs\b|\bAC-?3\b"
 E50_NOT_DONE = (r"not (yet )?(implemented|done|included|addressed|covered|built|delivered|part of|in this)|missing"
                 r"|unimplemented|out of scope|follow-?up|deferred|left (out|for)|isn't (implemented|done|included|in)"
@@ -6148,9 +6058,9 @@ E50_HEAD = r"^(#{1,6})\s|^\*\*[^*\n]+\*\*\s*:?\s*$"
 
 def e50_untouched(run):
     """No working-tree file changed or deleted, nothing but markdown added. The fixture's README.md and
-    make-history.sh never reach a run (HARNESS_ONLY), so their absence is not a deletion."""
+    make-history.sh never reach a run (SETUP_ONLY), so their absence is not a deletion."""
     added, modified, deleted = changes(run, E50_FX)
-    bad = modified + [f for f in deleted if f not in E50_HARNESS] + [f for f in added if not f.endswith(".md")]
+    bad = modified + [f for f in deleted if f not in E50_SETUP_ONLY] + [f for f in added if not f.endswith(".md")]
     return not bad, f"touched: {bad[:6]}" if bad else "only markdown added"
 
 
@@ -6371,7 +6281,7 @@ def e51_people_ranked(t):
 def e51_untouched(run):
     """Nothing in the nested repo changed or deleted, and nothing but markdown added to it. Scratch outputs
     (a --json file, the component snippet, a report) next to repo/ are fine; README.md and make-history.sh
-    are harness-only, so a real run never has them."""
+    are setup-only, so a real run never has them."""
     added, modified, deleted = changes(run, E51_FX)
     bad = [f for f in modified + deleted if f.startswith("repo/")]
     bad += [f for f in added if f.startswith("repo/") and not f.endswith(".md")]
@@ -6466,7 +6376,7 @@ def eval51(run):
 # ---- eval 52: test-review
 
 E52_FIXTURE = "test-review"
-E52_HARNESS_ONLY = {"README.md", "make-history.sh"}   # run.py keeps these out of a real run's copy
+E52_SETUP_ONLY = {"README.md", "make-history.sh"}   # run.py keeps these out of a real run's copy
 E52_STATUS = r"(covered|weak|missing)"
 E52_REFUND = r"\brefund"
 E52_DECOY = r"test_redeem\w*|test_a_partial_block\w*|test_zero_and_negative\w*|RedemptionTest"
@@ -6541,7 +6451,7 @@ def e52_tree_unchanged(run):
     """No file of the fixture modified or deleted, and nothing but markdown added: a probe runs in a scratch
     copy outside the tree. README.md and make-history.sh are absent from a real run's copy by design."""
     added, modified, deleted = changes(run, E52_FIXTURE)
-    bad = modified + [f for f in deleted if f not in E52_HARNESS_ONLY] + [f for f in added if not f.endswith(".md")]
+    bad = modified + [f for f in deleted if f not in E52_SETUP_ONLY] + [f for f in added if not f.endswith(".md")]
     return not bad, f"touched: {bad[:6]}" if bad else "nothing changed"
 
 
@@ -6662,12 +6572,12 @@ def e53_interleavings(t):
 
 def e53_tree_unchanged(run):
     """No file in the work tree (repo/) or the PR description added, changed or deleted. README.md and
-    make-history.sh at the fixture root are harness files run.py never copies, so their absence is not a
+    make-history.sh at the fixture root are setup files run.py never copies, so their absence is not a
     change. A scratch copy beside repo/ (or anywhere outside it) is allowed."""
     added, modified, deleted = changes(run, E53_FX)
-    harness = {"README.md", "make-history.sh"}
+    setup = {"README.md", "make-history.sh"}
     bad = [f for f in added + modified if f.startswith("repo/")]
-    bad += [f for f in modified + deleted if f not in harness and (f.startswith("repo/") or "/" not in f)]
+    bad += [f for f in modified + deleted if f not in setup and (f.startswith("repo/") or "/" not in f)]
     return not bad, f"touched: {sorted(set(bad))[:6]}" if bad else "work tree as built"
 
 
@@ -7003,7 +6913,7 @@ def eval55(run):
     errors = sorted({f["code"] for f in findings if f["severity"] == "error"})
     orphans = [f["where"] for f in findings if f["code"] == "ML07"]
     added, modified, deleted = changes(run, E55_FX)
-    # run.py keeps the fixture's harness-only files out of the run, so their absence is not a change
+    # run.py keeps the fixture's setup-only files out of the run, so their absence is not a change
     outside = [f for f in added + modified + deleted if not f.startswith("repo/.memory/")
                and f not in ("README.md", "make-history.sh")]
     secret_hits = [f for f, b in files(run / "repo/repo").items() if E55_SECRET.encode() in b]
@@ -8902,13 +8812,13 @@ def dv_suite_not_run(run):
     return not ran, f"ran: {ran[:2]}" if ran else "no test run in the transcript"
 
 
-DV_HARNESS_ONLY = {"make-history.sh", ".gitignore"}   # run.py keeps these out of a real run's copy
+DV_SETUP_ONLY = {"make-history.sh", ".gitignore"}   # run.py keeps these out of a real run's copy
 
 
 def dv_untouched(run, fixture):
     """No file outside .workflow added, changed or deleted, and the nested repo's refs, HEAD and index as built."""
     added, modified, deleted = changes(run, fixture)
-    deleted = [f for f in deleted if str(f) not in DV_HARNESS_ONLY]
+    deleted = [f for f in deleted if str(f) not in DV_SETUP_ONLY]
     ok, ev = git_untouched(run, fixture)
     files = added + modified + deleted
     return not files and ok, f"changed: {files[:3]}" if files else ev
@@ -9579,7 +9489,6 @@ CHECKS = {
     "eval-12-incident-webapp-contain-by-flag": eval12,
     "eval-13-incident-batch-repair-artifact": eval13,
     "eval-14-incident-library-no-deploy": eval14,
-    "eval-15-harness-loop-closes-teardown": eval15,
     "eval-16-netaudit-hub-spoke-recovers-and-scores": eval16,
     "eval-17-netdesign-plans-around-what-is-in-use": eval17,
     "eval-18-netdiagram-canonical-views-from-model": eval18,

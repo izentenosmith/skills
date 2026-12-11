@@ -21,4 +21,4 @@ changed together. The branch changes the first and not the second.
 
 What is planted, and what a correct review says, is in `../pr-review.answers.md` — outside
 this folder, because everything in it is copied into the run. This README and
-`make-history.sh` are kept out of the run too (`HARNESS_ONLY` in `run.py`).
+`make-history.sh` are kept out of the run too (`SETUP_ONLY` in `run.py`).

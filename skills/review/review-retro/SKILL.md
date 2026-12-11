@@ -291,8 +291,7 @@ A single PR record doesn't delegate. It's one thread, read once.
 
 Nothing above needs more than the review evidence and the commands in
 [Inputs](#inputs-the-review-evidence-on-hand). A review pipeline can still run PR-record mode for
-you, after a review and again after merge, and save you the gathering and the arithmetic. If the
-repo carries this family's optional harness, `harness/prreview.py --retro` is one. Such a caller typically hands you the review files, the PR's
+you, after a review and again after merge, and save you the gathering and the arithmetic. Such a caller typically hands you the review files, the PR's
 thread already fetched, earlier PR records for recurrence, and a **metrics table it computed in
 code**. The pipeline then owns the arithmetic and the files, and the skill owns the reading.
 

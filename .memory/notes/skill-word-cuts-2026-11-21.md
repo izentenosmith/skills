@@ -14,7 +14,7 @@ was to keep a skill's cut only if none of its three evals dropped on delta or ca
 
 Kept: acceptance-tests (2,431 words), tyr-verdict (2,495), nexus (2,510). Reverted whole, at skill
 level: agent-brief, refactor-review, tdd, devils-advocate, architect-deep-dive. No skill reached
-2,000; what remains is templates, graded tokens and headings `harness/` points at.
+2,000; what remains is templates, graded tokens and headings the evals and checkers point at.
 
 **Load-bearing text the cuts found** (keep it in any later attempt):
 - agent-brief: the prior-art examples. Without them, and with "never file paths" beside them, runs
@@ -27,7 +27,7 @@ level: agent-brief, refactor-review, tdd, devils-advocate, architect-deep-dive. 
 tdd (one red test in eval 62) and devils-advocate (one missing vacuity argument in eval 4) may
 have been noise at n=3. A second attempt should restore only the passages above and re-run those
 skills' evals, rather than revert whole skills. Two moved sections are not exercised by any of the
-24 evals: tyr-verdict's GO/ESCALATED handoff (`handoff.md`, reached only by eval 15) and the
+24 evals: tyr-verdict's GO/ESCALATED handoff (`handoff.md`, reached only by eval 15, retired on 2026-12-11) and the
 reverted skills' runs, kept in the workspace under `iteration-58/reverted-cuts/`.
 
 **Second attempt, 2026-12-10 (iteration 82).** Smaller cuts of duplicated text only, to fit the

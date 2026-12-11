@@ -67,8 +67,7 @@ own kind: it says what was looked at, so silence is never mistaken for coverage.
 ## The trigger table
 
 A trigger hit is a reason to look, not a finding. **Strong** triggers mean the code is concurrent by
-construction. **Weak** triggers mean it might be, depending on who else reaches the state. The
-harness greps the same block, so the two agree on when this skill runs. The patterns use Python `re`
+construction. **Weak** triggers mean it might be, depending on who else reaches the state. The patterns use Python `re`
 syntax and are matched against the added and changed lines of the diff. The `tests` family matches
 only in test files (paths containing `test`, `spec` or `__tests__`). Lines starting with `#` are
 comments, and each other line is `family  strength  pattern`.
@@ -237,11 +236,11 @@ change doesn't touch are one `noted, out of scope` line each.
 
 ---
 
-## Under the PR harness
+## As peer-review's finder
 
-The harness (`harness/prreview.py`) runs this skill as a finder, in parallel with the peer-review
-lenses, test-review and appsec, whenever the diff matches the trigger table above. It greps the same
-block, so the two agree. It owns the report, the verification and the recommendation.
+When peer-review sends lens G here, this skill runs as a finder, in parallel with the other lenses,
+whenever the diff matches the trigger table above. peer-review owns the report, the verification and
+the recommendation.
 
 **It hands over:** the restated claim (untrusted PR text already marked as data), the diff path, the
 review units, the history signals, the deployment facts it knows (usually none), and the trigger hits
@@ -258,7 +257,7 @@ recommendation, the handoff, and the reproductions.
   - `file`, `line`: the anchor, on the step marked `!` where you can
   - `claim`: one line
   - `check`: the CK id (`CK-23`)
-  - `scenario`: the **compact** interleaving from [interleavings.md](interleavings.md#compact-form-the-harnesss-scenario-field-one-line),
+  - `scenario`: the **compact** interleaving from [interleavings.md](interleavings.md#compact-form-a-candidates-scenario-field-one-line),
     including its `needs` and `confirm` parts
   - `evidence`: the quoted line
   - `type`: `bug`, `security`, `test` or `evolvability`

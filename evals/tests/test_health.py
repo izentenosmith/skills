@@ -1,4 +1,4 @@
-"""What the two eval articles asked of the harness: a kept transcript, a baseline
+"""What the two eval articles asked of the eval tooling: a kept transcript, a baseline
 that can be repeated, and a health table that says when a score is not evidence.
 Run: python3 -m unittest discover evals/tests"""
 import argparse

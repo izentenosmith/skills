@@ -56,7 +56,7 @@ The boundary a user, a caller or another system actually meets: an **HTTP or RPC
 
 - [ ] **An acceptance, end-to-end or integration suite already exists** → write into it, in its style, with its runner. Read the brief's prior art and the suite before inventing anything.
 - [ ] **None exists** → use the outermost seam the repo's test tooling can drive **without production infrastructure**: an in-process server with a test client, the CLI invoked as a subprocess, the library imported by its public name only. External systems the feature calls (payment providers, mail, other services) get fakes **at that boundary**, never mocks of your own internals.
-- [ ] **Record the command that runs them** — and only them — e.g. a directory, a tag, a marker, a test-name pattern. The harness and tdd run this command on its own.
+- [ ] **Record the command that runs them** — and only them — e.g. a directory, a tag, a marker, a test-name pattern. tdd runs this command on its own.
 
 ## ✍️ Step 2: One test per criterion
 

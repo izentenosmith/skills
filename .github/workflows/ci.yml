@@ -36,8 +36,6 @@ jobs:
       # the model-based trigger eval is the paid one and stays out of CI.
       - name: Check description routing (deterministic)
         run: python3 .github/scripts/routing.py
-      - name: Run the eval provenance tests
-        run: python3 -m unittest discover evals/tests
       - name: Install actionlint (pinned, checksum-verified)
         run: .github/scripts/install_actionlint.sh
       - name: Lint this repo's workflows
@@ -58,8 +56,11 @@ jobs:
       - name: Audit .memory/ (fails on errors only)
         run: python3 -I skills/memory/repo-memory/scripts/memlint.py audit --root .
 
-  harness:
-    name: harness tests (python ${{ matrix.python }})
+  # The eval tooling's tests and the tests of the scripts the skills ship
+  # (ledger.py, redgreen.py, brief.py, netgraph.py, memlint.py), on the oldest
+  # and newest Python the scripts support.
+  tests:
+    name: tests (python ${{ matrix.python }})
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     strategy:
@@ -71,8 +72,8 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python }}
-      - name: Run the harness test suite
-        run: python3 -m unittest discover harness/tests
+      - name: Run the tests
+        run: python3 -m unittest discover evals/tests
 
   eval-controls:
     name: eval controls
@@ -96,14 +97,5 @@ jobs:
         run: .github/scripts/install_actionlint.sh
       - name: Build fixture venvs and the incident history
         run: ./evals/setup.sh
-      - name: Controls for evals 8-14 and 16-80
+      - name: Controls for evals 6, 8-14 and 16-80
         run: python3 evals/controls/make_controls.py
-      # The teardown fixture's tests build slots from datetime.now() and collide
-      # with opening hours outside roughly 06:00-18:00 local. That is a defect
-      # planted for the teardown to find, not something CI should trip over,
-      # so this step runs at local noon whatever hour the runner starts.
-      - name: Controls for eval 15 (harness/loop.py end to end)
-        run: |
-          tz=$(python3 -c "import datetime as d; h = d.datetime.now(d.timezone.utc).hour; o = (12 - h + 12) % 24 - 12; print('UTC' if o == 0 else f'Etc/GMT{-o:+d}')")
-          echo "running at local noon: TZ=$tz"
-          TZ="$tz" python3 evals/controls/eval15.py "$RUNNER_TEMP/eval15"

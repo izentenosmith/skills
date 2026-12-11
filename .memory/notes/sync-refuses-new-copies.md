@@ -12,7 +12,7 @@ the same uncommitted change has no `HEAD` version, so once it exists and its sou
 the script refuses to overwrite it ("was edited directly").
 
 **Symptom:** after adding entries to `skills/shared.json` and syncing once, a second edit to the
-source (seen with `harness/LEDGER.md` and `skills/development/architect-deep-dive/pipeline.md`)
+source (seen with the ledger grammar and `skills/development/architect-deep-dive/pipeline.md`)
 leaves every new copy stale and the sync prints one "edited directly" line per copy.
 **Avoid by:** `cp` the source over each new copy, then `sync_shared.py --check` (exit 0). After the
 copies are committed the script behaves normally. See [[shared-docs-are-copies]].

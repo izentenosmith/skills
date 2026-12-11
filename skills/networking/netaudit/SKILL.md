@@ -121,9 +121,7 @@ the robustness table, and ✅/⚠️ findings with IDs (`NG-SPOF-…`, `NG-OVERL
 join yours. Keep the IDs, check each against its evidence, and paste the report into the summary's
 graph section. Without a Python interpreter, work the graph by hand with the procedures in
 graph-theory.md G4–G9: list each critical pair's cut set, and say that the robustness curve was not
-computed. If the repo carries this family's optional harness, `harness/netreview.py` can run the
-whole audit as a pipeline and calls this same script, so its numbers match yours; nothing here needs
-it.
+computed.
 
 ## 🔬 Step 2: Evaluate each domain
 

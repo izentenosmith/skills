@@ -221,21 +221,10 @@ summary in the main thread. They need every file in view at once.
 
 ---
 
-## Under the PR harness
+## The `pr` JSON
 
-In `harness/prreview.py`, code-xray is **not a model call**. The harness runs the script's `pr`
-analysis itself (in-process, equivalent to the command below), before any finder, and hands the JSON
-to peer-review's finders and to synthesis:
-
-```bash
-python3 -I skills/review/code-xray/scripts/xray.py pr --repo <repo> --base <merge-base> --json <path>
-```
-
-It skips everything in this file except the script: no Phase 0 judgement, no signals block written
-by a model, no codebase mode, no report, no handoff. A nonzero exit means no signals. The harness
-records "history signals: not run" and the reason under Coverage, and the review goes on without
-them. For a public repository, the harness should run with `--no-names`, or keep author names out
-of anything it posts.
+`pr --json <path>` writes the analysis below, for a tool or a later review step to read without a
+model. A nonzero exit means no signals.
 
 **What the JSON holds.** These keys are the contract. They match `analyse_pr` in the script.
 

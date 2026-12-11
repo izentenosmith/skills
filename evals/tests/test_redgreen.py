@@ -1,4 +1,4 @@
-"""redgreen.py against throwaway git repos. Run: python3 -m unittest discover harness/tests"""
+"""redgreen.py against throwaway git repos. Run: python3 -m unittest discover evals/tests"""
 import contextlib
 import io
 import os
@@ -11,7 +11,8 @@ import unittest
 from unittest import mock
 
 HERE = pathlib.Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent))
+# The source of every redgreen.py copy (skills/shared.json).
+sys.path.insert(0, str(HERE.parents[1] / "skills/development/tdd/scripts"))
 
 import redgreen as R  # noqa: E402
 

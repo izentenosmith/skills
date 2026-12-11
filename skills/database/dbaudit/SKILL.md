@@ -18,8 +18,7 @@ Give a balanced assessment: what is working well, what is deficient, and what co
 
 For a redesign, continue with [dbdesign](../dbdesign/SKILL.md), then
 [dbdiagram](../dbdiagram/SKILL.md) and [dbpropose](../dbpropose/SKILL.md) when a complete recommendation
-is wanted. Optionally, `harness/dbworkflow.py` coordinates these stages; it exists only in a clone of the skills
-repo, and this skill never needs it. The 🔬 flags
+is wanted. The 🔬 flags
 this audit raises — hot paths, real index usage, plan behaviour, cardinality — are settled by
 [dbquery](../dbquery/SKILL.md) when plans and workload statistics are available.
 
@@ -176,10 +175,6 @@ Gate — <db>: does not pass | passes
 - Not unused or a copy: <used | barely used | unused | copy | 🔬 unknown> — ❌ / ✅ / 🔬
 - 🔬 flags ≤ 10 % of objects: <k> of <N> (<r> %) — ❌ / ✅
 ```
-
-Optional, clone only: where the repo carries the workflow harness, `harness/dbreview.py` applies the same four conditions to
-decide whether a database goes on to a proposal, so an audit run alone and one run by the harness reach
-the same verdict.
 
 ## 🛑 Stopping rule
 

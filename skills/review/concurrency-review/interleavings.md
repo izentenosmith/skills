@@ -50,7 +50,7 @@ confirm    barrier after step 1 in both actors; assert balance=20; run 3× (forc
 | `!` in the margin | The invariant breaks at this step |
 | `cycle:` | For a deadlock, the wait-for cycle stated on one line |
 
-### Compact form (the harness's `scenario` field, one line)
+### Compact form (a candidate's `scenario` field, one line)
 
 Steps separated by ` ; `, each `<actor> <step>`, the breaking step marked `!`, then `⇒` the result,
 then the preconditions and the confirming run:

@@ -121,8 +121,7 @@ evals/fixtures/nexus-setup/repo/
 evals/fixtures/nexus-merge/repo/
 evals/fixtures/nexus-merge/wt/
 
-# --- harness: run artifacts in a repo under review ---
-.workflow/runs/
+# --- eval run artifacts ---
 evals/fixtures/hotfix-jvm/build/
 evals/fixtures/*/ops/.calls.log
 evals/fixtures/*/scripts/.calls.log

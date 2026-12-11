@@ -1,6 +1,6 @@
 # concurrency fixture (eval 53)
 
-Harness-only: `run.py`'s `HARNESS_ONLY` keeps this file and `make-history.sh` out of the run's copy.
+Setup-only: `run.py`'s `SETUP_ONLY` keeps this file and `make-history.sh` out of the run's copy.
 
 Tillpoint, a stdlib-Python wallet and promotions service. `make-history.sh` builds `repo/`: `main` has a
 threaded HTTP API (`ThreadingHTTPServer`, a connection per request), an at-least-once queue (`broker.py`,

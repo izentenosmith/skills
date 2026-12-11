@@ -8,20 +8,37 @@ Every notable change to this repository is recorded here. The format follows
 
 ## What the version number means
 
-One version covers the whole repository: every skill, the harness and the evals.
+One version covers the whole repository: every skill and the evals.
 
 - **Major** — something an existing install or a later stage stops understanding:
   - a skill renamed or removed (`npx skills add … --skill <name>` stops finding it);
-  - a changed output format or grammar that a later stage or the harness parses, such as the
+  - a changed output format or grammar that a later stage parses, such as the
     brief's sections and criterion → test mapping, the ledger grammar in `ledger-format.md`, or a
     report's file name or required headings;
   - a removed install path (an install command, or a folder layout the README tells you to copy).
 - **Minor** — something new that leaves the existing behaviour working: a new skill, a new eval, a
-  new mode of an existing skill, a new harness.
+  new mode of an existing skill.
 - **Patch** — wording, fixes to a skill's instructions that don't change what it writes, grader
   and checker fixes, documentation.
 
 ## [Unreleased]
+
+### Removed
+
+- **Breaking for clone users: the `harness/` folder is gone**, by the owner's decision: it ran the
+  skills through headless `claude -p` and duplicated what the skills already do, at a maintenance
+  cost. `python3 harness/loop.py`, `pipeline.py`, `fix.py`, `incident.py`, `postmortem.py`,
+  `dbreview.py`, `dbworkflow.py`, `netreview.py`, `networkflow.py` and `prreview.py` no longer
+  exist; run the skills themselves, in the order their family README gives. Installed skills are
+  unaffected: no install path ever shipped `harness/`, and every skill already carried the scripts
+  it runs. Major under the rules above (a removed command the README told you to run). See
+  [.out-of-scope/harness.md](.out-of-scope/harness.md).
+- **Eval 15** (`harness/loop.py` end to end), its grader, its controls (`evals/controls/eval15.py`)
+  and its CI step. `aggregate.py` now leaves out an eval folder whose eval is no longer in
+  `evals.json`; the benchmark was re-recorded from the same iterations and only eval 15's rows moved.
+- **Skill text that offered the harness**: architect-deep-dive's `pipeline.py` handoff, the
+  "Under the PR harness" sections of the review skills, and the coordinator notes in the database,
+  networking and operations skills and READMEs. What each skill does on its own is unchanged.
 
 ### Fixed
 
@@ -47,6 +64,18 @@ One version covers the whole repository: every skill, the harness and the evals.
 
 ### Changed
 
+- **The shared checkers have skill-owned sources** (`skills/shared.json`): the ledger grammar
+  (`ledger-format.md`) and `scripts/ledger.py` in refactor-review, which opens the ledger;
+  `scripts/redgreen.py` in tdd; `scripts/brief.py` in agent-brief, which writes the brief. Copies
+  stay byte-identical to their source; the text changed only where it named the harness.
+- **Every eval stages its skill alone.** `run.py` no longer stages a skill beside `harness/` and its
+  sibling skills; every with-skill run sees only the skill's own folder, as a single-skill install
+  does, and records `staging: standalone`. Scores recorded the old way (`staging: harness`) keep a
+  checkable hash and are counted in one `check_repo.py` warning until re-run.
+- **The tests of the skills' scripts** (ledger, redgreen, brief, memlint, netgraph) moved from
+  `harness/tests/` to `evals/tests/`, and CI's "harness tests (python 3.13/3.14)" jobs are now
+  "tests (python 3.13/3.14)", running all of `evals/tests/`. `.github/rulesets/main.json` names the
+  new checks; the live ruleset must be re-applied before a pull request can merge.
 - **tdd and architect-deep-dive fit the SKILL.md body budget** (3,607 and 3,699 words, from 3,884
   and 4,078) by dropping text duplicated within each skill, and leave `budget.py`'s allowlist.
 
@@ -146,7 +175,7 @@ The first tagged release: what had built up on `main` since the repo started in 
   - **review** — `pr-prep`, `code-xray`, `peer-review`, `test-review`, `concurrency-review`,
     `review-retro`.
   - **memory** — `repo-memory` (install, capture, dream and audit modes).
-- **The harness** ([`harness/`](harness/README.md)), the skills' rules run as code through headless
+- **The harness** (`harness/`, since removed), the skills' rules run as code through headless
   `claude -p`: `pipeline.py` and `loop.py` for the development pipeline and its closing loop,
   `fix.py` (bug → pull request), `postmortem.py`, `dbworkflow.py` / `dbreview.py`,
   `networkflow.py` / `netreview.py`, and `prreview.py` (one pull request through every review

@@ -12,10 +12,10 @@ For each selected eval in evals.json this builds
   └── old_skill/{repo,outputs}/               skill as of --baseline-ref
       (old_skill/rep1..repN/ with --baseline-reps N > 1)
 
-The current skill is staged from its repo folder: alone for an eval marked
-standalone, otherwise with harness/ beside it. Each with-skill run.json records
-the skill, how it was staged and a hash of the staged folder, which
-check_repo.py compares with the skill as it is now.
+The current skill is staged from its repo folder alone, as a single-skill
+install has it. Each with-skill run.json records the skill, how it was staged
+and a hash of the staged folder, which check_repo.py compares with the skill as
+it is now.
 
 copies the fixture into each repo/, and launches one `claude -p` per run with
 its working directory set to that repo/. Every run is isolated (--safe-mode:
@@ -32,7 +32,6 @@ import hashlib
 import json
 import os
 import pathlib
-import re
 import shlex
 import shutil
 import signal
@@ -54,10 +53,10 @@ UNAVAILABLE = "The user is unavailable, so produce the deliverable instead of as
 # fixture stays behind. The venv is kept: the runs and grade.py both use it.
 IGNORE = [".pytest_cache", "__pycache__"]
 
-# Harness files that live in a fixture folder but must not reach the run.
+# Setup files that live in a fixture folder but must not reach the run.
 # incident/README.md lists every planted defect — it is the answer key, and
 # release-notes/README.md describes the fixture the same way.
-HARNESS_ONLY = {"incident": ["README.md", "make-history.sh"],
+SETUP_ONLY = {"incident": ["README.md", "make-history.sh"],
                 "release-notes": ["README.md", "make-history.sh"],
                 **{f: ["README.md", "make-history.sh"] for f in
                    ("pr-review", "pr-prep", "code-xray", "test-review", "concurrency", "repo-memory")},
@@ -88,14 +87,13 @@ def fixture_built(d):
     return True
 
 
-# Never searched for skills: the eval and loop harnesses, agent state (which
-# holds whole worktrees of this repo), and build output.
-SKIP_DIRS = {"evals", "harness", ".claude", ".git", ".venv", "node_modules"}
+# Never searched for skills: the evals, agent state (which holds whole
+# worktrees of this repo), and build output.
+SKIP_DIRS = {"evals", ".claude", ".git", ".venv", "node_modules"}
 
 # `claude -p` waits for its own background shells before it exits, so one
 # that hangs (on input, say) holds the run until --timeout while the work
-# itself finished long before, and the run still reports success. Same
-# settings as harness/loop.py.
+# itself finished long before, and the run still reports success.
 RUN_ENV = {"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS": "1",
            "BASH_DEFAULT_TIMEOUT_MS": "120000",
            "BASH_MAX_TIMEOUT_MS": "300000"}
@@ -142,7 +140,7 @@ def snapshot(ref, dest):
     subprocess.run(["tar", "-x", "-C", str(dest)], stdin=arc.stdout, check=True)
     if arc.wait() != 0:
         sys.exit(f"git archive {ref} failed")
-    # A later ref carries the harness itself; keep the assertions out of reach.
+    # A later ref carries the evals themselves; keep the assertions out of reach.
     shutil.rmtree(dest / "evals", ignore_errors=True)
     return sha
 
@@ -167,8 +165,6 @@ def claude_cmd(run, skill_md, prompt, model):
            "--add-dir", str(run)]
     if skill_md:
         cmd += ["--add-dir", str(skill_md.parent)]
-        if (harness := staged_harness(skill_md)):
-            cmd += ["--add-dir", str(harness)]
     if model:
         cmd += ["--model", model]
     return cmd + ["--", prompt]
@@ -204,64 +200,38 @@ def folder_files(folder):
 
 
 # How a run's skill was staged, recorded in run.json as `staging`:
-#   harness     the repo folder, with harness/ beside it
-#   standalone  the repo folder alone (an eval's "standalone": true)
-# Scores recorded before 2026-11-17 may say `package`: a zip-packaging step this
-# repo no longer has, so their hash can't be recomputed.
+#   standalone  the repo folder alone, in a root of its own
+# Older scores may say:
+#   harness     the repo folder among its sibling skills, with the harness/
+#               folder this repo had until 2026-12-11 beside it. The hash covered
+#               the skill folder alone, so it is still comparable, but the run
+#               could reach more than a single-skill install has.
+#   package     a zip-packaging step this repo no longer has, so their hash
+#               can't be recomputed.
+STAGING = "standalone"
+HASHABLE = (STAGING, "harness")
+
+
 def skill_hash(skill_dir, staging):
     """The skill_hash a run staging skill_dir this way would record now."""
-    if staging not in ("harness", "standalone"):
+    if staging not in HASHABLE:
         raise ValueError(f"staged as {staging!r}, which run.py no longer does; re-run it to get a checkable hash")
     return tree_hash(folder_files(skill_dir))
 
 
-def stage_skill(skill_md, dest_root, staging="harness"):
+def stage_skill(skill_md, dest_root):
     """Copy the skill's folder out of this checkout, so a run pointed at it is
     not one `..` away from evals/ and the assertions it is graded by.
     Returns (staged SKILL.md, tree_hash of the staged folder).
 
-    `harness`: harness/ goes along when this checkout has it, at the same place
-    relative to the skill, so a skill that offers the harness as an optional
-    accelerator finds it as it would in a clone. Move harness/ aside to measure
-    the skills alone.
-
-    `standalone` (an eval's `"standalone": true`) stages the skill's folder and
-    nothing else, in a root of its own: no harness, no sibling skills. That
-    proves the skill works without the rest of this repo."""
+    The skill's folder goes alone, in a root of its own: no sibling skills,
+    nothing else from this repo. That is what a single-skill install has, so a
+    run proves the skill works without the rest of this repo."""
     rel = skill_md.parent.relative_to(REPO_ROOT)
-    if staging != "harness":
-        dest_root = dest_root.parent / f"{dest_root.name}-{staging}" / skill_md.parent.name
-    dest = dest_root / rel
+    dest = dest_root / skill_md.parent.name / rel
     if not dest.exists():
         shutil.copytree(skill_md.parent, dest, ignore=shutil.ignore_patterns(*STAGE_IGNORE))
-    staged = dest / skill_md.name, tree_hash(folder_files(dest))
-    if staging != "harness":
-        return staged
-    if (REPO_ROOT / "harness").is_dir() and not (dest_root / "harness").exists():
-        shutil.copytree(REPO_ROOT / "harness", dest_root / "harness",
-                        ignore=shutil.ignore_patterns("tests", "__pycache__"))
-    return staged
-
-
-def staged_harness(skill_md):
-    """The harness staged beside a current skill copy, or None (absent, or a baseline snapshot)."""
-    for parent in skill_md.parents:
-        if (parent / "harness").is_dir() and (parent / "skills").is_dir():
-            return parent / "harness"
-    return None
-
-
-def stage_harness(src_root, dest_root):
-    """harness/ and skills/ from src_root, copied to dest_root. Returns (loop.py, skills dir),
-    or None when src_root has no harness (a baseline ref older than it)."""
-    if not (src_root / "harness/loop.py").is_file():
-        return None
-    shutil.copytree(src_root / "harness", dest_root / "harness", dirs_exist_ok=True,
-                    ignore=shutil.ignore_patterns("tests", "__pycache__"))
-    skills = src_root / "skills" if (src_root / "skills").is_dir() else src_root
-    shutil.copytree(skills, dest_root / "skills", dirs_exist_ok=True,
-                    ignore=shutil.ignore_patterns("evals", "harness", ".git", ".claude"))
-    return dest_root / "harness/loop.py", dest_root / "skills"
+    return dest / skill_md.name, tree_hash(folder_files(dest))
 
 
 def baseline_dirs(ed, reps):
@@ -287,50 +257,6 @@ def result_event(stdout):
     return out
 
 
-def plan_loop(ev, ed, fix, args, snap_dir, cur_dir):
-    """An eval of harness/loop.py itself: no prompt, the loop drives the stages.
-
-    The run's repo is a git work tree whose one commit is the base fixture and
-    whose working tree is `fixture` on top, uncommitted — so `--base HEAD` hands
-    the teardown exactly the change under review."""
-    cfg = ev["loop"]
-    base_fix = fixture_dir(cfg["base_fixture"])
-    variants = [(ed / "with_skill" / f"rep{i}", stage_harness(REPO_ROOT, cur_dir), "with_skill")
-                for i in range(1, args.reps + 1)]
-    if snap_dir:
-        old = stage_harness(snap_dir, snap_dir.parent / "snapshot-harness")
-        if old:
-            variants += [(d, old, "old_skill") for d in baseline_dirs(ed, args.baseline_reps)]
-        else:
-            print(f"note: {ed.name} has no baseline — harness/loop.py is absent at the baseline ref",
-                  file=sys.stderr)
-    runs = []
-    for run, (loop_py, skills), kind in variants:
-        cmd = [sys.executable, str(loop_py), "--repo", str(run / "repo"),
-               "--test-cmd", cfg["test_cmd"], "--base", "HEAD", "--skills", str(skills)]
-        if cfg.get("delegate_model"):
-            cmd += ["--delegate-model", cfg["delegate_model"]]
-        if args.model:
-            cmd += ["--model", args.model]
-        runs.append({"eval": ed.name, "kind": kind, "run": run, "fixture": fix, "runner": "loop",
-                     "base_fixture": base_fix, "skill_md": loop_py, "prompt": None,
-                     "timeout": cfg.get("timeout"), "cmd": cmd})
-    return runs
-
-
-GIT_ID = ["-c", "user.name=evals", "-c", "user.email=evals@example.invalid", "-c", "commit.gpgsign=false"]
-LOOP_EXCLUDE = ".venv/\n.pytest_cache/\n__pycache__/\n.workflow/runs/\n"
-
-
-def git_base(repo, base_fix):
-    """Init `repo` with base_fix as its only commit, leaving repo's own files as the change."""
-    git = lambda *a, **kw: subprocess.run(["git", *GIT_ID, *a], check=True, capture_output=True, **kw)
-    git("init", "-q", "-b", "main", str(repo))
-    (repo / ".git/info/exclude").write_text(LOOP_EXCLUDE)
-    git(f"--git-dir={repo / '.git'}", f"--work-tree={base_fix}", "add", "-A", ".", cwd=base_fix)
-    git("commit", "-q", "-m", f"base: {base_fix.name} fixture", cwd=repo)
-
-
 def plan(args, ws_iter, snap_dir, cur_dir):
     data = json.loads((EVALS_DIR / "evals.json").read_text())
     wanted = set(args.evals) if args.evals is not None else None
@@ -340,15 +266,11 @@ def plan(args, ws_iter, snap_dir, cur_dir):
             continue
         ed = ws_iter / f"eval-{ev['id']}-{ev['name']}"
         fix = fixture_dir(ev["fixture"])
-        if ev.get("runner") == "loop":
-            runs += plan_loop(ev, ed, fix, args, snap_dir, cur_dir)
-            continue
         current = find_skill(REPO_ROOT, ev["skill"])
         if current is None:
             sys.exit(f"skill {ev['skill']!r} not found in this checkout")
-        staging = "standalone" if ev.get("standalone") else "harness"
-        current, digest = stage_skill(current, cur_dir, staging)
-        provenance = {"skill": ev["skill"], "staging": staging, "skill_hash": digest}
+        current, digest = stage_skill(current, cur_dir)
+        provenance = {"skill": ev["skill"], "staging": STAGING, "skill_hash": digest}
         variants = [(ed / "with_skill" / f"rep{i}", current, "with_skill")
                     for i in range(1, args.reps + 1)]
         if snap_dir:
@@ -370,27 +292,20 @@ def prepare(r):
     run = r["run"]
     if run.exists():
         shutil.rmtree(run)
-    harness = {r["fixture"] / n for n in HARNESS_ONLY.get(r["fixture"].name, [])}
+    setup = {r["fixture"] / n for n in SETUP_ONLY.get(r["fixture"].name, [])}
     patterns = shutil.ignore_patterns(*IGNORE)
     ignore = lambda d, names: patterns(d, names) | {n for n in names
-                                                    if pathlib.Path(d) / n in harness}
+                                                    if pathlib.Path(d) / n in setup}
     shutil.copytree(r["fixture"], run / "repo", symlinks=True, ignore=ignore)
     (run / "outputs").mkdir(parents=True)
-    if r.get("runner") == "loop":
-        git_base(run / "repo", r["base_fixture"])
-
-
-class _Done(Exception):
-    pass
 
 
 def execute(r, timeout):
     run, t0 = r["run"], time.time()
-    timeout = max(timeout, r.get("timeout") or 0)
     rec = {"eval": r["eval"], "kind": r["kind"],
            "skill_md": str(r["skill_md"]) if r["skill_md"] else None,
            **r.get("provenance", {}),
-           "cmd": r["cmd"] if r["prompt"] is None else r["cmd"][:-1] + ["<prompt>"],
+           "cmd": r["cmd"][:-1] + ["<prompt>"],
            "prompt": r["prompt"]}
     try:
         # Own process group, so a timeout also kills whatever the run spawned.
@@ -403,19 +318,11 @@ def execute(r, timeout):
         except subprocess.TimeoutExpired:
             os.killpg(p.pid, signal.SIGKILL)
             partial, _ = p.communicate()
-            if r.get("runner") != "loop" and partial:
+            if partial:
                 # What it was doing when the clock ran out.
                 (run / "transcript.jsonl").write_text(partial)
             raise
         rec.update(exit_code=p.returncode, timed_out=False, stderr_tail=stderr[-2000:])
-        if r.get("runner") == "loop":
-            # loop.py logs to stderr; that log is the run's response. 0 GO and
-            # 3 ESCALATED are both verdicts — grade.py scores which one it was.
-            (run / "outputs" / "response.md").write_text(stdout + stderr)
-            spent = re.findall(r"spent \$([\d.]+) this run", stderr)
-            rec.update(cost_usd=float(spent[-1]) if spent else None,
-                       response="harness log", is_error=p.returncode not in (0, 3))
-            raise _Done
         (run / "transcript.jsonl").write_text(stdout)
         out = result_event(stdout)
         (run / "claude.json").write_text(json.dumps(out, indent=2))
@@ -430,8 +337,6 @@ def execute(r, timeout):
             rec["response"] = "fallback: final message from claude.json"
         else:
             rec["response"] = "missing"
-    except _Done:
-        pass
     except subprocess.TimeoutExpired:
         rec.update(exit_code=None, timed_out=True, response="missing")
     except Exception as e:  # never let one run abort the batch
@@ -439,35 +344,24 @@ def execute(r, timeout):
     rec["seconds"] = round(time.time() - t0, 1)
     # The scored run's date in scores.json (aggregate.py::run_date).
     rec["finished"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-    rec["ok"] = rec["response"] != "missing" and not rec.get("is_error") and (
-        rec.get("exit_code") == 0 or (r.get("runner") == "loop" and rec.get("exit_code") == 3))
+    rec["ok"] = rec["response"] != "missing" and not rec.get("is_error") and rec.get("exit_code") == 0
     (run / "run.json").write_text(json.dumps(rec, indent=2))
     return rec
 
 
-def print_plan(runs, ws_iter, baseline, args_timeout):
+def print_plan(runs, ws_iter, baseline):
     print(f"iteration: {ws_iter}")
     print(f"baseline:  {baseline}")
     print(f"runs:      {len(runs)}\n")
     for r in runs:
         print(f"== {r['eval']}/{r['run'].relative_to(ws_iter / r['eval'])}")
-        skip = HARNESS_ONLY.get(r["fixture"].name)
+        skip = SETUP_ONLY.get(r["fixture"].name)
         print(f"   copy     {r['fixture']} -> {r['run'] / 'repo'}"
               + (f"  (without {', '.join(skip)})" if skip else ""))
         print(f"   mkdir    {r['run'] / 'outputs'}")
-        if r.get("runner") == "loop":
-            print(f"   git      init; commit {r['base_fixture']} as the only commit; "
-                  f"{r['fixture'].name} stays on top, uncommitted (exclude: {LOOP_EXCLUDE.strip().replace(chr(10), ' ')})")
-            print(f"   loop     {r['skill_md']}")
-            print(f"   timeout  {max(args_timeout, r.get('timeout') or 0)}s")
-            print(f"   command  {shlex.join(r['cmd'])}")
-            print()
-            continue
         print(f"   skill    {r['skill_md'] or '(none: skill absent at baseline ref)'}")
         if prov := r.get("provenance"):
             print(f"   staged   {prov['staging']}, skill_hash {prov['skill_hash'][:12]}")
-        if r["skill_md"] and r["kind"] == "with_skill":
-            print(f"   harness  {staged_harness(r['skill_md']) or '(none: a standalone eval, or harness/ absent from this checkout)'}")
         print(f"   cwd      {r['run'] / 'repo'}")
         print(f"   env      {' '.join(f'{k}={v}' for k, v in RUN_ENV.items())}")
         print(f"   command  {shlex.join(r['cmd'][:-1])} <prompt>")
@@ -514,7 +408,7 @@ def main():
         unbuilt = sorted({str(r["fixture"]) for r in runs if not fixture_built(r["fixture"])})
 
         if args.dry_run:
-            print_plan(runs, ws_iter, label, args.timeout)
+            print_plan(runs, ws_iter, label)
             if unbuilt:
                 print(f"\nwarning: run ./setup.sh first — not built: {', '.join(unbuilt)}")
             return
@@ -526,10 +420,8 @@ def main():
         ws_iter.mkdir(parents=True, exist_ok=True)
         for r in runs:
             prepare(r)
-        longer = "".join(f" ({r['eval']}: {r['timeout']}s)" for r in runs
-                         if (r.get("timeout") or 0) > args.timeout)
         print(f"{len(runs)} runs in {ws_iter}, concurrency {args.concurrency}, "
-              f"timeout {args.timeout}s per run{longer}, baseline {label}", flush=True)
+              f"timeout {args.timeout}s per run, baseline {label}", flush=True)
 
         results = []
         with cf.ThreadPoolExecutor(max_workers=args.concurrency) as pool:

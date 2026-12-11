@@ -65,7 +65,7 @@ the feature deleted.
 plus tests around the fix. **Why:** Bugs congregate. When you find one, test the function
 exhaustively, because the bug probably wasn't alone (CC T6, p.345). A test written alongside its fix
 can pass for the wrong reason, so the only proof that it captures the defect is running it against
-the code without the fix (repo convention, `harness/redgreen.py`). **Ignoring it:** A fix "covered"
+the code without the fix. **Ignoring it:** A fix "covered"
 by a test that passed before the fix too.
 
 ### TR5: Boundaries are where code breaks

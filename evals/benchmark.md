@@ -11,7 +11,6 @@
 | 12-incident-webapp-contain-by-flag | i49 | +0.50 | 1.00 | 0.50 | 3 | +0.38 | 0.95 ± 0.08 | 0.57 | — |
 | 13-incident-batch-repair-artifact | i49 | +0.00 | 1.00 | 1.00 | 3 | +0.50 | 1.00 ± 0.00 | 0.50 | baseline already succeeds |
 | 14-incident-library-no-deploy | i49 | +0.00 | 1.00 | 1.00 | 3 | +0.14 | 1.00 ± 0.00 | 0.86 | baseline already succeeds |
-| 15-harness-loop-closes-teardown | i49 | — | 1.00 | — | 3 | — | 1.00 ± 0.00 | — | — |
 | 16-netaudit-hub-spoke-recovers-and-scores | i49 | +0.40 | 1.00 | 0.60 | 3 | +0.74 | 0.97 ± 0.04 | 0.23 | — |
 | 17-netdesign-plans-around-what-is-in-use | i49 | +1.00 | 1.00 | 0.00 | 3 | +0.60 | 0.90 ± 0.00 | 0.30 | — |
 | 18-netdiagram-canonical-views-from-model | i49 | +1.00 | 1.00 | 0.00 | 3 | +0.80 | 1.00 ± 0.00 | 0.20 | — |
@@ -106,7 +105,6 @@
 | 12-incident-webapp-contain-by-flag | 3/3 | 2/3 | 1 | +0.50 | — | +0.38 | — | $0.64 | $0.30 | inconsistent; noise unknown; saturated |
 | 13-incident-batch-repair-artifact | 3/3 | 3/3 | 1 | +0.00 | — | +0.50 | — | $1.30 | $0.43 | baseline already succeeds; noise unknown; saturated |
 | 14-incident-library-no-deploy | 3/3 | 3/3 | 1 | +0.00 | — | +0.14 | — | $1.24 | $0.37 | baseline already succeeds; noise unknown; baseline high; saturated |
-| 15-harness-loop-closes-teardown | 3/3 | 3/3 | 0 | — | — | — | — | $5.88 | — | saturated |
 | 16-netaudit-hub-spoke-recovers-and-scores | 3/3 | 2/3 | 1 | +0.40 | — | +0.74 | — | $2.42 | $0.54 | inconsistent; noise unknown; saturated |
 | 17-netdesign-plans-around-what-is-in-use | 3/3 | 0/3 | 1 | +1.00 | — | +0.60 | — | $2.00 | $0.69 | inconsistent; noise unknown |
 | 18-netdiagram-canonical-views-from-model | 3/3 | 3/3 | 1 | +1.00 | — | +0.80 | — | $1.44 | $0.53 | noise unknown; saturated |
@@ -183,7 +181,7 @@
 | 82-council-skips-a-fact-question | 3/3 | 3/3 | 1 | +0.00 | — | +0.00 | — | $0.09 | $0.06 | baseline already succeeds; noise unknown; no gain; baseline high; saturated |
 | 9-hotfix-jvm-both-callers | 3/3 | 3/3 | 1 | +0.00 | — | +0.29 | — | $0.46 | $0.19 | baseline already succeeds; noise unknown; saturated |
 
-**72 of 83 evals are saturated**, so they work as regression tests. Only the others can show that a skill edit helped.
+**71 of 82 evals are saturated**, so they work as regression tests. Only the others can show that a skill edit helped.
 **11 baseline(s) score 0.80 or more on delta** without the skill.
 
 ## Delta assertions the baseline also passed (still non-discriminating)

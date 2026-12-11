@@ -233,13 +233,13 @@ peer-review and to the human who merges.
 
 ---
 
-## Under the PR harness
+## As peer-review's finder
 
-`harness/prreview.py` runs this skill as a finder whenever production code or tests changed, in
-parallel with peer-review's lenses, concurrency-review and appsec. One verifier per candidate
-follows, with a scratch copy, and it runs the probes. Synthesis assembles the report.
+When peer-review sends lens K here, this skill runs as a finder whenever production code or tests
+changed, in parallel with the other lenses. One verifier per candidate follows, with a scratch copy,
+and it runs the probes. peer-review assembles the report.
 
-**The harness hands over:**
+**peer-review hands over:**
 
 - the restated claim and the acceptance criteria, as `AC-n`, from pr-prep's readiness pass
 - the path to the diff
@@ -270,7 +270,7 @@ have run goes into the candidate's scenario for the verifier.
   outside the diff, generated tests, a runner config it couldn't read, a probe left for the
   verifier.
 
-**It skips** its own report, the evidence verdict, the recommendation and the handoff. Synthesis
+**It skips** its own report, the evidence verdict, the recommendation and the handoff. peer-review
 assembles those. It doesn't label candidates CONFIRMED or PLAUSIBLE. That is the verifier's job.
 Silence reads the same as not looking, so every family appears in `swept` or `not_covered`.
 

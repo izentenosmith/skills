@@ -169,7 +169,7 @@ Run each new test and **read the failure before writing any production code**. R
 
 When a slice goes green — its test, the code that passes it, and nothing else — **commit it before writing the next test**. A red you cannot get past on slice 4 should cost you slice 4, not slices 1–3: "back to the last state that worked" becomes one command instead of a reconstruction.
 
-- **Record where you started, before the first test.** Write the current commit into the brief as `**Base:** <sha>`. Refactor-review, devils-advocate and the harness diff the change against it — once you commit, `HEAD` stops meaning "before the change".
+- **Record where you started, before the first test.** Write the current commit into the brief as `**Base:** <sha>`. Refactor-review and devils-advocate diff the change against it — once you commit, `HEAD` stops meaning "before the change".
 - **Never on the default branch.** If you are on it, create a working branch first, named the way the repo names them.
 - **The acceptance tests are the first save point.** Where stage 3 left its tests uncommitted, commit them once Base is recorded and before your first test: the test files, any interface it declared for them, and the brief with its mapping where the repo tracks `.workflow/`. Red by design, this commit is the one exception to *only on green* — without it the tree never ends clean, and `redgreen.py --base <Base>` has no committed tests to carry back to the code before them.
 - **One slice, one commit.** Stage the files that slice touched, by name — never `git add -A`, which sweeps in work that isn't yours. The message states the behavior the slice added, in the criterion's words. `.workflow/` goes in only if the repo already tracks it.
@@ -177,7 +177,7 @@ When a slice goes green — its test, the code that passes it, and nothing else 
 - **Structure and behavior never share a commit.** A refactor step is its own commit, on a green suite.
 - **Local only.** Do not push, squash, amend or rebase — that is the user's call.
 
-**Where you can't commit** — the directory is not a git work tree, the user or the repo's rules say not to, or a harness is driving this stage and makes the save points itself — say so in one line and carry on. Do not create a repository to satisfy this rule; the cycle record is then the only trail.
+**Where you can't commit** — the directory is not a git work tree, or the user or the repo's rules say not to — say so in one line and carry on. Do not create a repository to satisfy this rule; the cycle record is then the only trail.
 
 ### 4. Refactor
 

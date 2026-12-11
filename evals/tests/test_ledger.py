@@ -1,4 +1,4 @@
-"""Ledger grammar and loop rules. Run: python3 -m unittest discover harness/tests"""
+"""Ledger grammar and loop rules. Run: python3 -m unittest discover evals/tests"""
 import contextlib
 import io
 import json
@@ -9,12 +9,14 @@ import tempfile
 import unittest
 
 HERE = pathlib.Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent))
+REPO = HERE.parents[1]
+# The source of every ledger.py and ledger-format.md copy (skills/shared.json).
+SOURCE = REPO / "skills/development/refactor-review"
+sys.path.insert(0, str(SOURCE / "scripts"))
 
 import ledger as L  # noqa: E402
 
-REPO = HERE.parent.parent
-SPEC = (HERE.parent / "LEDGER.md").read_text()
+SPEC = (SOURCE / "ledger-format.md").read_text()
 LEGACY = (REPO / "evals/fixtures/verdict/.workflow/ledger.md").read_text()
 
 

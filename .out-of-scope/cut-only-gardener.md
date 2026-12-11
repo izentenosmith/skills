@@ -1,6 +1,6 @@
 # A cut-only gardener script for skill folders
 
-**The idea.** A harness script, after peterpme/skill-gardener, that asks Claude to propose cuts to a
+**The idea.** A script, after peterpme/skill-gardener, that asks Claude to propose cuts to a
 skill folder (duplicated rules, narration, stale dates, lines nothing backs, prose CI already
 enforces) and applies them through a deterministic verifier: removals only, no number, path or
 command changed, no guard-rail line touched, at most 15% of a file's words per run, kept only if the
