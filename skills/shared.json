@@ -14,10 +14,10 @@
   "skills/networking/netdiagram/diagram-conventions.md": "netblueprint and netpropose read it (and their netgraph.py copy names it); both install without netdiagram.",
   "skills/operations/hotfix/diagnosis.md": "incident-fix reads it and installs without hotfix.",
   "skills/development/architect-deep-dive/pipeline.md": "What every pipeline stage shares; any stage installs alone (the Trivial tier runs tdd and refactor-review only).",
-  "harness/LEDGER.md": "The source is in harness/, which no install path ships (the plugins are ./skills alone); the stages that write a ledger need its grammar in their own folder.",
-  "harness/ledger.py": "A checker each ledger-writing stage runs on its own output; harness/ is never installed.",
-  "harness/redgreen.py": "A checker acceptance-tests and tdd run; harness/ is never installed.",
-  "harness/brief.py": "A checker the brief-reading stages run; harness/ is never installed.",
+  "skills/development/refactor-review/ledger-format.md": "The ledger grammar. refactor-review opens the ledger (iteration 1's Smells); tdd, devils-advocate, tyr-verdict and nexus read or write it, and each installs alone.",
+  "skills/development/refactor-review/scripts/ledger.py": "A checker each ledger-writing stage runs on its own output from its own scripts/ folder; each installs alone.",
+  "skills/development/tdd/scripts/redgreen.py": "The red/green proof tdd runs on its slices; acceptance-tests runs it on its tests and installs without tdd.",
+  "skills/development/agent-brief/scripts/brief.py": "agent-brief writes the brief this checks; acceptance-tests, tdd, tyr-verdict and nexus check the brief they read, and each installs alone.",
   "skills/database/dbpropose/proposal.md": "dbbuild reads the proposal format it builds from and installs without dbpropose."
  },
  "skills/database/dbaudit/detection-signals.md": [
@@ -87,27 +87,23 @@
   "skills/development/tdd/pipeline.md",
   "skills/development/tyr-verdict/pipeline.md"
  ],
- "harness/LEDGER.md": [
+ "skills/development/refactor-review/ledger-format.md": [
   "skills/development/devils-advocate/ledger-format.md",
   "skills/development/nexus/ledger-format.md",
-  "skills/development/refactor-review/ledger-format.md",
   "skills/development/tdd/ledger-format.md",
   "skills/development/tyr-verdict/ledger-format.md"
  ],
- "harness/ledger.py": [
+ "skills/development/refactor-review/scripts/ledger.py": [
   "skills/development/devils-advocate/scripts/ledger.py",
   "skills/development/nexus/scripts/ledger.py",
-  "skills/development/refactor-review/scripts/ledger.py",
   "skills/development/tdd/scripts/ledger.py",
   "skills/development/tyr-verdict/scripts/ledger.py"
  ],
- "harness/redgreen.py": [
-  "skills/development/acceptance-tests/scripts/redgreen.py",
-  "skills/development/tdd/scripts/redgreen.py"
+ "skills/development/tdd/scripts/redgreen.py": [
+  "skills/development/acceptance-tests/scripts/redgreen.py"
  ],
- "harness/brief.py": [
+ "skills/development/agent-brief/scripts/brief.py": [
   "skills/development/acceptance-tests/scripts/brief.py",
-  "skills/development/agent-brief/scripts/brief.py",
   "skills/development/nexus/scripts/brief.py",
   "skills/development/tdd/scripts/brief.py",
   "skills/development/tyr-verdict/scripts/brief.py"

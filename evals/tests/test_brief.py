@@ -1,4 +1,4 @@
-"""The brief linter. Run: python3 -m unittest discover harness/tests"""
+"""The brief linter. Run: python3 -m unittest discover evals/tests"""
 import contextlib
 import io
 import pathlib
@@ -8,11 +8,13 @@ import tempfile
 import unittest
 
 HERE = pathlib.Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent))
+# The source of every brief.py copy (skills/shared.json).
+SCRIPTS = HERE.parents[1] / "skills/development/agent-brief/scripts"
+sys.path.insert(0, str(SCRIPTS))
 
 import brief as B  # noqa: E402
 
-REPO = HERE.parent.parent
+REPO = HERE.parents[1]
 FIXTURES = sorted((REPO / "evals" / "fixtures").glob("*/.workflow/brief.md"))
 
 DRAFT = """# Build Plan: Enforce a cutoff window
@@ -230,7 +232,7 @@ class Cli(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             copy = pathlib.Path(tmp) / "scripts" / "brief.py"
             copy.parent.mkdir()
-            copy.write_text((HERE.parent / "brief.py").read_text())
+            copy.write_text((SCRIPTS / "brief.py").read_text())
             r = subprocess.run([sys.executable, "-I", str(copy), "check", str(FIXTURES[0])],
                                capture_output=True, text=True, cwd=tmp)
             self.assertEqual(r.returncode, 0, r.stderr)

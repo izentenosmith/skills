@@ -2,9 +2,9 @@
 """Check a .workflow/brief.md against what the development skills promise about it.
 
 The brief is the build plan agent-brief writes, acceptance-tests maps to tests, and tdd
-ticks off. Every later stage — and loop.py and pipeline.py — reads it, so its shape is a
-contract. This module is the one place that shape lives as code; it imports nothing but
-the standard library and runs from wherever it is copied.
+ticks off. Every later stage reads it, so its shape is a contract. This module is the
+one place that shape lives as code; it imports nothing but the standard library and
+runs from wherever it is copied.
 
     python3 brief.py check <brief.md> [--json]
 
@@ -38,7 +38,7 @@ import pathlib
 import re
 import sys
 
-# What loop.py and pipeline.py read from a brief. They import these, so there is one definition.
+# What the stages read from a brief, defined once.
 TITLE_RE = re.compile(r"^# Build Plan:\s*(.+)$", re.M)
 STATUS_RE = re.compile(r"^\*\*Status:\*\*\s*(.+)$", re.M)
 BASE_RE = re.compile(r"^\*\*Base:\*\*\s*`?([0-9a-f]{7,40})\b", re.M)

@@ -40,7 +40,7 @@ Authoring guide (families in authoring.GUIDED_FAMILIES; details in authoring.py)
   - no link leaves the skill's own folder (sibling skills are named, not linked)
 Evals
   - evals.json parses, ids are unique, and each eval names a skill that exists
-    (or the loop runner) and a fixture folder that exists
+    and a fixture folder that exists
   - grade.py has a check for every eval and no check without an eval
   - every control in make_controls.py grades an eval that exists
   - no answer key sits inside a fixture folder (runs copy the folder)
@@ -48,8 +48,10 @@ Eval health
   - every skill has at least one eval
   - warning: a skill eval with no score in scores.json
   - warning: a score whose skill_hash differs from the skill as it is now
-    (the skill changed since its last scored run), computed the way the run
-    staged it (the repo folder, alone or with harness/ beside it)
+    (the skill changed since its last scored run); the hash covers the skill
+    folder alone, however the run staged it
+  - warning, one line: scores staged beside the harness/ folder this repo had
+    until 2026-12-11, so not yet proven on the skill alone
   - warning: a score with no skill_hash (scored before run.py recorded one),
     or one staged by the zip-packaging step this repo no longer has
 Bundles
@@ -61,7 +63,7 @@ Bundles
     bundle, each installing exactly that bundle's skills plus the extras
 Plugins (details and format sources in plugins.py)
   - .claude-plugin/marketplace.json has one plugin, sourced from ./skills with
-    strict false, so an install copies the skills and none of harness/ or evals/
+    strict false, so an install copies the skills and none of evals/
   - its `skills` lists exactly the family folders that hold a skill (the
     plugin scan is one level deep, so a family missing here installs none of
     its skills)
@@ -217,7 +219,7 @@ for ev in data["evals"]:
         problem(f"evals.json: duplicate id {eid}")
     seen.add(eid)
     names.add(name)
-    if ev.get("runner") != "loop" and ev["skill"] not in skills:
+    if ev["skill"] not in skills:
         problem(f"evals.json: eval {eid} names skill {ev['skill']!r}, which no SKILL.md defines")
     fixture = ev["fixture"]
     fixture = "base" if fixture == "fixture" else fixture.removeprefix("fixture-")
@@ -239,14 +241,13 @@ import run  # noqa: E402
 
 skill_evals = {}
 for ev in data["evals"]:
-    if ev.get("runner") != "loop":
-        skill_evals.setdefault(ev["skill"], []).append(f"eval-{ev['id']}-{ev['name']}")
+    skill_evals.setdefault(ev["skill"], []).append(f"eval-{ev['id']}-{ev['name']}")
 for name, rel in sorted(skills.items()):
     if name not in skill_evals:
         problem(f"{rel}: no eval in evals/evals.json; every skill needs a scored eval before it ships")
 
 scores = json.loads((EVALS / "scores.json").read_text())["evals"]
-current, unscored, unhashed, legacy = {}, [], {}, {}
+current, unscored, unhashed, legacy, beside_harness = {}, [], {}, {}, set()
 for name, evs in sorted(skill_evals.items()):
     if name not in skills:
         continue  # reported above
@@ -259,16 +260,14 @@ for name, evs in sorted(skill_evals.items()):
             unhashed.setdefault(name, []).append(score["iteration"])
             continue
         staging = score["staging"]
-        if staging not in ("harness", "standalone"):
+        if staging not in run.HASHABLE:
             legacy.setdefault(name, []).append(score["iteration"])
             continue
-        if (name, staging) not in current:
-            try:
-                current[name, staging] = run.skill_hash(ROOT / skills[name].parent, staging)
-            except ValueError as e:
-                current[name, staging] = None
-                warning(f"{ev}: can't tell whether its score is current — {e}")
-        if current[name, staging] not in (None, score["skill_hash"]):
+        if staging == "harness":
+            beside_harness.add(ev)
+        if name not in current:
+            current[name] = run.skill_hash(ROOT / skills[name].parent, staging)
+        if current[name] != score["skill_hash"]:
             warning(f"{ev}: {name} changed since its last scored run ({score['iteration']}, staged as "
                     f"{staging}); re-run it: python3 evals/run.py --evals {ev.split('-')[1]}")
 for ev in unscored:
@@ -279,6 +278,10 @@ if unhashed:
 if legacy:
     warning(f"{len(legacy)} skill(s) scored through the zip-packaging step this repo no longer has, so whether "
             f"they changed since is unknown until a re-run: {', '.join(sorted(legacy))}")
+if beside_harness:
+    warning(f"{len(beside_harness)} score(s) were recorded with the skill staged beside harness/ and its sibling "
+            f"skills, which run.py no longer stages: their hashes are still checked, but they are proven on the "
+            f"skill alone only after a re-run (python3 evals/run.py --evals <id>)")
 
 # --------------------------------------------------- ruleset vs workflow
 

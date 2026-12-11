@@ -14,9 +14,8 @@ sources without --check failing:
   version        the top released `## [X.Y.Z] - YYYY-MM-DD` heading of
                  CHANGELOG.md, else "unreleased": skills are versioned with the repo
   dependencies   only what is known for certain: files copied in from another
-                 skill or from harness/ through skills/shared.json, scripts the
-                 skill folder carries, and harness/ when evals/scores.json says a
-                 scored run staged the skill with it
+                 skill through skills/shared.json, and scripts the skill folder
+                 carries
   last eval      from evals/scores.json: the latest `date` among the skill's
                  evals, and each eval's with-skill delta and capability means
 
@@ -142,17 +141,16 @@ def build(root):
             elif f.suffix in SCRIPT_SUFFIXES:
                 scripts.append(inner)
         evals = sorted(({"eval": e, "id": int(e.split("-")[1]), **{k: s.get(k) for k in (
-                         "iteration", "n", "date", "delta_mean", "cap_mean", "staging")}}
+                         "iteration", "n", "date", "delta_mean", "cap_mean")}}
                         for e, s in scores.items() if s.get("skill") == name),
                        key=lambda e: e["id"])
         dates = [e["date"] for e in evals if e["date"]]
         out.append({
             "name": name, "family": folder.parent.name, "path": f"{rel}/SKILL.md",
             "purpose": first_sentence(desc), "owner": owner(rules, rel),
-            "dependencies": {"copied_from": copies, "scripts": scripts,
-                             "harness": any(e["staging"] == "harness" for e in evals)},
+            "dependencies": {"copied_from": copies, "scripts": scripts},
             "last_eval": max(dates) if dates else None,
-            "evals": [{k: v for k, v in e.items() if k != "staging"} for e in evals],
+            "evals": evals,
         })
     out.sort(key=lambda s: (s["family"], s["name"]))
     return out
@@ -162,8 +160,6 @@ def deps_text(d):
     parts = [f"copies from {src}: {', '.join(files)}" for src, files in sorted(d["copied_from"].items())]
     if d["scripts"]:
         parts.append(f"scripts: {', '.join(d['scripts'])}")
-    if d["harness"]:
-        parts.append("harness/ (scored with it)")
     return "; ".join(parts) or "—"
 
 
@@ -179,9 +175,8 @@ def render(root):
          f"Skills are versioned with the repo, not one by one: every skill is at the repo's release "
          f"version, the top released heading of `CHANGELOG.md` (`unreleased` when there is none). "
          f"Purpose is the description's first sentence. Owner comes from `CODEOWNERS`, else the repo "
-         f"owner. Dependencies list only what is certain: files copied in from another skill or from "
-         f"`harness/` (see `skills/shared.json`), scripts the skill carries, and `harness/` when a "
-         f"scored run staged the skill beside it. Last eval is the UTC day the latest scored "
+         f"owner. Dependencies list only what is certain: files copied in from another skill (see "
+         f"`skills/shared.json`) and scripts the skill carries. Last eval is the UTC day the latest scored "
          f"with-skill run ended; each eval shows its with-skill delta and capability means (see "
          f"[evals/benchmark.md](../evals/benchmark.md) for baselines and noise).", "",
          f"{len(skills)} skills, version {ver}.", "",

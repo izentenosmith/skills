@@ -4,6 +4,8 @@
 Usage: python3 aggregate.py [--record] <iter-dir> [<iter-dir> ...]
 
 Later directories win: an eval present in iteration-2 supersedes iteration-1.
+An eval folder whose eval is no longer in evals.json (a retired eval) is left
+out, so its old runs drop out of the record.
 Reports capability and delta pass rates separately. The headline is the
 outcome gain, capability with the skill minus capability without it: what the
 skill adds to whether the job gets done. Delta (did the run follow the skill's
@@ -42,7 +44,9 @@ def load(p):
         return None
 
 
-def collect(dirs):
+def collect(dirs, names=None):
+    """{eval folder name: what it scored}, later dirs winning. With names, only
+    those evals: a retired eval's folders stay in old iterations."""
     found = {}
     for d in dirs:
         d = pathlib.Path(d)
@@ -50,6 +54,8 @@ def collect(dirs):
             continue
         for ed in sorted(d.iterdir()):
             if not ed.is_dir() or not ed.name.startswith("eval-"):
+                continue
+            if names is not None and ed.name not in names:
                 continue
             graded = [p for p in sorted(ed.glob("with_skill/rep*")) if load(p / "grading.json")]
             reps = [load(p / "grading.json") for p in graded]
@@ -273,9 +279,9 @@ def main():
                     help="also write benchmark.md and scores.json into evals/")
     args = ap.parse_args()
     evals = json.loads((EVALS_DIR / "evals.json").read_text())["evals"]
-    skills = {f"eval-{e['id']}-{e['name']}": e["skill"] for e in evals if e.get("runner") != "loop"}
+    skills = {f"eval-{e['id']}-{e['name']}": e["skill"] for e in evals}
     heldout = {f"eval-{e['id']}-{e['name']}" for e in evals if e.get("split") == "heldout"}
-    found = collect(args.dirs)
+    found = collect(args.dirs, set(skills))
     out = []
     for name in sorted(found):
         src, reps, base, runs, dispatched, (date, date_from) = found[name]

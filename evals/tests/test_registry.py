@@ -34,14 +34,14 @@ class Registry(unittest.TestCase):
               "---\nname: mapper\ndescription: Map a network. Then draw it.\n---\n")
         write(root / "skills/net/mapper/shared.md", "shared\n")
         write(root / "skills/net/mapper/scripts/tool.py", "copied\n")
-        write(root / "harness/tool.py", "copied\n")
+        write(root / "tools/tool.py", "copied\n")
         write(root / "skills/shared.json", json.dumps({
             "_why": {"skills/ops/fixer/shared.md": "a note, not a source"},
             "skills/ops/fixer/shared.md": ["skills/net/mapper/shared.md"],
-            "harness/tool.py": ["skills/net/mapper/scripts/tool.py"]}))
+            "tools/tool.py": ["skills/net/mapper/scripts/tool.py"]}))
         write(root / "evals/scores.json", json.dumps({"evals": {
             "eval-3-fix-crash": {"skill": "fixer", "iteration": "iteration-9", "n": 3,
-                                 "staging": "harness", "skill_hash": "a", "date": "2026-11-18",
+                                 "staging": "standalone", "skill_hash": "a", "date": "2026-11-18",
                                  "date_from": "run.json mtime", "delta_mean": 0.952, "cap_mean": 1.0},
             "eval-12-fix-again": {"skill": "fixer", "iteration": "iteration-10", "n": 3,
                                   "staging": "standalone", "skill_hash": "b", "date": "2026-11-20",
@@ -62,20 +62,20 @@ class Registry(unittest.TestCase):
         self.assertEqual((fixer["owner"], mapper["owner"]), ("someone", "net-team"))
         self.assertEqual(registry.version(self.root), "1.2.0")
         self.assertEqual(fixer["dependencies"],
-                         {"copied_from": {}, "scripts": ["scripts/probe.py"], "harness": True})
+                         {"copied_from": {}, "scripts": ["scripts/probe.py"]})
         self.assertEqual(mapper["dependencies"],
-                         {"copied_from": {"fixer": ["shared.md"], "harness/": ["scripts/tool.py"]},
-                          "scripts": [], "harness": False})
+                         {"copied_from": {"fixer": ["shared.md"], "tools/": ["scripts/tool.py"]},
+                          "scripts": []})
         self.assertEqual(fixer["last_eval"], "2026-11-20")
         self.assertEqual([e["id"] for e in fixer["evals"]], [3, 12])
         self.assertIsNone(mapper["last_eval"])
 
         md = registry.render(self.root)["skills/REGISTRY.md"]
         self.assertIn("| [fixer](ops/fixer/SKILL.md) | ops | Fix a bug, e.g. a crash. | someone | 1.2.0 "
-                      "| scripts: scripts/probe.py; harness/ (scored with it) | 2026-11-20 "
+                      "| scripts: scripts/probe.py | 2026-11-20 "
                       "| 3: 0.95 / 1.00<br>12: 1.00 / 0.50 |", md)
         self.assertIn("| [mapper](net/mapper/SKILL.md) | net | Map a network. | net-team | 1.2.0 "
-                      "| copies from fixer: shared.md; copies from harness/: scripts/tool.py | — | — |", md)
+                      "| copies from fixer: shared.md; copies from tools/: scripts/tool.py | — | — |", md)
         # Sorted by family, then name.
         self.assertLess(md.index("[mapper]"), md.index("[fixer]"))
 

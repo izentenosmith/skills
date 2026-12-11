@@ -10,8 +10,7 @@
       "owner": "izentenosmith",
       "dependencies": {
         "copied_from": {},
-        "scripts": [],
-        "harness": true
+        "scripts": []
       },
       "last_eval": "2026-11-22",
       "evals": [
@@ -34,8 +33,7 @@
       "owner": "izentenosmith",
       "dependencies": {
         "copied_from": {},
-        "scripts": [],
-        "harness": true
+        "scripts": []
       },
       "last_eval": "2026-11-22",
       "evals": [
@@ -58,8 +56,7 @@
       "owner": "izentenosmith",
       "dependencies": {
         "copied_from": {},
-        "scripts": [],
-        "harness": true
+        "scripts": []
       },
       "last_eval": "2026-11-22",
       "evals": [
@@ -82,8 +79,7 @@
       "owner": "izentenosmith",
       "dependencies": {
         "copied_from": {},
-        "scripts": [],
-        "harness": true
+        "scripts": []
       },
       "last_eval": "2026-11-22",
       "evals": [
@@ -106,8 +102,7 @@
       "owner": "izentenosmith",
       "dependencies": {
         "copied_from": {},
-        "scripts": [],
-        "harness": true
+        "scripts": []
       },
       "last_eval": "2026-11-22",
       "evals": [
@@ -135,8 +130,7 @@
             "theory.md"
           ]
         },
-        "scripts": [],
-        "harness": true
+        "scripts": []
       },
       "last_eval": "2026-11-21",
       "evals": [
@@ -159,8 +153,7 @@
       "owner": "izentenosmith",
       "dependencies": {
         "copied_from": {},
-        "scripts": [],
-        "harness": true
+        "scripts": []
       },
       "last_eval": "2026-11-21",
       "evals": [
@@ -194,8 +187,7 @@
             "proposal.md"
           ]
         },
-        "scripts": [],
-        "harness": true
+        "scripts": []
       },
       "last_eval": "2026-11-21",
       "evals": [
@@ -223,8 +215,7 @@
             "theory.md"
           ]
         },
-        "scripts": [],
-        "harness": true
+        "scripts": []
       },
       "last_eval": "2026-11-21",
       "evals": [
@@ -252,8 +243,7 @@
             "theory.md"
           ]
         },
-        "scripts": [],
-        "harness": true
+        "scripts": []
       },
       "last_eval": "2026-11-21",
       "evals": [
@@ -284,8 +274,7 @@
             "physical-design.md"
           ]
         },
-        "scripts": [],
-        "harness": true
+        "scripts": []
       },
       "last_eval": "2026-11-21",
       "evals": [
@@ -315,8 +304,7 @@
             "theory.md"
           ]
         },
-        "scripts": [],
-        "harness": true
+        "scripts": []
       },
       "last_eval": "2026-11-21",
       "evals": [
@@ -342,13 +330,14 @@
           "architect-deep-dive": [
             "pipeline.md"
           ],
-          "harness/": [
-            "scripts/brief.py",
+          "agent-brief": [
+            "scripts/brief.py"
+          ],
+          "tdd": [
             "scripts/redgreen.py"
           ]
         },
-        "scripts": [],
-        "harness": true
+        "scripts": []
       },
       "last_eval": "2026-12-10",
       "evals": [
@@ -391,13 +380,11 @@
         "copied_from": {
           "architect-deep-dive": [
             "pipeline.md"
-          ],
-          "harness/": [
-            "scripts/brief.py"
           ]
         },
-        "scripts": [],
-        "harness": true
+        "scripts": [
+          "scripts/brief.py"
+        ]
       },
       "last_eval": "2026-12-10",
       "evals": [
@@ -438,8 +425,7 @@
       "owner": "izentenosmith",
       "dependencies": {
         "copied_from": {},
-        "scripts": [],
-        "harness": true
+        "scripts": []
       },
       "last_eval": "2026-12-10",
       "evals": [
@@ -480,7 +466,7 @@
       "owner": "izentenosmith",
       "dependencies": {
         "copied_from": {
-          "harness/": [
+          "refactor-review": [
             "ledger-format.md",
             "scripts/ledger.py"
           ],
@@ -488,8 +474,7 @@
             "pipeline.md"
           ]
         },
-        "scripts": [],
-        "harness": true
+        "scripts": []
       },
       "last_eval": "2026-12-10",
       "evals": [
@@ -530,17 +515,18 @@
       "owner": "izentenosmith",
       "dependencies": {
         "copied_from": {
-          "harness/": [
+          "refactor-review": [
             "ledger-format.md",
-            "scripts/brief.py",
             "scripts/ledger.py"
           ],
           "architect-deep-dive": [
             "pipeline.md"
+          ],
+          "agent-brief": [
+            "scripts/brief.py"
           ]
         },
-        "scripts": [],
-        "harness": false
+        "scripts": []
       },
       "last_eval": "2026-12-10",
       "evals": [
@@ -581,16 +567,13 @@
       "owner": "izentenosmith",
       "dependencies": {
         "copied_from": {
-          "harness/": [
-            "ledger-format.md",
-            "scripts/ledger.py"
-          ],
           "architect-deep-dive": [
             "pipeline.md"
           ]
         },
-        "scripts": [],
-        "harness": true
+        "scripts": [
+          "scripts/ledger.py"
+        ]
       },
       "last_eval": "2026-12-10",
       "evals": [
@@ -631,18 +614,20 @@
       "owner": "izentenosmith",
       "dependencies": {
         "copied_from": {
-          "harness/": [
+          "refactor-review": [
             "ledger-format.md",
-            "scripts/brief.py",
-            "scripts/ledger.py",
-            "scripts/redgreen.py"
+            "scripts/ledger.py"
           ],
           "architect-deep-dive": [
             "pipeline.md"
+          ],
+          "agent-brief": [
+            "scripts/brief.py"
           ]
         },
-        "scripts": [],
-        "harness": true
+        "scripts": [
+          "scripts/redgreen.py"
+        ]
       },
       "last_eval": "2026-12-10",
       "evals": [
@@ -683,17 +668,18 @@
       "owner": "izentenosmith",
       "dependencies": {
         "copied_from": {
-          "harness/": [
+          "refactor-review": [
             "ledger-format.md",
-            "scripts/brief.py",
             "scripts/ledger.py"
           ],
           "architect-deep-dive": [
             "pipeline.md"
+          ],
+          "agent-brief": [
+            "scripts/brief.py"
           ]
         },
-        "scripts": [],
-        "harness": true
+        "scripts": []
       },
       "last_eval": "2026-12-10",
       "evals": [
@@ -734,8 +720,7 @@
       "owner": "izentenosmith",
       "dependencies": {
         "copied_from": {},
-        "scripts": [],
-        "harness": true
+        "scripts": []
       },
       "last_eval": "2026-11-26",
       "evals": [
@@ -785,8 +770,7 @@
       "owner": "izentenosmith",
       "dependencies": {
         "copied_from": {},
-        "scripts": [],
-        "harness": true
+        "scripts": []
       },
       "last_eval": "2026-11-22",
       "evals": [
@@ -829,8 +813,7 @@
         "copied_from": {},
         "scripts": [
           "scripts/memlint.py"
-        ],
-        "harness": false
+        ]
       },
       "last_eval": "2026-11-19",
       "evals": [
@@ -855,8 +838,7 @@
         "copied_from": {},
         "scripts": [
           "scripts/netgraph.py"
-        ],
-        "harness": true
+        ]
       },
       "last_eval": "2026-11-18",
       "evals": [
@@ -889,8 +871,7 @@
             "topology-modeling.md"
           ]
         },
-        "scripts": [],
-        "harness": true
+        "scripts": []
       },
       "last_eval": "2026-11-18",
       "evals": [
@@ -920,8 +901,7 @@
             "topology-modeling.md"
           ]
         },
-        "scripts": [],
-        "harness": true
+        "scripts": []
       },
       "last_eval": "2026-11-18",
       "evals": [
@@ -949,8 +929,7 @@
             "topology-modeling.md"
           ]
         },
-        "scripts": [],
-        "harness": true
+        "scripts": []
       },
       "last_eval": "2026-11-18",
       "evals": [
@@ -986,8 +965,7 @@
             "topology-modeling.md"
           ]
         },
-        "scripts": [],
-        "harness": true
+        "scripts": []
       },
       "last_eval": "2026-11-18",
       "evals": [
@@ -1010,8 +988,7 @@
       "owner": "izentenosmith",
       "dependencies": {
         "copied_from": {},
-        "scripts": [],
-        "harness": false
+        "scripts": []
       },
       "last_eval": "2026-11-19",
       "evals": [
@@ -1034,8 +1011,7 @@
       "owner": "izentenosmith",
       "dependencies": {
         "copied_from": {},
-        "scripts": [],
-        "harness": true
+        "scripts": []
       },
       "last_eval": "2026-11-26",
       "evals": [
@@ -1107,8 +1083,7 @@
             "diagnosis.md"
           ]
         },
-        "scripts": [],
-        "harness": true
+        "scripts": []
       },
       "last_eval": "2026-11-18",
       "evals": [
@@ -1149,8 +1124,7 @@
       "owner": "izentenosmith",
       "dependencies": {
         "copied_from": {},
-        "scripts": [],
-        "harness": true
+        "scripts": []
       },
       "last_eval": "2026-11-18",
       "evals": [
@@ -1173,8 +1147,7 @@
       "owner": "izentenosmith",
       "dependencies": {
         "copied_from": {},
-        "scripts": [],
-        "harness": true
+        "scripts": []
       },
       "last_eval": "2026-11-18",
       "evals": [
@@ -1197,8 +1170,7 @@
       "owner": "izentenosmith",
       "dependencies": {
         "copied_from": {},
-        "scripts": [],
-        "harness": false
+        "scripts": []
       },
       "last_eval": "2026-11-19",
       "evals": [
@@ -1223,8 +1195,7 @@
         "copied_from": {},
         "scripts": [
           "scripts/xray.py"
-        ],
-        "harness": false
+        ]
       },
       "last_eval": "2026-11-19",
       "evals": [
@@ -1247,8 +1218,7 @@
       "owner": "izentenosmith",
       "dependencies": {
         "copied_from": {},
-        "scripts": [],
-        "harness": false
+        "scripts": []
       },
       "last_eval": "2026-11-19",
       "evals": [
@@ -1271,8 +1241,7 @@
       "owner": "izentenosmith",
       "dependencies": {
         "copied_from": {},
-        "scripts": [],
-        "harness": false
+        "scripts": []
       },
       "last_eval": "2026-11-19",
       "evals": [
@@ -1295,8 +1264,7 @@
       "owner": "izentenosmith",
       "dependencies": {
         "copied_from": {},
-        "scripts": [],
-        "harness": false
+        "scripts": []
       },
       "last_eval": "2026-11-19",
       "evals": [
@@ -1319,8 +1287,7 @@
       "owner": "izentenosmith",
       "dependencies": {
         "copied_from": {},
-        "scripts": [],
-        "harness": false
+        "scripts": []
       },
       "last_eval": "2026-11-19",
       "evals": [
@@ -1343,8 +1310,7 @@
       "owner": "izentenosmith",
       "dependencies": {
         "copied_from": {},
-        "scripts": [],
-        "harness": false
+        "scripts": []
       },
       "last_eval": "2026-11-19",
       "evals": [
@@ -1367,8 +1333,7 @@
       "owner": "izentenosmith",
       "dependencies": {
         "copied_from": {},
-        "scripts": [],
-        "harness": true
+        "scripts": []
       },
       "last_eval": "2026-11-26",
       "evals": [
@@ -1418,8 +1383,7 @@
       "owner": "izentenosmith",
       "dependencies": {
         "copied_from": {},
-        "scripts": [],
-        "harness": true
+        "scripts": []
       },
       "last_eval": "2026-11-26",
       "evals": [
@@ -1469,8 +1433,7 @@
       "owner": "izentenosmith",
       "dependencies": {
         "copied_from": {},
-        "scripts": [],
-        "harness": true
+        "scripts": []
       },
       "last_eval": "2026-11-26",
       "evals": [

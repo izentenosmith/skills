@@ -56,7 +56,7 @@ def check(root, skills):
     if market is not None:
         if len(entries) != 1 or entries[0].get("source") != "./skills" or entries[0].get("strict") is not False:
             out.append(f"{CLAUDE}: needs exactly one plugin with \"source\": \"./skills\" and \"strict\": false "
-                       f"(a root source installs harness/ and evals/ too)")
+                       f"(a root source installs evals/ too)")
         else:
             entry = entries[0]
     if entry is not None:
@@ -78,7 +78,7 @@ def check(root, skills):
         path = source.get("path") if isinstance(source, dict) else source
         if path != "./skills":
             out.append(f"{CODEX_MARKET}: needs exactly one plugin whose source path is \"./skills\" "
-                       f"(a root source installs harness/ and evals/ too)")
+                       f"(a root source installs evals/ too)")
         elif entry is not None and plugins[0].get("name") != entry.get("name"):
             out.append(f"{CODEX_MARKET}: plugin name {plugins[0].get('name')!r} is not {entry.get('name')!r}, "
                        f"the name in {CLAUDE}")

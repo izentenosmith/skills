@@ -27,17 +27,20 @@ class StagedHash(unittest.TestCase):
         self.tmp = pathlib.Path(tmp.name)
 
     def test_staged_folder_hashes_as_the_check_recomputes_it(self):
-        for staging in ("harness", "standalone"):
-            with self.subTest(staging=staging):
-                skill_md, digest = run.stage_skill(SKILL / "SKILL.md", self.tmp / "current", staging)
-                self.assertTrue(skill_md.is_file())
-                self.assertEqual(digest, run.skill_hash(SKILL, staging))
+        skill_md, digest = run.stage_skill(SKILL / "SKILL.md", self.tmp / "current")
+        self.assertTrue(skill_md.is_file())
+        self.assertEqual(digest, run.skill_hash(SKILL, run.STAGING))
 
-    def test_standalone_stands_alone(self):
-        skill_md, _ = run.stage_skill(SKILL / "SKILL.md", self.tmp / "current", "standalone")
-        self.assertIsNone(run.staged_harness(skill_md))
-        root = self.tmp / "current-standalone" / SKILL.name
+    def test_a_score_staged_beside_the_old_harness_hashes_the_same(self):
+        # The hash always covered the skill folder alone, so those scores stay checkable.
+        self.assertEqual(run.skill_hash(SKILL, "harness"), run.skill_hash(SKILL, run.STAGING))
+
+    def test_a_staged_skill_stands_alone(self):
+        skill_md, _ = run.stage_skill(SKILL / "SKILL.md", self.tmp / "current")
+        root = self.tmp / "current" / SKILL.name
+        self.assertTrue(skill_md.is_relative_to(root))
         self.assertEqual([p.name for p in (root / "skills").rglob("SKILL.md")], ["SKILL.md"])
+        self.assertEqual(sorted(p.name for p in root.iterdir()), ["skills"])
 
     def test_a_staging_run_py_no_longer_does_has_no_hash(self):
         with self.assertRaises(ValueError):
@@ -89,6 +92,22 @@ class Aggregate(unittest.TestCase):
                               "delta_mean": 1.0, "cap_mean": 1.0,
                               "cap_base": None, "outcome_gain": None})
 
+    def test_a_retired_eval_drops_out_of_the_record(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            it = pathlib.Path(tmp) / "iteration-1"
+            for name in ("eval-7-postmortem-widens-range-and-describes", "eval-15-harness-loop-closes-teardown"):
+                rep = it / name / "with_skill/rep1"
+                rep.mkdir(parents=True)
+                (rep / "grading.json").write_text(json.dumps(
+                    {"pass_rate": 1.0, "delta_rate": 1.0, "capability_rate": 1.0, "expectations": []}))
+            self.assertEqual(sorted(aggregate.collect([it])), ["eval-15-harness-loop-closes-teardown",
+                                                                "eval-7-postmortem-widens-range-and-describes"])
+            subprocess.run([sys.executable, str(EVALS / "aggregate.py"), str(it)],
+                           check=True, capture_output=True)
+            bench = json.loads((it.parent / "benchmark.json").read_text())
+            self.assertEqual([r["eval"] for r in bench["evals"]], ["eval-7-postmortem-widens-range-and-describes"])
+            self.assertNotIn("15-harness", (it.parent / "benchmark.md").read_text())
+
 
 class RunDate(unittest.TestCase):
     """The day a score's runs ended: run.py's `finished` stamp, else run.json's mtime."""
@@ -125,9 +144,9 @@ class RunDate(unittest.TestCase):
         run_dir = self.tmp / "run"
         (run_dir / "repo").mkdir(parents=True)
         (run_dir / "outputs").mkdir()
-        rec = run.execute({"run": run_dir, "eval": "eval-15-x", "kind": "with_skill",
-                           "skill_md": None, "runner": "loop", "prompt": None,
-                           "cmd": [sys.executable, "-c", "pass"]}, timeout=60)
+        rec = run.execute({"run": run_dir, "eval": "eval-1-x", "kind": "with_skill",
+                           "skill_md": None, "prompt": "p",
+                           "cmd": [sys.executable, "-c", "pass", "p"]}, timeout=60)
         self.assertRegex(rec["finished"], r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
         self.assertEqual(json.loads((run_dir / "run.json").read_text())["finished"], rec["finished"])
 

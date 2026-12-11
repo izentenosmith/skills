@@ -4,7 +4,7 @@
 
 That resolves a contradiction the prose skills used to carry: the ledger was "append-only", yet slices were "moved to closed" and checkboxes ticked in place. Here a slice is opened by one line and closed by another, later line; neither line is ever rewritten.
 
-`ledger.py`, which ships with this file, is the reference parser: it is in `scripts/` when this file sits beside a skill, and next to this file otherwise. Anything it accepts is a valid ledger; `python3 -I <path to>/ledger.py check .workflow/ledger.md` says so or says why not. `check` and `status` exit with status 2 when the path names no file — a wrong path is not an empty ledger; only `next-id` accepts a ledger nobody has written yet, and answers `F1`, `N1` or `R1`.
+`ledger.py`, which ships with this file in the skill's `scripts/` folder, is the reference parser. Anything it accepts is a valid ledger; `python3 -I <path to>/ledger.py check .workflow/ledger.md` says so or says why not. `check` and `status` exit with status 2 when the path names no file — a wrong path is not an empty ledger; only `next-id` accepts a ledger nobody has written yet, and answers `F1`, `N1` or `R1`.
 
 ## Contents
 
@@ -75,7 +75,7 @@ pipeline. It is read by agents, never parsed for state. Ids mentioned here are r
 
 ## Sections
 
-Each stage writes its own section, **even when it has nothing to record** (`- none`). A section's presence is how a resumed harness knows the stage finished.
+Each stage writes its own section, **even when it has nothing to record** (`- none`). A section's presence is how a resumed run knows the stage finished.
 
 | Section | Written by | Entries |
 |---|---|---|
@@ -106,7 +106,7 @@ Within an iteration the order is the order of the loop: closed slices, smells, f
 | any | `Reason` |
 | `CONFIRMED` | a severity in the heading, and a remediation slice for it in the same iteration |
 | `REFUTED` | `Reopens only if` |
-| `INCONCLUSIVE` | `Settled by` — the specific evidence, and who gets it. `Pass` (`1` or `2`) is optional: the parser accepts it and the harness writes it, but the count of passes is taken from the log, not from this field |
+| `INCONCLUSIVE` | `Settled by` — the specific evidence, and who gets it. `Pass` (`1` or `2`) is optional: the parser accepts it, but the count of passes is taken from the log, not from this field |
 
 ### A red run before the verdict
 

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Read, check, judge and write a .workflow/ledger.md.
 
-The ledger is an append-only event log; the grammar is in LEDGER.md, which ships with
-this file (named ledger-format.md when copied beside a skill). This module is the single place that grammar lives: loop.py writes through
-the render_* functions and reads back through parse()/replay(), and anyone running
-the skills by hand can check their ledger with the CLI.
+The ledger is an append-only event log; the grammar is in ledger-format.md, which ships
+beside the skill that carries this file. This module is the single place that grammar lives:
+the render_* functions write it, parse()/replay() read it back, and anyone running the
+skills can check their ledger with the CLI.
 
     python3 -I ledger.py check  <ledger.md> [--against <older.md>] [--cap 3] [--json]
     python3 -I ledger.py status <ledger.md> [--cap 3] [--json]
@@ -31,7 +31,7 @@ VERDICTS = ("CONFIRMED", "REFUTED", "INCONCLUSIVE")
 OUTCOMES = ("GO", "NO-GO", "ESCALATED")
 SMELL_ACTIONS = ("left", "promoted", "retired")
 
-# A section's key is what loop.py and the stage derivation use; the heading text is
+# A section's key is what the stage derivation uses; the heading text is
 # matched by prefix, so "Findings (unadjudicated)" and "Findings" are the same section.
 SECTIONS = {
     "closed slices": "closed",
@@ -579,7 +579,7 @@ def append_only(old: str, new: str):
 
 
 # ------------------------------------------------------------------ rendering
-# Every write the harness makes goes through these, so it can only write the grammar.
+# A write made through these can only produce the grammar.
 
 def _value(v):
     """Fold a multi-line value into continuation lines."""

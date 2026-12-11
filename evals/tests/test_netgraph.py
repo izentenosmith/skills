@@ -1,5 +1,5 @@
 """netgraph.py: the graph algorithms on hand-computed graphs, the address and flow checks, and the CLI.
-Run: python3 -m unittest discover harness/tests"""
+Run: python3 -m unittest discover evals/tests"""
 import contextlib
 import io
 import json
@@ -11,7 +11,8 @@ import tempfile
 import unittest
 
 HERE = pathlib.Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent))
+# The source of every netgraph.py copy (skills/shared.json).
+sys.path.insert(0, str(HERE.parents[1] / "skills/networking/netaudit/scripts"))
 
 import netgraph as NG  # noqa: E402
 
@@ -461,7 +462,7 @@ class CLI(unittest.TestCase):
 
 
 class Standalone(unittest.TestCase):
-    """The skills ship this script in their own folder: a copy of one skill, with no harness beside it, runs it."""
+    """The skills ship this script in their own folder: a copy of one skill, alone, runs it."""
 
     def test_each_network_skill_runs_its_own_copy(self):
         skills = HERE.parents[1] / "skills" / "networking"
