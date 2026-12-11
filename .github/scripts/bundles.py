@@ -1,5 +1,7 @@
 """Check skills/bundles.json, the role-based bundles, against the skills that
-exist and against the install lines README.md shows for them.
+exist and against the install lines README.md shows for them: once under
+`### Bundles`, and again, each line ending in `-a codex`, under
+`### Install for Codex`.
 
 check_repo.py calls check(); it lives here so evals/tests/test_bundles.py can
 test it without running every other repo check.
@@ -9,15 +11,19 @@ import re
 
 LIMIT = 20  # skills per install line, the bundle's extras included
 INSTALL = "npx skills add izentenosmith/skills --skill "
+# README sections that each hold one install line per bundle, and the suffix
+# every line there must end with.
+SECTIONS = (("### Bundles", ""), ("### Install for Codex", " -a codex"))
 
 
-def readme_lines(readme_text):
+def readme_lines(readme_text, heading="### Bundles", suffix=""):
     """{bundle: [skill, ...]} from the first code block under README.md's
-    `### Bundles` (None without the section): each `# <name>` comment names the
-    bundle of the install line that follows it."""
+    `heading` (None without the section): each `# <name>` comment names the
+    bundle of the install line that follows it. With a suffix, a line that does
+    not end with it maps to None."""
     text = readme_text.splitlines()
     try:
-        start = [t.strip() for t in text].index("### Bundles")
+        start = [t.strip() for t in text].index(heading)
     except ValueError:
         return None
     lines, name, fenced = {}, None, False
@@ -36,7 +42,11 @@ def readme_lines(readme_text):
             name = c.group(1)
         elif line.startswith(INSTALL):
             key = name if name is not None else "(no comment)"
-            lines[key] = line[len(INSTALL):].split()
+            rest = line[len(INSTALL):]
+            if suffix and not rest.endswith(suffix):
+                lines[key] = None
+            else:
+                lines[key] = rest[:len(rest) - len(suffix)].split()
             name = None
     return lines
 
@@ -81,22 +91,33 @@ def check(manifest, skill_names, readme_text):
     for name in sorted(skill_names - covered):
         out.append(f"skills/bundles.json: {name} is in no bundle")
 
-    lines = readme_lines(readme_text)
+    for heading, suffix in SECTIONS:
+        out += readme_problems(bundles, extras, readme_text, heading, suffix)
+    return out
+
+
+def readme_problems(bundles, extras, readme_text, heading, suffix):
+    """Problems with the install lines under one README section."""
+    lines = readme_lines(readme_text, heading, suffix)
     if lines is None:
-        return out + ["README.md: no `### Bundles` section with an install line per bundle"]
+        return [f"README.md: no `{heading}` section with an install line per bundle"]
+    out, where = [], heading.lstrip("# ")
     for bundle, spec in bundles.items():
         skills = spec.get("skills") if isinstance(spec, dict) else None
         if not skills:
             continue
         if bundle not in lines:
-            out.append(f"README.md: Bundles has no `# {bundle}` comment followed by its install line")
+            out.append(f"README.md: {where} has no `# {bundle}` comment followed by its install line")
+            continue
+        if lines[bundle] is None:
+            out.append(f"README.md: {where}'s {bundle} install line does not end with `{suffix.strip()}`")
             continue
         want = list(dict.fromkeys(skills + extras))
         if set(lines[bundle]) != set(want) or len(lines[bundle]) != len(want):
             out.append(f"README.md: the {bundle} install line installs {' '.join(lines[bundle])}; "
-                       f"skills/bundles.json says {' '.join(want)}")
+                       f"skills/bundles.json says {' '.join(want)} (under {where})")
     for bundle in lines:
         if bundle not in bundles:
-            out.append(f"README.md: Bundles has an install line for {bundle!r}, which skills/bundles.json "
+            out.append(f"README.md: {where} has an install line for {bundle!r}, which skills/bundles.json "
                        f"does not define")
     return out

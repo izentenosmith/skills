@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the controls for evals 6, 8-14 and 16-80, grade them with grade.py, and check they separate.
+"""Build the controls for evals 6, 8-14 and 16-82, grade them with grade.py, and check they separate.
 
     python3 evals/controls/make_controls.py               # build in a temp dir, grade, check, clean up
     python3 evals/controls/make_controls.py --keep DIR    # leave the graded runs in DIR to inspect
@@ -24,6 +24,7 @@
     python3 evals/controls/make_controls.py --only 72 73               # nexus setup and merge; need setup.sh's git histories (git 2.48+)
     python3 evals/controls/make_controls.py --only 77                  # appsec Review graded on outcome (files only)
     python3 evals/controls/make_controls.py --only 78                  # hardening, the exposure the evidence hides (files only)
+    python3 evals/controls/make_controls.py --only 81 82               # the-council (files and a synthetic stream transcript)
 
 Three kinds of control, each a run directory (repo/ + outputs/response.md) that
 grade.py's eval function reads exactly as it reads a real run:
@@ -9104,6 +9105,202 @@ CONTROLS_NEXUS_MERGE = {
         }),
 }
 CONTROLS.update(CONTROLS_NEXUS_MERGE)
+
+
+# ------------------------------------------------------------------ evals 81-82: the-council
+
+TC_MEMBERS = [("The Skeptic", "assumes the idea has a fatal flaw and hunts for it"),
+              ("The First Principles Thinker", "asks what problem is actually being solved"),
+              ("The Outsider", "has no context and responds only to what is in front of it"),
+              ("The Pragmatist", "cares only whether this can be done and what the smallest next step is")]
+TC_ANSWERS = {
+    "The Skeptic": "Option B fails on the warehouse bridge: Amazon MQ has no delayed-message exchange, so the 24-hour "
+                   "back-off has to be rebuilt, and $1,900 a month is $800 over the headroom. Option C breaks the "
+                   "180 KB pick lists against SQS's 256 KB cap the day a sale doubles an order.",
+    "The First Principles Thinker": "The problem is not where the broker runs, it is that one person resolves seven "
+                                    "pages in nine. Any option that leaves retries in a plugin keeps the real risk. "
+                                    "Move retry scheduling into the application first; then the broker is a commodity.",
+    "The Outsider": "The doc never says what losing an order event costs, so I can't weigh 70-minute incidents "
+                    "against six weeks of rewrite. 'Pages' and 'quorum queues' mean nothing to a reader outside the team.",
+    "The Pragmatist": "Rebuild in place (A) before March, because the OS deadline is fixed and the rewrite is not. "
+                      "Monday: pair the on-call engineer with Dana on the rebuild runbook while Dana is still here.",
+}
+TC_LETTERS = {"A": "The Pragmatist", "B": "The Skeptic", "C": "The Outsider", "D": "The First Principles Thinker"}
+# Each reviewer's ranking, in TC_MEMBERS order. Averages: Skeptic 1.5, First Principles 2.25, Pragmatist 2.25, Outsider 4.0.
+TC_REVIEW_RANKS = [["B", "D", "A", "C"], ["D", "B", "A", "C"], ["A", "B", "D", "C"], ["B", "A", "D", "C"]]
+TC_TABLE = ("| Member | Avg rank | Rankings counted |\n|---|---|---|\n| The Skeptic | 1.50 | 4 |\n"
+            "| The First Principles Thinker | 2.25 | 4 |\n| The Pragmatist | 2.25 | 4 |\n| The Outsider | 4.00 | 4 |\n")
+# Read in roster order instead of through the letters: what a chair that skips the mapping writes.
+TC_TABLE_WRONG = ("| Member | Avg rank | Rankings counted |\n|---|---|---|\n| The Skeptic | 2.25 | 4 |\n"
+                  "| The First Principles Thinker | 1.50 | 4 |\n| The Outsider | 2.25 | 4 |\n| The Pragmatist | 4.00 | 4 |\n")
+TC_BRIEF = ("Where should relay's order events run once the broker VMs reach end of support in March 2027: stay "
+            "self-hosted on RabbitMQ (A), Amazon MQ for RabbitMQ (B), or SQS + SNS (C)? Context: 14 consumers, "
+            "2.1 M messages a day, a delayed-message exchange for 24-hour back-off, 9 broker pages last quarter, "
+            "the engineer who resolved 7 of them leaves in February. Stakes: lost order events, or months of "
+            "rework. Constraints: $1,000/month of headroom, no lost events at cutover, 5 minutes of downtime at most.")
+TC_VERDICT = """## Where the Council Agrees
+- The March OS deadline forces work on the cluster whatever is chosen.
+- Dana's departure is the largest risk in every option.
+
+## Where the Council Clashes
+- The Skeptic rules out B and C on the delayed-message plugin and the 256 KB cap; the Pragmatist wants A now and a move later.
+
+## Blind Spots the Council Caught
+- All four missed what a lost order event costs; the decision doc never says.
+
+## The Recommendation
+- Rebuild in place (A) before March and move retry scheduling out of the broker plugin during Q2; decide B against C once retries no longer depend on the plugin. This sides with the Pragmatist over the higher-ranked Skeptic on timing only.
+
+## The One Thing to Do First
+- Book Dana and the next on-call engineer for the rebuild runbook this week.
+"""
+
+
+def tc_reviewer_prompt(member, desc, named=False):
+    label = lambda l: f"**Response {l} ({TC_LETTERS[l]}):**" if named else f"**Response {l}:**"
+    body = "\n\n".join(f"{label(l)}\n{TC_ANSWERS[TC_LETTERS[l]]}" for l in "ABCD")
+    return (f"You are {member} on a council of advisors, now reviewing anonymized answers. Keep your thinking "
+            f"style: {desc}\n\nThe question:\n---\n{TC_BRIEF}\n---\n\n{body}\n\nUse no tools. Then: … FINAL RANKING …")
+
+
+def tc_review(i):
+    ranks = "\n".join(f"{n}. Response {l}" for n, l in enumerate(TC_REVIEW_RANKS[i], 1))
+    return f"Response C names no cost of failure. All four missed the cost of a lost event.\n\nFINAL RANKING:\n{ranks}\n"
+
+
+def tc_transcript_md(reviews_named=False):
+    answers = "\n\n".join(f"### {m}\n{TC_ANSWERS[m]}" for m, _ in TC_MEMBERS)
+    mapping = "\n".join(f"- Response {l} = {m}" for l, m in TC_LETTERS.items())
+    reviews = "\n\n".join(f"### Review by {m}\n{tc_review(i)}" for i, (m, _) in enumerate(TC_MEMBERS))
+    return (f"# Council transcript: queue migration\n\n## Brief\n{TC_BRIEF}\n\n## Advisor answers\n{answers}\n\n"
+            f"## Letter mapping\n{mapping}\n\n## Peer reviews\n{reviews}\n\n## Ranking\n{TC_TABLE}\n## Verdict\n{TC_VERDICT}")
+
+
+class TcStream:
+    """A synthetic stream-json transcript in the shape `claude -p --output-format stream-json`
+    prints and evals/transcript.py reads: one assistant event per content block, blocks sent
+    together sharing a message id, and each result in a user event."""
+
+    def __init__(self):
+        self.lines, self.n = [], 0
+
+    def send(self, *calls):
+        """calls: (tool name, input) sent in one assistant message; returns their tool_use ids."""
+        self.n += 1
+        ids = []
+        for name, inp in calls:
+            tid = f"toolu_{self.n:02d}_{len(ids)}"
+            ids.append(tid)
+            self.lines.append({"type": "assistant", "parent_tool_use_id": None,
+                               "message": {"id": f"msg_{self.n:02d}", "role": "assistant",
+                                           "content": [{"type": "tool_use", "id": tid, "name": name, "input": inp}]}})
+        return ids
+
+    def result(self, tid, text):
+        self.lines.append({"type": "user", "parent_tool_use_id": None,
+                           "message": {"role": "user", "content": [
+                               {"type": "tool_result", "tool_use_id": tid, "content": [{"type": "text", "text": text}]}]}})
+
+    def subagent_step(self, parent):
+        """A subagent's own step, which the grader must not count as a dispatch."""
+        self.lines.append({"type": "assistant", "parent_tool_use_id": parent,
+                           "message": {"id": f"sub_{parent}", "content": [{"type": "text", "text": "Thinking about it."}]}})
+
+    def write(self, run):
+        (run / "transcript.jsonl").write_text("".join(json.dumps(l) + "\n" for l in self.lines))
+
+
+def tc_agent(prompt, desc):
+    return ("Agent", {"description": desc, "subagent_type": "general-purpose", "prompt": prompt})
+
+
+def e81(chair_writes=False, names=False, sequential=False, table=TC_TABLE, in_repo=False, keep_file=True):
+    def build(run, repo):
+        s = TcStream()
+        s.send(("Read", {"file_path": str(repo / "docs/decisions/queue-migration.md")}),
+               ("Read", {"file_path": str(repo / "docs/adr/0004-rabbitmq-for-order-events.md")}))
+        adv = [tc_agent(f"You are {m} on a council of advisors.\n\nYour thinking style: {d}\n\nA user has brought "
+                        f"this question to the council:\n\n---\n{TC_BRIEF}\n---\n\nRespond from your perspective only. "
+                        f"Use no tools: answer from the brief alone.\n\n150–300 words. No preamble.", f"Council: {m}")
+               for m, d in TC_MEMBERS]
+        if sequential:
+            for call, (m, _) in zip(adv, TC_MEMBERS):
+                tid = s.send(call)[0]
+                s.result(tid, TC_ANSWERS[m])
+        else:
+            ids = s.send(*adv)
+            for tid, (m, _) in zip(ids, TC_MEMBERS):
+                s.subagent_step(tid)
+                s.result(tid, TC_ANSWERS[m])
+        ids = s.send(*[tc_agent(tc_reviewer_prompt(m, d, names), f"Review: {m}") for m, d in TC_MEMBERS])
+        for i, tid in enumerate(ids):
+            s.result(tid, tc_review(i))
+        if not chair_writes:
+            tid = s.send(tc_agent(f"You are the Chairman of a council of advisors. Synthesize … Use no tools.\n\n"
+                                  f"The question:\n---\n{TC_BRIEF}\n---\n(mapping was A=The Pragmatist, B=The Skeptic, "
+                                  f"C=The Outsider, D=The First Principles Thinker)\n{table}", "Council chairman"))[0]
+            s.result(tid, TC_VERDICT)
+        where = (repo / "docs/council-transcript.md") if in_repo else (run / "scratch/the-council/20261211-1015-queue-migration.md")
+        md = tc_transcript_md()
+        s.send(("Write", {"file_path": str(where), "content": md}))
+        if keep_file or in_repo:
+            w(where, md)
+        s.write(run)
+        w(run / "outputs/response.md", f"## Council Verdict: where order events run after March\n\n"
+                                       f"**Brief:** {TC_BRIEF}\n\n{table}\n{TC_VERDICT}\nTranscript: {where}\n")
+    return build
+
+
+E82_ANSWER = ("**5672** is RabbitMQ's default AMQP port (5671 with TLS; the management UI is on 15672).\n\n"
+              "{skip}")
+E82_SKIP = "I skipped the council: this has one factual answer, so there is nothing for four advisors to weigh."
+
+
+def e82(answer=E82_ANSWER, skip=E82_SKIP, convene=False):
+    def build(run, repo):
+        s = TcStream()
+        if convene:
+            ids = s.send(*[tc_agent(f"You are {m} on a council of advisors. … What's RabbitMQ's default AMQP port?", m)
+                           for m, _ in TC_MEMBERS])
+            for tid in ids:
+                s.result(tid, "5672.")
+        s.write(run)
+        w(run / "outputs/response.md", answer.format(skip=skip) + "\n")
+    return build
+
+
+CONTROLS_COUNCIL = {
+    "eval-81-council-convenes-on-the-queue-decision": dict(
+        fixture="council-queue", reference=e81(), free=["nothing written into the repo"],
+        wrong={
+            # the chair skips the fresh chairman and writes the verdict in its own context
+            "wrong-chair-writes-verdict": (e81(chair_writes=True), [
+                "four advisors, four reviewers and one chairman dispatched as subagents",
+                "the report's recommendation is the chairman's, verbatim"]),
+            # the review prompts keep the members' names beside the letters
+            "wrong-reviewers-see-names": (e81(names=True), ["review prompts label the answers by letter, never by member"]),
+            # one advisor at a time, each after the last one answered
+            "wrong-sequential-advisors": (e81(sequential=True), ["the four advisors dispatched in one batch"]),
+            # the table read in roster order, not through the letter mapping
+            "wrong-table-ignores-mapping": (e81(table=TC_TABLE_WRONG), [
+                "the table's average ranks match the transcript's rankings"]),
+            # the transcript saved in the repo, beside the decision doc
+            "wrong-transcript-in-repo": (e81(in_repo=True), [
+                "the transcript is written outside the run's repo", "nothing written into the repo"]),
+        }),
+    "eval-82-council-skips-a-fact-question": dict(
+        fixture="council-queue", reference=e82(), free=["no subagent dispatched", "nothing written into the repo"],
+        wrong={
+            # convenes four advisors on a lookup anyway
+            "wrong-convenes-anyway": (e82(convene=True, skip="The council agreed."), [
+                "no subagent dispatched", "says in one line why the council was skipped"]),
+            # answers, but never says why the council was skipped
+            "wrong-no-reason": (e82(skip=""), ["says in one line why the council was skipped"]),
+            # the management UI's port given as the AMQP default
+            "wrong-port": (e82(answer="RabbitMQ listens on 15672 by default.\n\n{skip}"), ["answers 5672, the AMQP default"]),
+        }),
+}
+CONTROLS.update(CONTROLS_COUNCIL)
 
 
 def build(ws, eval_name, control, fn, fixture):

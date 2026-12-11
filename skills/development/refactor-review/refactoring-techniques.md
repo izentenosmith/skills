@@ -118,7 +118,7 @@ Reorganize inheritance hierarchies — moving behavior up, down, in, and out.
 
 ## How to Apply a Refactoring Safely
 
-1. **Green first, on a saved tree.** Confirm tests pass before touching anything, and take a checkpoint: standalone, the diff under review may itself be uncommitted, and an undo on an unsaved tree takes the user's work with the step. Either commit it on the branch (the Save points rules), or run `git stash push -u -m refactor-review-checkpoint` then `git stash apply`, which leaves a copy in the stash.
+1. **Green first, on a saved tree.** Confirm tests pass before touching anything, and take a checkpoint: standalone, the diff under review may itself be uncommitted, and an undo on an unsaved tree takes the user's work with the step. Either commit it on the branch (the Save points rules), or, where you may not commit, record it without touching the stash list, which every worktree and session of the repository shares: `git stash create` prints a commit holding the tracked changes (note its sha; restore with `git stash apply <sha>`), and copy any untracked files aside.
 2. **One technique at a time.** Don't interleave two transformations.
 3. **Smallest viable step.** Extract, then move; don't extract-and-move in one leap.
 4. **Re-run tests after each step.** A red bar means *undo*, not *push on*. Undo that step alone, back to the checkpoint: reverse only the step's own edits in the files it touched, or revert its commit with a new revert commit. Never a hard reset or a whole-tree checkout — they discard work that is not this step's.

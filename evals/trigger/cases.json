@@ -3,12 +3,13 @@
  "split": {
   "method": "random, stratified: one of every three cases per (skill, should_trigger) held out",
   "seed": 20261118,
-  "train": 172,
-  "heldout": 86,
+  "train": 176,
+  "heldout": 88,
   "added": "2026-11-20: 36 cases for six development skills whose descriptions changed (agent-brief, architect-deep-dive, devils-advocate, tyr-verdict, refactor-review, nexus), split the same way with seed 20261120; no earlier case moved",
   "added_2026_11_21": "36 cases for the platform, network and security bundles (dockerfile, docker-compose, netaudit, netdesign, threatmodel, appsec), split the same way with seed 20261121; no earlier case moved",
   "added_2026_11_21_database": "30 cases for the five database skills that had none (dbquery, dbpropose, dbbuild, dbdiagram, dbarchitect), split the same way with seed 20261121; no earlier case moved",
-  "added_2026_11_24": "108 cases for the eighteen skills that had none (acceptance-tests, code-xray, concurrency-review, container-debug, container-hardening, docker-swarm, hardening, netblueprint, netdiagram, netpropose, pipelines, post-mortem, release-notes, repo-memory, review-retro, tdd, terraform, test-review), split the same way with seed 20261124 (random.Random(seed).randrange(3) picks the held-out case of each (skill, should_trigger) group, skills in alphabetical order, should-trigger first); no earlier case moved"
+  "added_2026_11_24": "108 cases for the eighteen skills that had none (acceptance-tests, code-xray, concurrency-review, container-debug, container-hardening, docker-swarm, hardening, netblueprint, netdiagram, netpropose, pipelines, post-mortem, release-notes, repo-memory, review-retro, tdd, terraform, test-review), split the same way with seed 20261124 (random.Random(seed).randrange(3) picks the held-out case of each (skill, should_trigger) group, skills in alphabetical order, should-trigger first); no earlier case moved",
+  "added_2026_12_11": "6 cases for the-council, the decisions family's one skill, split the same way with seed 20261211 (one random.Random(seed).randrange(3) per group, should-trigger first); no earlier case moved"
  },
  "cases": [
   {
@@ -2074,6 +2075,54 @@
    "expected": "devils-advocate",
    "split": "heldout",
    "prompt": "We just finished the import feature and everything is green. Assume it's broken and try to prove it: falsify the passing tests, find the edge cases we skipped."
+  },
+  {
+   "id": "the-council-yes-1",
+   "skill": "the-council",
+   "should_trigger": true,
+   "expected": "the-council",
+   "split": "train",
+   "prompt": "We have to decide this month whether to keep running our own RabbitMQ cluster or move to a managed queue service. I don't want just your opinion: get me several independent takes from different angles, have them critique each other blind, and then give me a verdict."
+  },
+  {
+   "id": "the-council-yes-2",
+   "skill": "the-council",
+   "should_trigger": true,
+   "expected": "the-council",
+   "split": "heldout",
+   "prompt": "Pressure-test this decision from different angles before I commit to it: we plan to rewrite the billing service in Go instead of keeping it in the Rails monolith. Where do independent advisors disagree, and what should I do first?"
+  },
+  {
+   "id": "the-council-yes-3",
+   "skill": "the-council",
+   "should_trigger": true,
+   "expected": "the-council",
+   "split": "train",
+   "prompt": "I'm torn between building the reporting module in-house and buying a BI tool licence. Get a few independent perspectives on it, a skeptic, a pragmatist, someone with fresh eyes, have them rank each other's arguments, and recommend one."
+  },
+  {
+   "id": "the-council-no-1",
+   "skill": "the-council",
+   "should_trigger": false,
+   "expected": "architect-deep-dive",
+   "split": "heldout",
+   "prompt": "Before we write any code for the new notifications service, work through its design with me a few questions at a time: the boundaries, the options for each decision, what each would cost to reverse."
+  },
+  {
+   "id": "the-council-no-2",
+   "skill": "the-council",
+   "should_trigger": false,
+   "expected": "devils-advocate",
+   "split": "train",
+   "prompt": "I finished the retry logic for the webhook sender today and the whole suite is green. Red-team the change before it ships: assume it is broken and dig up concrete evidence for every defect you can find."
+  },
+  {
+   "id": "the-council-no-3",
+   "skill": "the-council",
+   "should_trigger": false,
+   "expected": null,
+   "split": "train",
+   "prompt": "What port does PostgreSQL listen on by default?"
   }
  ]
 }

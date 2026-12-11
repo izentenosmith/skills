@@ -8,7 +8,7 @@ alone.
 
 ## The cases
 
-`cases.json` holds six prompts for every skill, forty-three in all, added in batches: `hotfix` and
+`cases.json` holds six prompts for every skill, forty-four in all, added in batches: `hotfix` and
 `incident-fix`, `dbaudit` and `dbdesign`, `peer-review` and `pr-prep`, `ticket` and `backlog`, and (added
 2026-11-20, when their descriptions changed) six development skills: `agent-brief`, `architect-deep-dive`,
 `devils-advocate`, `tyr-verdict`, `refactor-review` and `nexus`; and (added 2026-11-21, so every bundle
@@ -17,7 +17,9 @@ in `skills/bundles.json` has cases) `dockerfile` and `docker-compose`, `netaudit
 `dbdiagram` and `dbarchitect`; and (added 2026-11-24, so every skill has cases) the remaining eighteen:
 `acceptance-tests` and `tdd`, `code-xray`, `concurrency-review`, `test-review` and `review-retro`,
 `container-debug`, `container-hardening` and `docker-swarm`, `hardening`, `pipelines` and `terraform`,
-`netdiagram`, `netpropose` and `netblueprint`, `post-mortem` and `release-notes`, and `repo-memory`.
+`netdiagram`, `netpropose` and `netblueprint`, `post-mortem` and `release-notes`, and `repo-memory`; and (added
+2026-12-11, with the new `decisions` family) `the-council`, whose near-misses go to `architect-deep-dive`,
+`devils-advocate` and, for a one-fact question, no skill.
 
 - Three **should trigger**: the skill under test is the right first pick.
 - Three **should not**: near-misses. Most belong to a neighbour (`expected` names it:
@@ -39,7 +41,7 @@ Each case records:
 ## The split, and the rule
 
 One of every three cases in each (skill, should/should-not) group was drawn at random into
-`heldout` (seeds recorded in `cases.json`): 172 train, 86 held-out. The split is stored, not
+`heldout` (seeds recorded in `cases.json`): 176 train, 88 held-out. The split is stored, not
 re-derived, so adding cases never moves an existing one.
 
 **Only train cases may be read while editing a description.** Run `--split train`, read those

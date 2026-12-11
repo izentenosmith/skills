@@ -32,6 +32,18 @@ One version covers the whole repository: every skill, the harness and the evals.
 - **architect-deep-dive records an ADR-settled answer** in the design file's Decisions (eval 74's
   iteration-57 miss), and **agent-brief names the existing test suite as prior art** despite its
   no-file-paths rule (the clash behind a reverted cut on eval 1).
+- **architect-deep-dive keeps the four question headings on a binary question.** "Scale the format
+  to the question" let a two-option question drop **[Options]** (eval 74, 1 of 3 runs in iteration
+  82, with and without the word cuts); a question an ADR answers is now inferred, not asked.
+- **refactor-review's response template carries each noted smell's `Promote if:`** (eval 66 missed
+  it in 2 of 3 runs), and its checkpoint no longer pushes to the stash list every worktree and
+  session share: `git stash create` records the tree by sha instead.
+- **Three grader false negatives**, each re-graded against every stored run of its eval with only
+  with-skill runs flipping, fail to pass, and the controls holding: eval 81 now reads a letter
+  mapping written inline after a label (`Letter mapping: **A = …, B = …**`); eval 74 no longer
+  reads "only the cutoff window" as a venue override for a question about how violations reach the
+  caller (iterations 82 and 83, four runs); eval 66 accepts "Fix it when" beside a noted smell as
+  its promotion condition (iterations 58, 82 and 83, one run each).
 
 ### Changed
 
@@ -40,6 +52,25 @@ One version covers the whole repository: every skill, the harness and the evals.
 
 ### Added
 
+- **the-council, and the `decisions` family it starts** (minor: a new skill). It convenes four
+  subagents with fixed thinking styles (Skeptic, First Principles Thinker, Outsider, Pragmatist)
+  on a decision, runs an anonymized peer review in which each ends with a `FINAL RANKING`, tallies
+  an average rank per member, and has a fresh chairman write a verdict in five fixed sections; the
+  transcript is written outside the repo. Nine subagent runs a council; a one-fact question is
+  answered directly. It runs on Claude Code's Agent tool, Codex subagents or `codex exec`, and in a
+  labelled reduced form without subagents. In the `builder` and `reviewer` bundles, both plugin
+  manifests and the registry; six trigger cases (176 train, 88 held out, seed 20261211).
+- **A fourth plugin command, `/izentenosmith-skills:council`**, which hands its arguments to
+  the-council and runs only when typed.
+- **Codex install lines**: README's *Install for Codex* gathers the plugin route and
+  `npx skills add … -a codex` for every bundle, the-council alone and everything; `bundles.py`
+  checks the Codex bundle lines against `skills/bundles.json` as it does the `### Bundles` lines.
+- **Two evals for the-council (81–82)** on one fixture, a queue-migration decision doc: 81 convenes
+  the council and grades the report, the transcript it writes outside the repo (read back from the
+  run's `Write` call when its temp directory is gone) and the dispatches read from the run's stream
+  transcript (nine subagents, each stage in one batch, review prompts by letter only, the verdict
+  the chairman's verbatim); 82 asks a one-fact question and grades the direct answer and the
+  skipped council. Their controls separate, on synthetic stream transcripts. Not run yet.
 - **A size budget for every SKILL.md body**: 375 lines and 3,700 words (frontmatter excluded,
   reference files not counted), checked by `check_repo.py` through `.github/scripts/budget.py`.
   peer-review, pr-prep, architect-deep-dive, dockerfile and tdd are over it and have dated

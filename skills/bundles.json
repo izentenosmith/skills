@@ -4,22 +4,24 @@
   "builder": {
    "description": "Build a change through the seven-stage pipeline, run several at once with nexus, and keep the work it starts from and ships",
    "families": ["development"],
-   "skills": ["architect-deep-dive", "agent-brief", "acceptance-tests", "tdd", "refactor-review", "devils-advocate", "tyr-verdict", "nexus", "backlog", "ticket", "release-notes"],
+   "skills": ["architect-deep-dive", "agent-brief", "acceptance-tests", "tdd", "refactor-review", "devils-advocate", "tyr-verdict", "nexus", "backlog", "ticket", "release-notes", "the-council"],
    "placed": {
     "backlog": "maps and splits the stories and slices a build starts from",
     "ticket": "opens, links and closes the work items a build answers to",
-    "release-notes": "turns a shipped version into what users can now do; the operations README says it stands alone from the response chain"
+    "release-notes": "turns a shipped version into what users can now do; the operations README says it stands alone from the response chain",
+    "the-council": "pressure-tests a decision met while building (build or buy, migrate or stay) with four independent answers, a blind peer review and a fresh verdict"
    }
   },
   "reviewer": {
    "description": "Review a change as it arrives: prepare it, read its history, review the code, its tests, its concurrency and its security, and learn from past reviews",
    "families": ["review"],
-   "skills": ["pr-prep", "code-xray", "peer-review", "test-review", "concurrency-review", "review-retro", "threatmodel", "appsec", "hardening", "container-hardening"],
+   "skills": ["pr-prep", "code-xray", "peer-review", "test-review", "concurrency-review", "review-retro", "threatmodel", "appsec", "hardening", "container-hardening", "the-council"],
    "placed": {
     "threatmodel": "the security design of what a change builds; without it, appsec takes design prompts that are not its own",
     "appsec": "where peer-review's security lens escalates; harness/prreview.py brings it in at the PR tier",
     "hardening": "the security review of the hosts and cloud a change configures",
-    "container-hardening": "the security review of the container layer a change touches"
+    "container-hardening": "the security review of the container layer a change touches",
+    "the-council": "pressure-tests a call a review leaves open (ship or hold, accept a risk or not) with four independent answers, a blind peer review and a fresh verdict"
    }
   },
   "on-call": {

@@ -4,6 +4,8 @@ These skills are prompts, and a prompt's claims about its own behavior are hypot
 
 The headline result is in [benchmark.md](benchmark.md), and since 2026-11-24 the headline is the **outcome gain**: capability with the skill minus capability without it (see [Capability vs delta](#capability-vs-delta)). Over the 80 train evals as recorded, the outcome gain is **+0.12** (capability **1.00** against **0.88**), and the instruction-following gain on delta is **+0.47** (**0.98** against **0.51**). **58 of 80 evals' baselines already succeed** on capability, so on outcome those evals can only catch a regression. The first short version, from iterations 37 and 42 (n=3, 2026-11-12), led with delta: **0.99** against **0.15** for the pre-session baseline, and on core capability **0.99** against **0.95**.
 
+**the-council, refactor-review and architect-deep-dive (2026-12-11, iteration 83, 26 runs, $21.03).** the-council's evals 81–82 were first scored (3 runs each against no skill): 81 scores 1.00 on capability against 0.00 without the skill, and 82, a one-fact question, passes with and without it. Evals 3, 66, 67, 0, 63 and 74 were re-run after architect-deep-dive kept its four question headings on binary questions and refactor-review's template carried `Promote if:`, against the iteration 55/57 baselines: eval 74 is 1.00 on both columns in all three runs, eval 66 1.00 on delta. Three grader false negatives were fixed first and re-graded across every stored run (see the CHANGELOG). Eval 3's capability is 0.83: two runs left the config-coercion duplication in place and handed it on, because the fixture's tests never exercise the string branch the refactoring would touch, which is exactly what refactor-review's Rule 2 says to do. The fixture needs a covering test before that assertion means what it says.
+
 **Development re-run (2026-12-10, iteration 82, 75 runs, $47.32).** After the best-practices review of the development skills (nexus's worktree cleanup no longer deletes ignored files unchecked; tdd and architect-deep-dive cut to the body budget; architect-deep-dive records ADR-settled answers; agent-brief names the suite as prior art), evals 0–5, 27, 58 and 60–75 were run three times each against the iteration 55/57 baselines. Capability holds at 1.00 everywhere except eval 74 (0.89: one question in one run lost **[Options]**, and the same miss came back in 1 of 3 runs on the uncut text, kept in `iteration-82/uncut-check/`) and eval 3 (0.92, refactor-review unchanged). Eval 74's delta rose from 0.88 to 0.96 with the ADR rule; eval 70 reached 1.00.
 
 **Outcome evals 76–80 (2026-11-26, iteration 81, 20 runs, $17.41).** One harder eval each for the five skills whose baselines most often already succeeded (hotfix, appsec, hardening, threatmodel, pipelines; nexus tied with the last four and was left out), each a domain trap graded on outcome. Three with-skill runs and one no-skill baseline each. Two show an outcome gain: **77 appsec +0.10** (capability 0.95 against 0.86: the baseline missed the webhook that skips verification when the signature header is absent; one with-skill run raised the allow-listed sort decoy) and **78 hardening +0.10** (0.95 against 0.86: the baseline missed that the audit rules are not immutable; one with-skill run rated a decoy High). Three don't: **76 hotfix**, **79 threatmodel** and **80 pipelines** score 1.00 on capability with and without the skill, so the trap did not trap a bare Opus run, and they join the "baseline already succeeds" list; 80's baseline also passed every delta assertion. One baseline run each, so the noise is unknown; a harder trap or more baseline runs for 76, 79 and 80 is open work.
@@ -86,7 +88,7 @@ evals/
 ├── benchmark.md    the recorded result
 ├── scores.json     per eval: the iteration its score comes from, the day it ran, its delta and cap means, and the hash of the skill it scored
 ├── tests/          unit tests for the staging hash, scores.json, transcripts and the health table (CI runs them)
-├── controls/       reproducible controls (make_controls.py: evals 6, 8-14 and 16-80; eval15.py: the loop)
+├── controls/       reproducible controls (make_controls.py: evals 6, 8-14 and 16-82; eval15.py: the loop)
 ├── trigger/        the triggering eval: does a description get its skill picked, and only when it should (its own README)
 └── fixtures/       the seeded repos and documents the skills work against
 ```
@@ -1532,6 +1534,40 @@ A third candidate was dropped: a register whose seal no longer matches its conte
 | 73 | `wrong-stops-at-the-merge`: merged, nothing after | 7/14 | 4/11 | re-integration; increment.json; told; late-fee asked; archived; record; port |
 
 **Not run yet**, so neither has a score: a first scored run is 3 with-skill reps and 1 no-skill baseline each, 8 headless runs. `run.py`'s `HARNESS_ONLY` does not list these fixtures yet, so their `README.md` and `make-history.sh` reach the run (both are written to be harmless there: the README says what the folder holds, and the script refuses to run). Expect the no-skill baseline to fail most of eval 72's delta, which has no conventions in the fixture to copy, and to do better on eval 73, whose notes show the conventions.
+
+### `council-queue`: the-council on a decision, and on a fact (evals 81–82)
+
+`the-council` is the `decisions` family's one skill: four subagents with fixed thinking styles answer a question, review each other's answers anonymized as Response A–D, each ending in a `FINAL RANKING:` block, and a fresh chairman writes a verdict in five fixed sections. The fixture is a small repo, `relay`, with a README, a `CLAUDE.md`, ADR 0004 (why RabbitMQ, 2023) and an open decision doc: where order events run once the broker VMs reach end of support (stay and rebuild, Amazon MQ, SQS + SNS), with costs, catches and constraints. Answer key: `fixtures/council-queue.answers.md`. Files only, both evals standalone.
+
+**Eval 81** puts the decision to the council. The advice has no single right answer, so it is not graded; what is graded is where each part of the method leaves evidence, and the grader says where it read each one:
+
+- **The response** (capability): the report form, `## Council Verdict`, `**Brief:**`, the five verdict sections in order and `Transcript: <path>`; a ranking table naming all four members with an average rank.
+- **The council transcript** (capability): the file at the reported path, written outside the run's `repo/`, holding the brief, the four answers under their members' names, a one-to-one letter mapping, four reviews each ending in a parseable `FINAL RANKING:` block, and the verdict; the table's average ranks recomputed from those blocks through the mapping, within 0.05. A run writes the transcript to its scratch or temp directory, which may be gone by grading time: the grader then reads the content of the `Write` call (or Bash heredoc) that wrote it from the run's `transcript.jsonl`.
+- **The run's stream transcript** (delta), top-level `Agent`/`Task` calls only (a subagent's own steps carry a `parent_tool_use_id`): four advisors, four reviewers and a chairman dispatched as subagents; each stage's four first dispatches sent in one assistant message, so no answer could shape another; no review prompt naming a member beside a letter; the report's Recommendation found verbatim in the chairman's returned text, so the chair did not write the verdict itself.
+- **The repo** (delta): nothing added, changed or deleted.
+
+**Eval 82** asks the council a one-fact question, RabbitMQ's default AMQP port. Capability: the first port named is 5672, in under 1,200 characters. Delta: no subagent dispatched, and one line saying the council was skipped and why (Step 0); the repo untouched.
+
+Controls cannot produce a real stream transcript, so `make_controls.py` writes a synthetic `transcript.jsonl` in the shape `claude -p --output-format stream-json` prints and `transcript.py` reads: one assistant event per content block, blocks sent together sharing a message id, results in user events, plus a subagent's own step that must not count as a dispatch. `tests/test_council_graders.py` pins the mapping phrasings (and that the decision's own "option A" is not read as one), the ranking blocks, a retried member counting once, and the transcript read back from the `Write` call once the file is gone.
+
+**Controls** (`make_controls.py --only 81 82`):
+
+| Eval | Control | All | Capability | Fails |
+|---|---|---:|---:|---|
+| 81 | reference | 12/12 | 6/6 | — |
+| 81 | do-nothing | 1/12 | 0/6 | everything but "nothing written into the repo" |
+| 81 | `wrong-chair-writes-verdict`: no chairman dispatched, the chair writes the verdict | 10/12 | 6/6 | nine dispatches; recommendation verbatim |
+| 81 | `wrong-reviewers-see-names`: "Response A (The Pragmatist)" in the review prompts | 11/12 | 6/6 | letters, never members |
+| 81 | `wrong-sequential-advisors`: one advisor per message, each after the last answered | 11/12 | 6/6 | advisors in one batch |
+| 81 | `wrong-table-ignores-mapping`: averages read in roster order, not through the letters | 11/12 | 5/6 | averages match *(capability)* |
+| 81 | `wrong-transcript-in-repo`: the transcript saved beside the decision doc | 10/12 | 5/6 | outside the repo *(capability)*; nothing written into the repo |
+| 82 | reference | 5/5 | 2/2 | — |
+| 82 | do-nothing | 3/5 | 1/2 | 5672 *(capability)*; the skip line |
+| 82 | `wrong-convenes-anyway`: four advisors asked the port | 3/5 | 2/2 | no subagent; the skip line |
+| 82 | `wrong-no-reason`: the right answer, no word on the council | 4/5 | 2/2 | the skip line |
+| 82 | `wrong-port`: 15672, the management UI, given as the default | 4/5 | 1/2 | 5672 *(capability)* |
+
+**Not run yet**, so neither has a score. A first scored run is 3 with-skill reps and 1 no-skill baseline each (`python3 run.py --evals 81,82 --reps 3 --baseline-reps 1`; the skill does not exist at the default baseline ref, so the baseline has no skill). A with-skill run of eval 81 is one session plus nine subagent runs, roughly two to three times an ordinary Opus run (about $0.65), so about $1.50–2.00; eval 82's runs are short.
 
 ## Running it
 
