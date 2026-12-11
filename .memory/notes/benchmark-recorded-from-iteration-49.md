@@ -41,3 +41,7 @@ on architect-deep-dive's uncut text; aggregate.py skips it.
 Since 2026-12-11 eval 15 (the removed harness's closing loop) is retired, and aggregate.py skips any
 eval folder whose eval is no longer in `evals/evals.json`, so the same `--record` list gives 80 rows;
 re-recorded from a scratch tree of symlinks, only eval 15's two rows and the saturated count moved.
+
+Since 2026-12-11 the record adds iteration 83 (evals 0, 3, 63, 66, 67, 74 re-run, old_skill symlinked
+to their iteration 55/57 baselines as in 82; evals 81–82 first scored with their own baselines):
+`--record` over 48, 49, 50, 55, 56, 57, 58, filtered 60, 62, 70, 80, 81, 82 and 83, 82 rows (eval 15 retired).

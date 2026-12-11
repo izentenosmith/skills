@@ -60,7 +60,8 @@ Bundles
     extras) passes 20 skills; no duplicate in a bundle; a `placed` reason
     only for a skill its bundle lists
   - README.md's `### Bundles` has a `# <name>` comment and install line per
-    bundle, each installing exactly that bundle's skills plus the extras
+    bundle, each installing exactly that bundle's skills plus the extras; so
+    does `### Install for Codex`, each line there ending in `-a codex`
 Plugins (details and format sources in plugins.py)
   - .claude-plugin/marketplace.json has one plugin, sourced from ./skills with
     strict false, so an install copies the skills and none of evals/

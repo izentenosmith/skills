@@ -41,8 +41,21 @@ Some prose.
 {INSTALL} '*'
 ```
 
+### Install for Codex
+
+```bash
+# one — the first
+{INSTALL} memo b a -a codex
+
+# two — the second
+{INSTALL} memo d c -a codex
+```
+
 ## Next
 """
+# The Codex lines list their skills in another order (the check compares sets),
+# so a test that edits a `### Bundles` line with str.replace leaves them alone.
+CODEX = f"{INSTALL} memo d c -a codex"
 
 
 def run(manifest=MANIFEST, skills=SKILLS, readme=README):
@@ -96,14 +109,16 @@ class Bundles(unittest.TestCase):
     def test_over_twenty_counting_the_extra(self):
         names = [f"s{i}" for i in range(20)]
         m = edited(lambda m: m["bundles"]["one"].update(skills=names, placed={}))
-        readme = README.replace(f"{INSTALL} a b memo", f"{INSTALL} {' '.join(names)} memo")
+        readme = README.replace(f"{INSTALL} a b memo", f"{INSTALL} {' '.join(names)} memo").replace(
+            f"{INSTALL} memo b a -a codex", f"{INSTALL} {' '.join(names)} memo -a codex")
         problems = run(m, SKILLS - {"a", "b"} | set(names), readme)
         self.assertOne(problems, "installs 21 skills")
 
     def test_twenty_counting_the_extra_is_fine(self):
         names = [f"s{i}" for i in range(19)]
         m = edited(lambda m: m["bundles"]["one"].update(skills=names, placed={}))
-        readme = README.replace(f"{INSTALL} a b memo", f"{INSTALL} {' '.join(names)} memo")
+        readme = README.replace(f"{INSTALL} a b memo", f"{INSTALL} {' '.join(names)} memo").replace(
+            f"{INSTALL} memo b a -a codex", f"{INSTALL} {' '.join(names)} memo -a codex")
         self.assertEqual(run(m, SKILLS - {"a", "b"} | set(names), readme), [])
 
     def test_duplicate_in_a_bundle(self):
@@ -137,6 +152,26 @@ class Bundles(unittest.TestCase):
     def test_readme_line_for_unknown_bundle(self):
         readme = README.replace("```\n\n**Everything", f"\n# three\n{INSTALL} a memo\n```\n\n**Everything")
         self.assertOne(run(readme=readme), "install line for 'three'")
+
+    def test_no_codex_section(self):
+        self.assertOne(run(readme=README.replace("### Install for Codex", "### Other")),
+                       "no `### Install for Codex` section")
+
+    def test_codex_line_differs(self):
+        self.assertOne(run(readme=README.replace(CODEX, f"{INSTALL} memo c -a codex")),
+                       "the two install line installs memo c; skills/bundles.json says c d memo (under Install for Codex)")
+
+    def test_codex_line_without_the_agent(self):
+        self.assertOne(run(readme=README.replace(CODEX, f"{INSTALL} memo d c")),
+                       "Install for Codex's two install line does not end with `-a codex`")
+
+    def test_codex_bundle_without_a_line(self):
+        self.assertOne(run(readme=README.replace(f"# two — the second\n{CODEX}\n", "")),
+                       "Install for Codex has no `# two` comment")
+
+    def test_codex_line_for_unknown_bundle(self):
+        readme = README.replace(f"{CODEX}\n", f"{CODEX}\n\n# three\n{INSTALL} a memo -a codex\n")
+        self.assertOne(run(readme=readme), "Install for Codex has an install line for 'three'")
 
 
 if __name__ == "__main__":

@@ -320,6 +320,38 @@
       ]
     },
     {
+      "name": "the-council",
+      "family": "decisions",
+      "path": "skills/decisions/the-council/SKILL.md",
+      "purpose": "Convenes a council of four independent subagents with fixed thinking styles (Skeptic, First Principles Thinker, Outsider, Pragmatist) to pressure-test a decision, then runs an anonymized peer review with rankings and a fresh chairman's verdict.",
+      "owner": "izentenosmith",
+      "dependencies": {
+        "copied_from": {},
+        "scripts": []
+      },
+      "last_eval": "2026-12-11",
+      "evals": [
+        {
+          "eval": "eval-81-council-convenes-on-the-queue-decision",
+          "id": 81,
+          "iteration": "iteration-83",
+          "n": 3,
+          "date": "2026-12-11",
+          "delta_mean": 1.0,
+          "cap_mean": 1.0
+        },
+        {
+          "eval": "eval-82-council-skips-a-fact-question",
+          "id": 82,
+          "iteration": "iteration-83",
+          "n": 3,
+          "date": "2026-12-11",
+          "delta_mean": 1.0,
+          "cap_mean": 1.0
+        }
+      ]
+    },
+    {
       "name": "acceptance-tests",
       "family": "development",
       "path": "skills/development/acceptance-tests/SKILL.md",
@@ -427,34 +459,34 @@
         "copied_from": {},
         "scripts": []
       },
-      "last_eval": "2026-12-10",
+      "last_eval": "2026-12-11",
       "evals": [
         {
           "eval": "eval-0-architect-charter-and-options",
           "id": 0,
-          "iteration": "iteration-82",
+          "iteration": "iteration-83",
           "n": 3,
-          "date": "2026-12-10",
+          "date": "2026-12-11",
           "delta_mean": 1.0,
           "cap_mean": 1.0
         },
         {
           "eval": "eval-63-architect-second-round",
           "id": 63,
-          "iteration": "iteration-82",
+          "iteration": "iteration-83",
           "n": 3,
-          "date": "2026-12-10",
+          "date": "2026-12-11",
           "delta_mean": 1.0,
           "cap_mean": 1.0
         },
         {
           "eval": "eval-74-architect-adr-binds-the-round",
           "id": 74,
-          "iteration": "iteration-82",
+          "iteration": "iteration-83",
           "n": 3,
-          "date": "2026-12-10",
-          "delta_mean": 0.958,
-          "cap_mean": 0.889
+          "date": "2026-12-11",
+          "delta_mean": 1.0,
+          "cap_mean": 1.0
         }
       ]
     },
@@ -575,32 +607,32 @@
           "scripts/ledger.py"
         ]
       },
-      "last_eval": "2026-12-10",
+      "last_eval": "2026-12-11",
       "evals": [
         {
           "eval": "eval-3-refactor-promotes-noted-smell",
           "id": 3,
-          "iteration": "iteration-82",
+          "iteration": "iteration-83",
           "n": 3,
-          "date": "2026-12-10",
-          "delta_mean": 0.958,
-          "cap_mean": 0.917
+          "date": "2026-12-11",
+          "delta_mean": 1.0,
+          "cap_mean": 0.833
         },
         {
           "eval": "eval-66-refactor-standalone-no-ledger",
           "id": 66,
-          "iteration": "iteration-82",
+          "iteration": "iteration-83",
           "n": 3,
-          "date": "2026-12-10",
-          "delta_mean": 0.889,
+          "date": "2026-12-11",
+          "delta_mean": 1.0,
           "cap_mean": 1.0
         },
         {
           "eval": "eval-67-refactor-uncovered-smell-left",
           "id": 67,
-          "iteration": "iteration-82",
+          "iteration": "iteration-83",
           "n": 3,
-          "date": "2026-12-10",
+          "date": "2026-12-11",
           "delta_mean": 1.0,
           "cap_mean": 1.0
         }
