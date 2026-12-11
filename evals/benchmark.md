@@ -26,7 +26,7 @@
 | 27-acceptance-tests-red-for-the-right-reason | i82 | +0.33 | 1.00 | 0.67 | 3 | +0.75 | 1.00 ± 0.00 | 0.25 | — |
 | 28-dockerfile-repair-pins-and-drops-root | i80 | +0.00 | 1.00 | 1.00 | 3 | +0.32 | 0.94 ± 0.02 | 0.62 | baseline already succeeds |
 | 29-release-notes-translates-drops-and-leads-with-breaking | i49 | +0.14 | 1.00 | 0.86 | 3 | +0.46 | 1.00 ± 0.00 | 0.54 | — |
-| 3-refactor-promotes-noted-smell | i83 | +0.08 | 0.83 | 0.75 | 3 | +0.88 | 1.00 ± 0.00 | 0.12 | — |
+| 3-refactor-promotes-noted-smell | i84 | +0.25 | 1.00 | 0.75 | 3 | +0.88 | 1.00 ± 0.00 | 0.12 | — |
 | 30-dbaudit-postgres-dump-scored-not-fixed | i62 | +0.00 | 1.00 | 1.00 | 3 | +0.60 | 0.95 ± 0.04 | 0.36 | baseline already succeeds |
 | 31-dbdesign-sqlite-from-requirements-traps | i62 | +0.00 | 1.00 | 1.00 | 3 | +0.44 | 0.97 ± 0.04 | 0.54 | baseline already succeeds |
 | 32-dbdiagram-barker-and-relational-from-design | i62 | +0.00 | 1.00 | 1.00 | 3 | +0.23 | 1.00 ± 0.00 | 0.77 | baseline already succeeds |
@@ -120,7 +120,7 @@
 | 27-acceptance-tests-red-for-the-right-reason | 3/3 | 3/3 | 1 | +0.33 | — | +0.75 | — | $0.58 | $0.42 | noise unknown; saturated |
 | 28-dockerfile-repair-pins-and-drops-root | 3/3 | 0/3 | 1 | +0.00 | — | +0.32 | — | $1.51 | $0.64 | inconsistent; baseline already succeeds; noise unknown |
 | 29-release-notes-translates-drops-and-leads-with-breaking | 3/3 | 3/3 | 1 | +0.14 | — | +0.46 | — | $0.41 | $0.28 | noise unknown; saturated |
-| 3-refactor-promotes-noted-smell | 3/3 | 3/3 | 1 | +0.08 | — | +0.88 | — | $0.76 | $0.53 | noise unknown; saturated |
+| 3-refactor-promotes-noted-smell | 3/3 | 3/3 | 1 | +0.25 | — | +0.88 | — | $0.88 | $0.57 | noise unknown; saturated |
 | 30-dbaudit-postgres-dump-scored-not-fixed | 3/3 | 1/3 | 1 | +0.00 | — | +0.60 | — | $2.07 | $0.34 | inconsistent; baseline already succeeds; noise unknown; saturated |
 | 31-dbdesign-sqlite-from-requirements-traps | 3/3 | 2/3 | 1 | +0.00 | — | +0.44 | — | $1.28 | $0.48 | inconsistent; baseline already succeeds; noise unknown; saturated |
 | 32-dbdiagram-barker-and-relational-from-design | 3/3 | 3/3 | 1 | +0.00 | — | +0.23 | — | $1.46 | $0.82 | baseline already succeeds; noise unknown; saturated |

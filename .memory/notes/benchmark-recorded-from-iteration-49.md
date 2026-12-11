@@ -1,6 +1,6 @@
 ---
 name: benchmark-recorded-from-iteration-49
-description: How evals/benchmark.md and scores.json are recorded — `aggregate.py --record` over a curated iteration list (48, 49, 50, 55, 56, 57, 58, filtered 60, 62, 70, 80, 81, 82, 83), from a scratch tree of symlinks; which iterations never to pass, and how a partial re-run reuses its baselines
+description: How evals/benchmark.md and scores.json are recorded — `aggregate.py --record` over a curated iteration list (48, 49, 50, 55, 56, 57, 58, filtered 60, 62, 70, 80, 81, 82, 83, 84), from a scratch tree of symlinks; which iterations never to pass, and how a partial re-run reuses its baselines
 type: fact
 source: evals/benchmark.md, evals/scores.json, evals/aggregate.py, commits 3ea15e9, aa66f2a, 636aa21, session 2026-11-19
 verified: 2026-12-11
@@ -13,8 +13,9 @@ against a fresh baseline, so the deleted iterations 1–36 no longer matter ([[e
 
 **The list**, oldest first: 48 (only held-out eval 59), 49, 50 (eval 58), 55, 56, 57, 58, then a
 scratch folder named `iteration-60` holding symlinks to only `eval-34-*` and `eval-48-*`, then 62,
-70, 80, 81 (evals 76–80), 82 (the 24 development evals after the best-practices fixes) and 83
-(evals 0, 3, 63, 66, 67, 74 re-run, and the-council's 81–82 first scored).
+70, 80, 81 (evals 76–80), 82 (the 24 development evals after the best-practices fixes), 83
+(evals 0, 3, 63, 66, 67, 74 re-run, and the-council's 81–82 first scored) and 84 (eval 3 on its
+fixed fixture, with a fresh baseline).
 
 **Never pass:** 51–54 (superseded intermediate runs), or 60 and 61 whole (another branch's
 development runs landed there by an `--iteration` collision; see

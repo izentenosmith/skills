@@ -580,11 +580,11 @@
         {
           "eval": "eval-3-refactor-promotes-noted-smell",
           "id": 3,
-          "iteration": "iteration-83",
+          "iteration": "iteration-84",
           "n": 3,
           "date": "2026-12-11",
           "delta_mean": 1.0,
-          "cap_mean": 0.833
+          "cap_mean": 1.0
         },
         {
           "eval": "eval-66-refactor-standalone-no-ledger",
