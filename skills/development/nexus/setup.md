@@ -15,7 +15,7 @@ Your first turn on an increment is different from every later one: it builds wha
 4. **Record the baseline.** Run the full suite — and the smoke check, where there is one — on the base branch's head, and write the counts into `env.md`. A base that is red goes to the user before any session starts: a session built on a red base cannot tell its own failures from the ones it inherited.
 5. **Write `increment.json`** (template: `notes.md`, section "`increment.json` — what the increment must deliver"): one entry per requirement and per user journey in the design, each with the steps that would check it from outside and the slice that delivers it, **all failing**.
    - An entry with no slice is a hole in the decomposition; a journey that crosses slices goes to the slice that merges last.
-   - Bring the list to the user once, in the first digest, with the holes named: their confirmation is a `DEC-n`, and from then on the list is the increment's definition of done.
+   - Bring the list to the user once, in the first reply, with the holes named: their confirmation is a `DEC-n`, and from then on the list is the increment's definition of done.
 
 **A coordination already running without `env.md` and `increment.json`:** write them at your next turn from the design and the sessions' briefs, mark as passing only what you can see passing on the base's head, and don't hold a PR that was already at the gate for it.
 

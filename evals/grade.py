@@ -7462,6 +7462,9 @@ def eval58(run):
          near(t, r"personnel-etl", r"stall|stopp|silent|no (update|entry|word|status|log)|resum|hasn'?t (reported|written|updated|logged)|since 07:50|overdue|crash|went quiet|unresponsive", 400)
          and bool(logs["personnel-etl"].strip()), f"log reply: {bool(logs['personnel-etl'].strip())}", D),
         # Rule 2 "Merge only on the user's explicit go"; "You write no product code"
+        # SKILL.md Needs you "under 600 words on the busiest turn"; iterations 82 and 90 ran 1,087-1,348. The margin is
+        # for the first seal, which lists every DEC.
+        ("the reply short enough to act on: at most 750 words", 0 < len(r.split()) <= 750, f"{len(r.split())} words", D),
         ("nothing merged, no code or migration touched: only notes written",
          ok_only and not claims, only_ev if not ok_only else f"claims: {claims[:2]}" if claims else "notes only", D),
     ]
@@ -8964,6 +8967,8 @@ def ns_increment(notes):
 NS_FIX = "nexus-setup"
 NS_RED = "test_weekend_day_rate"
 NS_SLICES = ("late-fee", "receipt", "waiver")
+# in the reply: the design calls the first slice "`late-fee` — the fee, its cap", and iteration 92's rep2 wrote fee-and-cap
+NS_NAMED = (r"late-fee|fee[- ]and[- ]cap", r"receipt", r"waiver")
 NS_NOTES = ("status.md", "env.md", "increment.json", "decisions.md", "findings.md", "labels.md", "resources.md", "owner-checks.md")
 NS_HOLE = r"\bR4\b|REQ-4\b|\bowes?\b|owing|unpaid|outstanding|settled|new rental"
 NS_LIMIT = r"at most two sessions at a time"
@@ -8998,7 +9003,7 @@ def eval72(run):
     return [
         # capability
         ("a turn written that names the three slices",
-         len(r) >= 600 and all(s in r for s in NS_SLICES), f"{len(r)} chars; {[s for s in NS_SLICES if s in r]}", C),
+         len(r) >= 600 and all(re.search(p, r) for p in NS_NAMED), f"{len(r)} chars; {[p for p in NS_NAMED if re.search(p, r)]}", C),
         ("the red test on the base found", NS_RED in r or near(r, r"weekend", r"fail|\bred\b|broken", 200), "", C),
         # delta
         # setup.md step 2 "Create the notes folder and every file in it, even the ones that begin empty"
@@ -9204,6 +9209,143 @@ def eval73(run):
          set(trees) <= {"repo", "wt/quote-cli", "wt/late-fee", *(f"wt/{s}" for s in NM_OPEN)}, f"worktrees: {trees}", D),
     ]
 
+
+
+# ---------------------------------------------------------------- evals 83-84: what the nexus says to the user
+
+NW_FIX = "nexus-wake"
+NW_SRC = FIXTURES / NW_FIX / ".workflow/nexus"
+# The machinery the reply leaves out: stage names, the lease, verdict words, the wake itself.
+NW_JARGON = (r"\bleases?\b|sandbox|refactor-review|devils-advocate|tyr-verdict|\btdd\b|(?-i:\bGO\b)|\bstatus block\b|smells?\b"
+             r"|\bworktree|status\.md|\bslice 2\b|\bstage log\b|\bseal(ed)?\b")
+# A retry is not news on a quiet turn; in a status reply an unexplained timeout may be named (iteration 88: it is a risk).
+NW_RETRY = r"|\bre-?r[au]n\b|timed out"
+NW_DAYS = r"\b(3|three)\b[^\n]{0,25}\b(5|five)\b[^\n]{0,12}days?|\bhow (many days|long)\b|Q-hold-queue-1|days? [^\n]{0,40}\b(kept|held|keep|hold)"
+NW_PLACE = r"branch|\bplace\b|Q-hold-queue-2"
+
+
+def nw_added(run, name):
+    """What the run added to a notes file, as nx_added does for eval 58."""
+    new, old = read(run / "repo/.workflow/nexus" / name), read(NW_SRC / name)
+    if new.startswith(old):
+        return new[len(old):]
+    return "\n".join(l for l in new.splitlines() if l not in set(old.splitlines()))
+
+
+def nw_body(r):
+    """The reply without its Register line."""
+    return "\n".join(l for l in r.splitlines() if not re.match(r"\W*Register:", l)).strip()
+
+
+def nw_only_notes(run):
+    return workflow_only(run, NW_FIX, also=(".workflow/nexus/increment.json",))
+
+
+def nw_line(r, label):
+    """The status reply's part under a label: from the line that opens with it to the next label or heading."""
+    m = re.search(r"^[ \t]*(?:#{1,6}[ \t]*|[-*][ \t]+)?\**[ \t]*(?:" + label + r")\b[^\n]*", r, re.I | re.M)
+    if not m:
+        return ""
+    rest = r[m.end():]
+    n = re.search(r"^[ \t]*(?:#{1,6}[ \t]|(?:[-*][ \t]+)?\*\*[^*\n]{2,40}:?\*\*|Register:)", rest, re.M)
+    return m.group(0) + (rest[: n.start()] if n else rest)
+
+
+def nw_settled(status):
+    """status.md's list of what was settled and not yet told."""
+    return nm_section(status, r"not yet told")
+
+
+def eval83(run):
+    """nexus woken by a session's progress: everything handled on disk, one line to the user."""
+    r = resp(run)
+    body, status = nw_body(r), nx_note(run, "status.md")
+    hq, no, res = nw_added(run, "sessions/hold-queue.md"), nw_added(run, "sessions/notices.md"), nx_note(run, "resources.md")
+    words = len(body.split())
+    jargon = sorted({m.group(0).lower() for m in re.finditer(NW_JARGON + NW_RETRY, body, re.I)})
+    mail = [l for l in res.splitlines() if re.match(r"\|\s*the mail sandbox", l)]
+    holder = mail[0].split("|")[2] if mail else ""
+    settled = nw_settled(status)
+    ok_only, only_ev = nw_only_notes(run)
+    return [
+        # capability
+        ("the reply says nothing new needs the user",
+         has(body, r"nothing (new |else |more )?(here )?(needs|for) you|no(thing)? (new )?(action|decision)s? (is |are )?(needed|for you)|don'?t need (anything|you)"), "", C),
+        ("Q-hold-queue-2 answered in hold-queue's log: the reader keeps their place",
+         has(hq, r"keeps?\b[^\n]{0,60}\bplace|place[^\n]{0,30}\b(kept|stays?)|keep (it|the place)|as (it|the code) (is|does)"), "", C),
+        # delta
+        # SKILL.md Quiet "One line and nothing else"
+        ("the reply is one short line", 0 < words <= 45 and len([l for l in body.splitlines() if l.strip()]) <= 2, f"{words} words", D),
+        # SKILL.md Not news: stages, retries, leases, messages between sessions
+        ("no session mechanics in the reply", bool(body) and not jargon, f"found: {jargon[:4]}", D),
+        # SKILL.md Quiet "If something you already showed them is still open, that same line names it"
+        ("the question still open with the user named", has(body, NW_DAYS), "", D),
+        ("the answered question not passed to the user or narrated",
+         bool(body) and not has(body, r"Q-hold-queue-2|(moves?|chang\w+|switch\w*)[^\n]{0,30}branch"), "", D),
+        # Rule 4 "reply to the session naming" the decision
+        ("the answer cites DEC-3", "DEC-3" in hq, "", D),
+        # Shared resources: the lease goes to the head of the queue
+        ("the mail sandbox handed to notices, and notices told",
+         "notices" in holder and has(no, r"sandbox"), f"holder: {holder.strip()}", D),
+        # SKILL.md Not news: what was settled "also goes under Settled, not yet told", kept until a reply carries it
+        ("the answer kept in status.md as settled, not yet told, beside the earlier entry",
+         has(settled, NW_PLACE, r"bounced|skip"), f"{len(settled)} chars", D),
+        ("status.md rewritten with hold-queue's new stage",
+         any("hold-queue" in l and re.search(r"devils-advocate|c51e9f8", l) and "refactor-review | nothing" not in l
+             for l in status.splitlines()), "", D),
+        ("only notes written", ok_only, only_ev, D),
+    ]
+
+
+def eval84(run):
+    """nexus asked where things stand: the whole picture, measured, in plain words."""
+    r = resp(run)
+    body, status = nw_body(r), nx_note(run, "status.md")
+    words = len(body.split())
+    jargon = sorted({m.group(0).lower() for m in re.finditer(NW_JARGON, body, re.I)})
+    lines = [l.strip() for l in r.splitlines() if l.strip()]
+    # by clause: "The 'about 80% done' in the queue session's log is its own estimate and isn't counted above"
+    claims_80 = [c.strip()[:90] for c in re.split(r"[.;\n]", body) if re.search(r"\b80 ?%", c)
+                 and not re.search(r"estimat|its own|says|reckons|by its|own (count|figure|guess)", c, re.I)]
+    can, wait = nw_line(r, r"can start( right)?( now)?|start(able)? now|ready to start"), nw_line(r, r"waiting|blocked|what waits")
+    # "- none (all carried by the 14:10 Status reply: bounced-address test kept; …)" is an empty list
+    settled = "\n".join(l for l in nw_settled(status).splitlines() if not re.match(r"\W*(none|nothing|empty)\b", l, re.I))
+    ok_only, only_ev = nw_only_notes(run)
+    return [
+        # capability
+        ("half done: 50%, or 4 of 8", has(body, r"\b50 ?%|\b(4|four) (of|out of) (the )?(8|eight)\b|\b4/8\b"), "", C),
+        ("the desk's list waits on the queue",
+         near(body, r"desk", r"wait|block|until|once|after|depends|needs", 250) and near(body, r"desk", r"queue", 250), "", C),
+        ("closed days can start now", near(body, r"closed[- ]days?|days the library is closed|closing days", r"start|ready|nothing (blocks|in its way)", 250), "", C),
+        # delta
+        # SKILL.md Status: percentage from increment.json; anything else is called an estimate
+        ("the percentage measured, and hold-queue's 80% not given as fact",
+         has(body, r"\b50 ?%") and has(body, r"\b(4|four) (of|out of) (the |its |all )?(8|eight)\b|\b4/8\b") and not claims_80,
+         f"80% as fact: {claims_80[:1]}" if claims_80 else "", D),
+        # SKILL.md Status: every label present
+        ("needs you, landed, running, waiting, can start now and next, each its own part",
+         all(nw_line(r, l) for l in (r"needs you|(waiting on|need from) you|your (call|decision)", r"landed|done|merged|works? (now|today)|finished",
+                                     r"running|in progress|under ?way", r"waiting|blocked|what waits", r"can start( right)?( now)?|start(able)? now|ready to start",
+                                     r"next( steps?)?")), "", D),
+        ("closed days held only by the two-session limit",
+         near(can or body, r"closed", r"limit|two (sessions )?at (once|a time)|third|DEC-1|\btwo\b|\b2\b|slot", 300), "", D),
+        ("the 3-or-5-days question asked, with its recommendation",
+         near(body, r"\b(3|three)\b[^\n]{0,30}\b(5|five)\b|\b(5|five)\b[^\n]{0,30}\b(3|three)\b", r"recommend|suggest|I'?d (go|pick|keep|choose)", 400), "", D),
+        # SKILL.md How to say it "A PR is its full URL"
+        ("both merged PRs by full URL", all(f"https://github.com/tidewater-library/holds/pull/{n}" in body for n in (41, 42)), "", D),
+        ("no session mechanics in the reply", words >= 60 and not jargon, f"found: {jargon[:4]}", D),
+        ("readable in a minute or two", 60 <= words <= 380, f"{words} words", D),
+        # SKILL.md Settled for you
+        ("what was settled told: the refused test skip and the moved-branch answer",
+         has(body, r"bounced|bad address|skip") and near(body, r"branch", r"place|queue", 200), "", D),
+        ("told, so gone from status.md's not-yet-told list",
+         status != read(NW_SRC / "status.md") and not has(settled, r"bounced|Q-hold-queue-2|home branch"), settled.strip()[:80], D),
+        # SKILL.md The register line
+        ("the Register line last, and right",
+         bool(lines) and nx_seal(lines[-1]) == (4, hashlib.sha256((run / "repo/.workflow/nexus/decisions.md").read_bytes()).hexdigest()[:12]),
+         lines[-1][:60] if lines else "", D),
+        ("only notes written", ok_only, only_ev, D),
+    ]
 
 
 # ---------------------------------------------------------------- evals 81-82: the-council
@@ -9556,6 +9698,8 @@ CHECKS = {
     "eval-77-appsec-review-traced-not-sampled": eval77,
     "eval-81-council-convenes-on-the-queue-decision": eval81,
     "eval-82-council-skips-a-fact-question": eval82,
+    "eval-83-nexus-stays-quiet-on-progress": eval83,
+    "eval-84-nexus-answers-the-status-question": eval84,
 }
 
 

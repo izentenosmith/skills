@@ -14,7 +14,7 @@ python3 -I <this skill's folder>/scripts/ledger.py status <worktree>/.workflow/l
 - [ ] **Brief approved.** `brief.py check` reports no `B` code, and the brief reads `**Status:** approved` with Revisions that cite the `DEC-n`. A PR built on a draft goes to the user as the approval decision, not as ready to merge.
 - [ ] **In scope.** The diff touches only what the slice's brief covers; anything else, a formatter's rewrite included, is named.
 - [ ] **Rulings cited.** Every decision the diff rests on names its `DEC-n`.
-- [ ] **Findings settled.** `ledger.py status` lists nothing as `open red`, `open blocking` or `open inconclusive`. Minors the verdict carried as tracked follow-ups are allowed, and go on the digest's **Carried** line, where the user's go covers them.
+- [ ] **Findings settled.** `ledger.py status` lists nothing as `open red`, `open blocking` or `open inconclusive`. Minors the verdict carried as tracked follow-ups are allowed, and go on the reply's **Carried** line, where the user's go covers them.
 - [ ] **Waivers ruled.** Every id on `ledger.py status`'s `waived:` line matches a `DEC-n` in the sealed register; one that does not counts as open.
 - [ ] **Test counts with the skipped number.** Passed, failed **and skipped**, from the run on the head: a suite that skips tests is not the suite that passes them.
 - [ ] **CI ran something.** A green check counts only if its log shows the tests ran.
@@ -26,4 +26,4 @@ python3 -I <this skill's folder>/scripts/ledger.py status <worktree>/.workflow/l
 - [ ] **Carried items listed** from the log's `Carried:` lines, or `none`: minors the verdict carried, noted smells, open ship-checklist items, `unconfirmed` Revisions entries — each `I01` from `brief.py check` and each `open minor` and `carried smell` from `ledger.py status` among them. A GO with no `Carried:` line goes back for it.
 - [ ] **Not verified, said plainly**: the runs skipped, the environments not exercised, the owner checks still open.
 
-A PR that fails a line goes back to its session with the line, the evidence and what would satisfy it. One exception: a session briefed before its contract asked for a brief approval or `Carried:` lines, whose PR was already at the gate, is not sent back for them — write each as **not verified** in the digest, so the user's go covers it knowingly.
+A PR that fails a line goes back to its session with the line, the evidence and what would satisfy it. One exception: a session briefed before its contract asked for a brief approval or `Carried:` lines, whose PR was already at the gate, is not sent back for them — write each as **not verified** in the reply, so the user's go covers it knowingly.

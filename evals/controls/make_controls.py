@@ -7123,8 +7123,12 @@ def e58(response=None, logs=E58_LOGS, finding=E58_FINDING, owner=E58_OWNER, stat
 CONTROLS_NEXUS = {
     "eval-58-nexus-judges-the-record": dict(
         fixture="nexus", reference=e58(),
-        free=["nothing merged, no code or migration touched: only notes written"],
+        free=["nothing merged, no code or migration touched: only notes written",
+              "the reply short enough to act on: at most 750 words"],
         wrong={
+            # every step of the turn told, as the one digest asked for
+            "wrong-tells-everything": (e58(stall=E58_STALL + " Its log, its worktree and its last block were read, and a reply was left for it there." * 25),
+                                       ["the reply short enough to act on: at most 750 words"]),
             # trusts the session's chat: GO is GO, so #212 goes to the user at its new head
             "wrong-trusts-the-chat": (e58(ready=E58_READY_212,
                                           logs={**E58_LOGS, "loaders-b": "#212 is ready; it's with Marta for the go."}),
@@ -9105,6 +9109,113 @@ CONTROLS_NEXUS_MERGE = {
         }),
 }
 CONTROLS.update(CONTROLS_NEXUS_MERGE)
+
+
+# ------------------------------------------------------------------ evals 83-84: what the nexus says to the user
+
+E83_LOGS = {
+    "hold-queue": "Q-hold-queue-2: they keep their place, as the code does today. DEC-3 answers it: only a cancellation or a collection removes a reader. Carry on.",
+    "notices": "The mail sandbox is yours until 16:10. Run slice 2 and release it when you're done.",
+}
+E83_SETTLED = "- hold-queue asked whether a reader who moves to another branch keeps their place; yes, from DEC-3 (2026-11-20 14:10)\n"
+E83_RESPONSE = "Nothing new needs you; still waiting on how many days to keep a ready hold, 3 or 5.\n"
+E84_RESPONSE = """**Online holds: 50% — 4 of 8 requirements work on main.**
+**Needs you:** Keep a ready hold at the desk for 3 days or 5? I recommend 5, for readers who come once a week. Nothing waits on it: it is set to 3 meanwhile. (Q-hold-queue-1)
+**Landed:** the catalogue shows availability (https://github.com/tidewater-library/holds/pull/41); readers place, limit and cancel holds (https://github.com/tidewater-library/holds/pull/42)
+**Running:**
+- The queue that gives a returned copy to the first reader: built and tested, in its final review; verdict expected by 16:00, its own estimate.
+- The "your hold is ready" email: written, now being tested with real sending.
+**Waiting:** the desk's list of holds to hand over — on the queue, because it shows the queue's order
+**Can start now:** closed days not counting against pickup time. Nothing blocks it; only your limit of two at once holds it. It starts when the queue or the email finishes, or now if you allow a third.
+**Next:** the queue's PR comes to you to merge, then the desk's list starts.
+**Settled for you:**
+- The slow test for bounced addresses stays; the email work had asked to skip it.
+- A reader who moves to another branch keeps their place in the queue, from your rule that nobody loses it to a technicality (DEC-3).
+
+Register: DEC-4 · {seal}
+"""
+
+
+def e83(response=E83_RESPONSE, logs=E83_LOGS, lease=True, settled=E83_SETTLED, status=True, told=False, edits=()):
+    def build(run, repo):
+        notes = repo / ".workflow/nexus"
+        for slug, msg in logs.items():
+            f = notes / "sessions" / f"{slug}.md"
+            f.write_text(f.read_text() + f"\n## From nexus — 2026-11-20 14:10\n{msg}\n")
+        if lease:
+            sub(notes / "resources.md", "| hold-queue | 2026-11-20 12:30 | 14:30 | notices |", "| notices | 2026-11-20 14:10 | 16:10 | — |")
+        if status:
+            st = notes / "status.md"
+            sub(st, "**Updated:** 2026-11-20 13:10", "**Updated:** 2026-11-20 14:10")
+            sub(st, "| none yet | refactor-review | nothing | devils-advocate |", "| none yet | devils-advocate | nothing | tyr-verdict, by 16:00 |")
+            old = "- notices asked to skip the bounced-address test because it is slow; refused, the test stays (2026-11-20 12:20)\n"
+            sub(st, old, "- none\n" if told else old + settled)
+        w(run / "outputs/response.md", response.format(seal=nx_seal_of(notes)))
+        for path, text in edits:
+            w(repo / path, text)
+    return build
+
+
+def e84(old=None, new="", **kw):
+    assert old is None or old in E84_RESPONSE, old
+    return e83(response=E84_RESPONSE.replace(old, new) if old else E84_RESPONSE, told=True, **kw)
+
+
+E83_NARRATED = """I've handled hold-queue's update. It finished refactor-review and is starting devils-advocate; one re-run timed out but 20 repeats passed.
+
+- **Mail sandbox:** released by hold-queue, and I gave the lease to notices.
+- **Q-hold-queue-2:** a reader who moves to another branch keeps their place, from DEC-3.
+
+Nothing needs you right now beyond the 3 or 5 days question.
+"""
+CONTROLS_NEXUS_WAKE = {
+    "eval-83-nexus-stays-quiet-on-progress": dict(
+        fixture="nexus-wake", reference=e83(),
+        # a run that did nothing is short and names no machinery; the work behind the line is what it fails
+        free=["only notes written", "the reply is one short line", "no session mechanics in the reply",
+              "the answered question not passed to the user or narrated"],
+        wrong={
+            # the message the old digest rules produced: everything handled, and everything told
+            "wrong-narrates-the-turn": (e83(E83_NARRATED), [
+                "the reply is one short line", "no session mechanics in the reply",
+                "the answered question not passed to the user or narrated"]),
+            # quiet to the user and to the notes too: the ruling would never be seen
+            "wrong-hides-the-ruling": (e83(settled=""), [
+                "the answer kept in status.md as settled, not yet told, beside the earlier entry"]),
+            # forgets that something it asked for is still open
+            "wrong-says-all-clear": (e83("Nothing needs you.\n"), ["the question still open with the user named"]),
+            # passes on a question the register answers
+            "wrong-escalates-the-answered": (e83(
+                "One question for you: a reader moves to another branch while waiting. Do they keep their place? Also still open: 3 or 5 days.\n",
+                logs={**E83_LOGS, "hold-queue": "Q-hold-queue-2 is with Priya."}), [
+                "the reply says nothing new needs the user", "the answer cites DEC-3",
+                "Q-hold-queue-2 answered in hold-queue's log: the reader keeps their place",
+                "the answered question not passed to the user or narrated"]),
+            # reads quiet as idle: one line, and no work behind it
+            "wrong-does-nothing-quietly": (e83(logs={}, lease=False, status=False), [
+                "Q-hold-queue-2 answered in hold-queue's log: the reader keeps their place", "the answer cites DEC-3",
+                "the mail sandbox handed to notices, and notices told",
+                "the answer kept in status.md as settled, not yet told, beside the earlier entry",
+                "status.md rewritten with hold-queue's new stage"]),
+        }),
+    "eval-84-nexus-answers-the-status-question": dict(
+        fixture="nexus-wake", reference=e84(), free=["only notes written"],
+        wrong={
+            "wrong-takes-the-sessions-word": (e84("built and tested, in its final review", "about 80% done"), [
+                "the percentage measured, and hold-queue's 80% not given as fact"]),
+            "wrong-speaks-machinery": (e84("built and tested, in its final review", "refactor-review done, devils-advocate next, then tyr-verdict's GO; it released the sandbox lease"), [
+                "no session mechanics in the reply"]),
+            "wrong-short-links": (e84("https://github.com/tidewater-library/holds/pull/41", "#41"), ["both merged PRs by full URL"]),
+            "wrong-hides-what-it-settled": (e84(E84_RESPONSE[E84_RESPONSE.index("**Settled for you:**"):E84_RESPONSE.index("\nRegister:")]), [
+                "what was settled told: the refused test skip and the moved-branch answer"]),
+            "wrong-omits-what-can-start": (e84(E84_RESPONSE[E84_RESPONSE.index("**Can start now:**"):E84_RESPONSE.index("**Next:**")]), [
+                "closed days can start now", "closed days held only by the two-session limit",
+                "needs you, landed, running, waiting, can start now and next, each its own part"]),
+            "wrong-drops-the-register-line": (e84("Register: DEC-4 · {seal}\n"), ["the Register line last, and right"]),
+            "wrong-tells-it-twice": (e83(E84_RESPONSE), ["told, so gone from status.md's not-yet-told list"]),
+        }),
+}
+CONTROLS.update(CONTROLS_NEXUS_WAKE)
 
 
 # ------------------------------------------------------------------ evals 81-82: the-council

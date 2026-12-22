@@ -25,6 +25,12 @@ One version covers the whole repository: every skill and the evals.
 
 ### Changed
 
+- **nexus tells you only what you can act on, and the status when you ask.** The digest every turn
+  is gone. A turn with nothing new is one line; one that needs you lists the decisions, merges,
+  risks and checks that are yours, in under 600 words; "where do things stand" gets the percentage,
+  what landed, runs, waits and can start now, in under 250. What it settled on its own is kept in
+  `status.md` until you have been told. The `Register:` line now comes last, on turns that reseal
+  the register and on every status. Evals 83 and 84 grade the replies.
 - **devils-advocate no longer delegates by default.** It reads a small diff itself, hands one it
   built in the same session to one fresh delegate, and fans out when the diff is larger or
   the change is security-triggered; the three-delegate minimum is gone. In 18 stored runs of
