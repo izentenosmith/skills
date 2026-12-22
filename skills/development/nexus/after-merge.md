@@ -42,6 +42,7 @@ A finished session left standing costs disk, keeps leases and scratch names nobo
 - [ ] **What it learned is read.** Its `Learned:` lines, sifted as [Lessons](#lessons--what-outlives-the-increment) says.
 - [ ] **What it held is released.** Its leases, scratch names and ports in `resources.md`, and its place in any queue.
 - [ ] **Archive the session**, with whatever your environment offers, **then remove the worktree and delete the merged branch** — `git worktree remove` and `git branch -d`, never their forced forms: both refuse when work would be lost, and a refusal is a reason to stop and ask, not to force. An unforced `git worktree remove` refuses only for modified or untracked files (and for submodules); ignored files do not stop it: they are deleted with the worktree without a prompt, so run the ignored-files check above immediately before it, and remove nothing it has not cleared. After a squash merge `git branch -d` refuses a branch you have just shown to be merged: leave that branch and note it in `status.md` rather than forcing it. The remote branch is the forge's or the user's to delete.
+- [ ] **Its rulings are closed.** A `DEC-n` that bound only this session, or only archived ones, moves to `decisions-closed.md` as `notes.md` says, and the register is resealed.
 - [ ] **Record it** under `## Archived` in `status.md`: the slug, the PR, the merge commit, the date, and that the worktree is gone.
 
 **A PR closed without merging** is cleaned up the same way only when the user closed it or confirmed the close (a `DEC-n`) — anyone on the forge can close a PR — and its branch is pushed, so the work survives the worktree; the branch itself is kept. Otherwise report the close and leave everything in place. **A track's child** is cleaned up by its owner (`tracks.md`).
@@ -80,5 +81,5 @@ The closing reply is the **Status**, with the memory PR's go under **Needs you**
 ### Worth keeping
 - <the fact, in at most 25 words> — <new note | updates `<note>`>
 **Not saved:** <what was left out that the user might expect to find, a few words each with why — or nothing>
-**The next nexus reads:** <the paths, with no commentary: the memory index, the register, whatever is still open>
+**The next nexus reads:** <the paths, with no commentary: the memory index, the register, `answers.md`, whatever is still open>
 ```

@@ -11,11 +11,11 @@ python3 -I <this skill's folder>/scripts/ledger.py status <worktree>/.workflow/l
 ```
 
 - [ ] **GO on the head.** The log's last tyr-verdict is GO and names the PR's head now — or `git diff --stat <GO sha>..<head>` shows only `.workflow/` paths. `ledger.py check` reports no error and `status` prints `computed verdict: GO`: a GO the log states and the ledger does not compute is not a GO.
-- [ ] **Brief approved.** `brief.py check` reports no `B` code, and the brief reads `**Status:** approved` with Revisions that cite the `DEC-n`. A PR built on a draft goes to the user as the approval decision, not as ready to merge.
+- [ ] **Brief approved.** `brief.py check` reports no `B` code, and the brief reads `**Status:** approved` with Revisions that cite a `DEC-n` with the user's words in it. A PR built on a draft, or on an approval the nexus gave, goes to the user as the approval decision, not as ready to merge.
 - [ ] **In scope.** The diff touches only what the slice's brief covers; anything else, a formatter's rewrite included, is named.
-- [ ] **Rulings cited.** Every decision the diff rests on names its `DEC-n`.
+- [ ] **Rulings cited.** Every decision the diff rests on names its `DEC-n`, or the `N-n` where the nexus settled it.
 - [ ] **Findings settled.** `ledger.py status` lists nothing as `open red`, `open blocking` or `open inconclusive`. Minors the verdict carried as tracked follow-ups are allowed, and go on the reply's **Carried** line, where the user's go covers them.
-- [ ] **Waivers ruled.** Every id on `ledger.py status`'s `waived:` line matches a `DEC-n` in the sealed register; one that does not counts as open.
+- [ ] **Waivers ruled.** Every id on `ledger.py status`'s `waived:` line matches a `DEC-n` in the sealed register that carries the user's words; one that does not counts as open.
 - [ ] **Test counts with the skipped number.** Passed, failed **and skipped**, from the run on the head: a suite that skips tests is not the suite that passes them.
 - [ ] **CI ran something.** A green check counts only if its log shows the tests ran.
 - [ ] **Entries claimed, each with its test.** A `Delivers:` line for every `increment.json` entry the slice was given, naming a test that ran in the count above — or a `Not delivered:` line, which reaches the user as a decision, not a merge.

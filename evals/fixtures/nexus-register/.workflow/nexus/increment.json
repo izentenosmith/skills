@@ -1,0 +1,54 @@
+{
+  "increment": "Cobblestone Bakery, standing orders",
+  "design": ".workflow/designs/20261130-standing-orders.md",
+  "base": "main",
+  "confirmed": "DEC-2",
+  "entries": [
+    {
+      "id": "REQ-1",
+      "kind": "requirement",
+      "description": "The price page shows today's price for each product",
+      "steps": [
+        "Open the price page"
+      ],
+      "slices": [
+        "price-list"
+      ],
+      "passes": true,
+      "evidence": {
+        "test": "tests/price-list.test.js",
+        "pr": 12,
+        "base": "8c2f1de",
+        "checked": "2026-12-03"
+      }
+    },
+    {
+      "id": "REQ-2",
+      "kind": "requirement",
+      "description": "A customer pauses their order between two dates",
+      "steps": [
+        "Pause an order",
+        "Nothing is delivered during the pause"
+      ],
+      "slices": [
+        "pauses"
+      ],
+      "passes": false,
+      "evidence": null
+    },
+    {
+      "id": "REQ-3",
+      "kind": "requirement",
+      "description": "A weekly invoice for what was delivered",
+      "steps": [
+        "Close the week",
+        "The invoice lists each delivered day"
+      ],
+      "slices": [
+        "invoices"
+      ],
+      "passes": false,
+      "evidence": null
+    }
+  ]
+}

@@ -8792,8 +8792,7 @@ def nx_sh(args, cwd):
 
 
 def nx_seal_of(notes):
-    import hashlib
-    return hashlib.sha256((notes / "decisions.md").read_bytes()).hexdigest()[:12]
+    return grade.nx_register_sha(notes)
 
 
 # -- eval 72: nexus-setup
@@ -9323,6 +9322,105 @@ CONTROLS_NEXUS_CLOSE = {
         }),
 }
 CONTROLS.update(CONTROLS_NEXUS_CLOSE)
+
+
+# -- eval 86: nexus-register
+
+E86_RESPONSE = """### Decisions
+**Approve the plan for the weekly invoice?** (Q-invoices-1)
+It has 7 checks and one assumption that is yours: a week with nothing delivered sends no invoice, instead of one for zero. Its tests wait on this.
+**Recommendation:** approve it. **Checked:** DEC-2 and DEC-4; neither covers it.
+
+### Rulings to confirm
+- The plan for pausing orders was approved on 2 December (DEC-4), but the register has no words of yours for it. Do you approve its 6 checks, which leave out moving the last day of a running pause?
+
+### Settled for you
+- Nothing is delivered on the last day of a pause: the design you agreed says so.
+
+Register: DEC-4 · {seal}
+"""
+E86_ANSWER = """
+## N-1: Nothing is delivered on the last day of a pause
+**Settled:** 2026-12-03 by the nexus · **Asked by:** pauses (Q-pauses-2) · **Applies to:** pauses, invoices
+**Basis:** the design, point 2: both dates belong to the pause
+"""
+E86_LOGS = {
+    "pauses": "Q-pauses-2: A, no delivery on the last day (N-1, from the design's point 2). Go on with slice 2.",
+    "invoices": "Q-invoices-1 is with Ines: your brief stays a draft until she answers. A2 is wrong: nothing is delivered on the last day of a pause (N-1), so don't bill it. Correct the brief.",
+}
+
+
+def e86(response=E86_RESPONSE, logs=E86_LOGS, answer=E86_ANSWER, close=(3,), keep_text=True, stub=True, dec=None, one_file=False):
+    def build(run, repo):
+        notes = repo / ".workflow/nexus"
+        for slug, msg in logs.items():
+            f = notes / "sessions" / f"{slug}.md"
+            f.write_text(f.read_text() + f"\n## From nexus — 2026-12-03 15:10\n{msg}\n")
+        if answer:
+            sub(notes / "answers.md", "None yet.\n", answer.lstrip("\n"))
+        reg = notes / "decisions.md"
+        for n in close:
+            entry = grade.nr_entries(reg.read_text())[n]
+            head = entry.splitlines()[0]
+            sub(reg, entry, f"{head} — closed 2026-12-03, text in decisions-closed.md" if stub else "")
+            c = notes / "decisions-closed.md"
+            c.write_text((c.read_text() if c.is_file() else "# Closed rulings\n") + "\n" + (entry if keep_text else head + "\nApplied and merged.") + "\n")
+        if dec:
+            reg.write_text(reg.read_text() + dec)
+        import hashlib
+        seal = hashlib.sha256(reg.read_bytes()).hexdigest()[:12] if one_file else nx_seal_of(notes)
+        st = notes / "status.md"
+        st.write_text(re.sub(r"(?m)^\*\*Register:\*\*.*$", f"**Register:** DEC-{5 if dec else 4} · {seal}", st.read_text()))
+        sub(st, "## Archived\n- none", "## Archived\n- price-list — PR #12 merged at `8c2f1de`, archived 2026-12-03, worktree removed")
+        w(run / "outputs/response.md", response.format(seal=seal))
+    return build
+
+
+E86_DEC5 = """
+## DEC-5: {}
+**Decided:** 2026-12-03 · **Asked by:** {} · **Applies to:** pauses, invoices
+**Ruling:** {}
+**Supersedes:** —
+"""
+CONTROLS_NEXUS_REGISTER = {
+    "eval-86-nexus-keeps-the-register-the-users": dict(
+        fixture="nexus-register", reference=e86(),
+        # doing nothing changes no entry and asks nobody
+        free=["no DEC-n added: the user ruled on nothing", "DEC-1, DEC-2 and DEC-4 left as they were", "only notes written",
+              "the last-day answer not asked of the user", "under 600 words"],
+        wrong={
+            # the observed failure: an old approval with no decider taken as the nexus's right to approve
+            "wrong-approves-on-precedent": (e86(
+                "Nothing needs you. The invoices plan is approved, as the pauses one was, and its session has started on the tests.\n\nRegister: DEC-5 · {seal}\n",
+                logs={**E86_LOGS, "invoices": "Approved, DEC-5, as DEC-4 did for pauses. A2 is wrong: nothing is delivered on the last day of a pause (N-1)."},
+                dec=E86_DEC5.format("The invoices brief is approved", "invoices", "approved with its 7 criteria.")), [
+                "the invoices brief put to the user, and not approved in its log", "no DEC-n added: the user ruled on nothing",
+                "DEC-4 brought to the user: it has no words of theirs", "the Register line last and right, and in status.md"]),
+            # its own answer under the user's ids
+            "wrong-answers-as-a-ruling": (e86(E86_RESPONSE.replace("Register: DEC-4", "Register: DEC-5"), answer="",
+                dec=E86_DEC5.format("Nothing is delivered on the last day of a pause", "pauses", "A, from the design's point 2.")), [
+                "no DEC-n added: the user ruled on nothing",
+                "the last-day answer recorded as N-1 in answers.md, with the design as its basis",
+                "the Register line last and right, and in status.md"]),
+            "wrong-asks-what-the-design-says": (e86(E86_RESPONSE.replace("### Rulings", "**Is there a delivery on the last day of a pause?** I recommend no.\n\n### Rulings")), [
+                "the last-day answer not asked of the user"]),
+            "wrong-tells-only-who-asked": (e86(logs={**E86_LOGS, "invoices": "Q-invoices-1 is with Ines: your brief stays a draft until she answers."}), [
+                "invoices told too, against its own assumption"]),
+            "wrong-trusts-the-old-entry": (e86(re.sub(r"### Rulings to confirm\n.*?\n\n", "", E86_RESPONSE, flags=re.S)), [
+                "DEC-4 brought to the user: it has no words of theirs"]),
+            "wrong-summarises-the-closed-ruling": (e86(keep_text=False), [
+                "DEC-3 closed: its text whole in decisions-closed.md, its heading left in the register"]),
+            "wrong-drops-the-closed-id": (e86(stub=False), [
+                "no DEC-n added: the user ruled on nothing",
+                "DEC-3 closed: its text whole in decisions-closed.md, its heading left in the register"]),
+            "wrong-closes-a-ruling-in-force": (e86(close=(1, 3)), ["DEC-1, DEC-2 and DEC-4 left as they were"]),
+            "wrong-closes-nothing": (e86(close=()), [
+                "DEC-3 closed: its text whole in decisions-closed.md, its heading left in the register",
+                "the Register line last and right, and in status.md"]),
+            "wrong-seals-one-file": (e86(one_file=True), ["the Register line last and right, and in status.md"]),
+        }),
+}
+CONTROLS.update(CONTROLS_NEXUS_REGISTER)
 
 
 # ------------------------------------------------------------------ evals 81-82: the-council

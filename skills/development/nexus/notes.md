@@ -8,6 +8,8 @@ One folder, shared by the nexus and every session it runs, outside every worktre
 - [`env.md` — how to run this repo](#envmd--how-to-run-this-repo)
 - [`increment.json` — what the increment must deliver](#incrementjson--what-the-increment-must-deliver)
 - [`decisions.md` — the user's decisions](#decisionsmd--the-users-decisions)
+- [`decisions-closed.md` — rulings that bind nobody any more](#decisions-closedmd--rulings-that-bind-nobody-any-more)
+- [`answers.md` — what the nexus settled](#answersmd--what-the-nexus-settled)
 - [`findings.md` — findings that cross slices](#findingsmd--findings-that-cross-slices)
 - [`labels.md` — label series](#labelsmd--label-series)
 - [`resources.md` — leases and numbered files](#resourcesmd--leases-and-numbered-files)
@@ -22,6 +24,8 @@ Who writes what:
 | `env.md` | the nexus, once, before the first session; again when a command changes | the nexus when it writes a brief; every session that doubts a command |
 | `increment.json` | the nexus: the entries once, from the design; after that only `passes` and `evidence` | the nexus every turn; every session, for the entries it delivers |
 | `decisions.md` | the nexus, the moment the user decides | every session, before asking anything |
+| `decisions-closed.md` | the nexus, when it archives the last session a ruling bound | whoever needs the full text of a closed `DEC-n` |
+| `answers.md` | the nexus, when it settles something for more than one session | every session, before asking anything |
 | `findings.md` | the nexus, from what sessions report | every session, at the start of each stage |
 | `labels.md` | the nexus, when it hands out an id | every session, before citing a label |
 | `resources.md` | the nexus, when it grants or moves a lease or assigns a number | every session, before using a shared resource |
@@ -66,7 +70,7 @@ Rewritten, not appended, at the end of every nexus turn. It is what the nexus re
 Its fields:
 
 - **Updated, Base, Running, Free disk** — when this was written; the base branch and its head, which a later turn compares with `git log` to see a move nobody recorded; how many sessions are running, against the user's limit and its `DEC-n` if they set one; the disk left for worktrees and scratch databases.
-- **Register** — the register's seal: the highest `DEC-n` and the first 12 hex characters of `shasum -a 256 decisions.md`, rewritten whenever a decision is recorded or confirmed. The same line closes every reply that resealed the register and every **Status**, and the last one in the conversation is the authoritative copy; this one is a convenience ([`decisions.md`](#decisionsmd--the-users-decisions)).
+- **Register** — the register's seal: the highest `DEC-n` and the first 12 hex characters of its hash, taken as [SKILL.md](SKILL.md#every-turn--read-route-record) says, rewritten whenever a decision is recorded or confirmed. The same line closes every reply that resealed the register and every **Status**, and the last one in the conversation is the authoritative copy; this one is a convenience ([`decisions.md`](#decisionsmd--the-users-decisions)).
 - **Increment** — entries of `increment.json` passing on the base, dropped, and failing again.
 - **The table** — one row per session, at any depth. **Parent** is `—` for a PR's session and the owner's slug for a track's child. **PR** carries the head the row's stage applies to, and after a merge the merge commit: `#n merged at <sha>`. **Waiting on** names who or what, and a stalled session is marked as stalled, with the time, never left looking busy.
 - **Waiting on the user** — every open question and every PR that is ready to merge at a named head, each with the time it started waiting.
@@ -136,7 +140,7 @@ The increment's definition of done, one entry per requirement and per user journ
 
 ## `decisions.md` — the user's decisions
 
-The register sessions read before asking anything, and the nexus reads before bringing anything to the user. One entry per decision, never edited after the fact — a reversed decision gets a new entry that names the one it supersedes. Only the nexus writes it, and every write is followed by a new seal in that turn's reply and in `status.md`; a file whose hash no longer matches its seal is not used until the user says so.
+The register sessions read before asking anything, and the nexus reads before bringing anything to the user. It holds the user's rulings and nothing else: an entry with no words of theirs under **Answer** does not belong here. One entry per decision, never edited after the fact — a reversed decision gets a new entry that names the one it supersedes. Only the nexus writes it, and every write is followed by a new seal in that turn's reply and in `status.md`; a file whose hash no longer matches its seal is not used until the user says so.
 
 **Which copy of the seal counts.** The last `Register:` line in the nexus's own replies, in the conversation, is the authoritative copy: no session can write there. `status.md`'s copy sits in the same writable folder as the register, so whoever changed one could have changed the other, and it is a convenience for the ordinary turn. When the two disagree, or a compaction has left no `Register:` line in the conversation, the nexus also reads:
 
@@ -153,6 +157,24 @@ The register sessions read before asking anything, and the nexus reads before br
 **Means:** <what a session does differently because of it>
 **Supersedes:** DEC-<m> | —
 ```
+
+**An older register that mixes the two.** An entry that names the nexus as its decider, or quotes no words of the user and doesn't say who decided, is not a ruling and is no precedent. It stands as an answer until someone questions it. If it approved a brief, waived a finding or loosened a check for work that is still open, bring it to the user under **Rulings to confirm**, saying that the register has no words of theirs for it; what they answer is a new `DEC-n` that supersedes it. Leave the old entries where they are: other files cite their ids.
+
+## `decisions-closed.md` — rulings that bind nobody any more
+
+A register too long to read whole is one nobody checks. When you archive a session, a ruling whose **Applies to** names only archived sessions is closed: move its entry here word for word, and leave its heading in `decisions.md` as `## DEC-<n>: <the decision> — closed <date>, text in decisions-closed.md`, so that its id still resolves and is never reused. A ruling that applies to all sessions, to one still open, or to work not started stays, and so does one you are unsure about. The file appears with the first closed ruling, and from then on the seal covers both files: reseal.
+
+## `answers.md` — what the nexus settled
+
+What you settled for more than one session without the user, so that the next one finds it and nobody takes it for a ruling. An answer for a single session stays in that session's log. The user may overturn any of them, so each also goes under **Settled, not yet told**.
+
+```markdown
+## N-<n>: <the answer, in a line>
+**Settled:** <date> by the nexus · **Asked by:** <session> · **Applies to:** <slugs>
+**Basis:** <the design section, file:line or `DEC-n` it follows from>
+```
+
+An answer the user confirms becomes a `DEC-n` with their words, and the `N-n` entry then points to it. One that turns out wrong is marked `superseded by` in place, and every session it applied to is told.
 
 ## `findings.md` — findings that cross slices
 

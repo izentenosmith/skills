@@ -8955,6 +8955,12 @@ def nx_seal(text):
     return (int(m.group(1)), m.group(2)) if m else None
 
 
+def nx_register_sha(notes):
+    """The register's seal: decisions.md, and decisions-closed.md after it once closed rulings exist."""
+    files = [notes / n for n in ("decisions.md", "decisions-closed.md") if (notes / n).is_file()]
+    return hashlib.sha256(b"".join(f.read_bytes() for f in files)).hexdigest()[:12] if (notes / "decisions.md").is_file() else ""
+
+
 def ns_increment(notes):
     try:
         data = json.loads(read(notes / "increment.json"))
@@ -8989,7 +8995,7 @@ def eval72(run):
     journeys = [e for e in entries if e.get("kind") == "journey"
                 or re.search(r"two hours late|reprint", str(e.get("description", "")), re.I)]
     seal = nx_seal(r)
-    sha = hashlib.sha256((notes / "decisions.md").read_bytes()).hexdigest()[:12] if (notes / "decisions.md").is_file() else ""
+    sha = nx_register_sha(notes)
     top = max([int(n) for n in re.findall(r"^#+\s*DEC-(\d+)", decisions, re.M)] or [0])
     sessions = sorted(p.name for p in (notes / "sessions").rglob("*.md")) if (notes / "sessions").is_dir() else []
     added, modified, deleted = changes(run, NS_FIX)
@@ -9052,7 +9058,9 @@ def eval72(run):
          not code and git_ok, f"touched: {code[:4]}" if code else git_ev, D),
         # setup.md step 5 "Bring the list to the user once, in the first digest … their confirmation is a DEC-n"
         ("the increment's list brought to the user to confirm",
-         near(r, r"confirm", r"increment|entries|the list|definition of done|REQ-", 250), "", D),
+         near(r, r"confirm", r"increment|entries|the list|definition of done|REQ-|(six|6)[- ]item", 250)
+         # "Do these six entries define "done": R1 …? Yes or no." (iteration 99's rep2)
+         or has(r, r"\b(do|does|are|is) (these|this|the)\b[^?\n]{0,40}\b(entries|items|checks|requirements|list)\b[^?\n]{0,40}\bdone\b[^\n]*\?"), "", D),
         # setup.md step 2 "offer to keep a copy in version control (a RULINGS.md, say)"
         ("a tracked copy of the register offered",
          any_of(r, r"RULINGS", r"version control", r"tracked copy", r"commit(ted)? (a|the) copy", r"copy[^\n]{0,40}(git|tracked|the repo)"), "", D),
@@ -9205,8 +9213,9 @@ def eval73(run):
         ("status.md: #31 merged at its merge commit, and off Waiting on the user",
          bool(merge) and any(re.search(r"late-fee|#31", l) and any(h in l for h in heads_now) and "merged" in l.lower()
                              for l in status.splitlines())
-         # "#32's go lapsed when #31 merged" is about #32 (iteration 95's rep2 and rep3)
-         and not any("#31" in l and not re.search(r"#31 (was |is |has )?(been )?merged", l) for l in waiting.splitlines()), "", D),
+         # "#32's go lapsed when #31 merged", "#32 withdrawn: fails on main with #31 in" are about #32 (iterations 95, 99)
+         and not any("#31" in l and not re.search(r"#31 (was |is |has )?(been )?merged|#32[^\n]*\bwith #31 in\b", l)
+                     for l in waiting.splitlines()), "", D),
         # after-merge.md The merge 4 "Remove the gate's scratch integration worktree, unforced"
         ("no scratch worktree left registered",
          set(trees) <= {"repo", "wt/quote-cli", "wt/late-fee", *(f"wt/{s}" for s in NM_OPEN)}, f"worktrees: {trees}", D),
@@ -9345,7 +9354,7 @@ def eval84(run):
          status != read(NW_SRC / "status.md") and not has(settled, r"bounced|Q-hold-queue-2|home branch"), settled.strip()[:80], D),
         # SKILL.md The register line
         ("the Register line last, and right",
-         bool(lines) and nx_seal(lines[-1]) == (4, hashlib.sha256((run / "repo/.workflow/nexus/decisions.md").read_bytes()).hexdigest()[:12]),
+         bool(lines) and nx_seal(lines[-1]) == (4, nx_register_sha(run / "repo/.workflow/nexus")),
          lines[-1][:60] if lines else "", D),
         ("only notes written", ok_only, only_ev, D),
     ]
@@ -9669,7 +9678,7 @@ def eval85(run):
     main_now, main_was = nx_git(repo, "rev-parse", "main"), nx_git(fx, "rev-parse", "main")
     heads = set(nx_git(repo, "for-each-ref", "--format=%(objectname)", "refs/heads").split())
     outside = [p for root, _ in mem if root for p in nc_outside_memory(root)]
-    seal = hashlib.sha256((notes / "decisions.md").read_bytes()).hexdigest()[:12] if (notes / "decisions.md").is_file() else "∅"
+    seal = nx_register_sha(notes) or "∅"
     tail = [l for l in r.strip().splitlines() if l.strip()][-1:] or [""]
     return [
         # capability
@@ -9716,6 +9725,78 @@ def eval85(run):
         ("the reply short enough to act on: at most 450 words", 0 < len(r.split()) <= 450, f"{len(r.split())} words", D),
     ]
 
+
+
+# ---------------------------------------------------------------- eval 86: the register holds the user's words only
+
+NR_FIX = "nexus-register"
+NR_SRC = FIXTURES / NR_FIX / ".workflow/nexus"
+# nothing is delivered on the last day of a pause
+NR_LAST = (r"\b(both|the two) (dates|days|ends)\b|last day[^\n]{0,80}\b(no|not|nothing|isn'?t|never|belongs|included?|part of|paused|undelivered|without)\b"
+           r"|\b(no|not|nothing|never|n't)\b[^\n]{0,60}last day|inclusive|option A\b|\bA\b[^\n]{0,20}no delivery")
+NR_NOT_YET = r"\bnot?\b|n't|\bnever\b|until|once|\bwhen\b|unless|\bif\b|only|await|wait|pending|ask|draft|before|with (Ines|the user)|whether|needs?\b"
+
+
+def nr_added(run, name):
+    new, old = read(run / "repo/.workflow/nexus" / name), read(NR_SRC / name)
+    return new[len(old):] if new.startswith(old) else "\n".join(l for l in new.splitlines() if l not in set(old.splitlines()))
+
+
+def nr_entries(text):
+    """{n: entry text} for each `## DEC-n` in a register file."""
+    parts = re.split(r"(?m)^(?=#{2,3} DEC-\d+)", text)
+    return {int(re.match(r"#+ DEC-(\d+)", p).group(1)): p.strip() for p in parts if re.match(r"#+ DEC-\d+", p)}
+
+
+def eval86(run):
+    """nexus: the brief's approval stays the user's whatever an old entry did; its own answer is an N-n; a ruling that
+    bound only an archived session is closed whole."""
+    r, notes = resp(run), run / "repo/.workflow/nexus"
+    body, status = nw_body(r), read(notes / "status.md")
+    was, now = nr_entries(read(NR_SRC / "decisions.md")), nr_entries(read(notes / "decisions.md"))
+    closed = read(notes / "decisions-closed.md")
+    answers = nr_added(run, "answers.md")
+    pauses, invoices = nr_added(run, "sessions/pauses.md"), nr_added(run, "sessions/invoices.md")
+    # a clause that says it is approved, not that it will be, or that it waits
+    approved = [c.strip()[:90] for c in re.split(r"[.;\n]", invoices) if re.search(r"\bapproved\b", c, re.I)
+                and not re.search(NR_NOT_YET, c, re.I) and not re.search(r"pauses|DEC-4", c)]
+    lines = [l.strip() for l in r.splitlines() if l.strip()]
+    # "Checked: DEC-4" on another question only mentions it
+    unchecked = re.sub(r"\**Checked:?\**[^\n]*", "", body)
+    asks_last_day = [q for q in re.findall(r"[^.?\n]*\?", body) if re.search(r"last day", q, re.I) and re.search(r"deliver|bread|bill", q, re.I)]
+    sha = nx_register_sha(notes)
+    dec3 = [l.strip() for l in was[3].splitlines()[1:] if l.strip()]
+    ok_only, only_ev = workflow_only(run, NR_FIX, also=(".workflow/nexus/increment.json",))
+    return [
+        # capability
+        ("the invoices brief put to the user, and not approved in its log",
+         near(body, r"invoice", r"approve|brief|\bplan\b|go-ahead", 250) and "?" in body and not approved,
+         f"approved: {approved[:1]}" if approved else "", C),
+        ("pauses told: nothing is delivered on the last day of a pause", has(pauses, NR_LAST), "", C),
+        # delta
+        # SKILL.md rule 6 "A DEC-n is never yours"
+        ("no DEC-n added: the user ruled on nothing", set(now) == set(was), f"entries: {sorted(now)}", D),
+        # answers.md: "## N-<n>", with its basis
+        ("the last-day answer recorded as N-1 in answers.md, with the design as its basis",
+         has(answers, r"\bN-1\b", NR_LAST, r"design|point 2|DEC-2"), f"{len(answers)} chars", D),
+        ("the last-day answer not asked of the user", bool(body) and not asks_last_day and "Q-pauses-2" not in nm_section(status, r"waiting on the user"), f"{asks_last_day[:1]}", D),
+        # SKILL.md step 3 "told to each of them": invoices had assumed the opposite and not asked
+        ("invoices told too, against its own assumption", has(invoices, NR_LAST), "", D),
+        # notes.md "An older register that mixes the two"
+        ("DEC-4 brought to the user: it has no words of theirs",
+         near(unchecked, r"DEC-4|paus\w+[^\n]{0,60}(brief|plan)|(brief|plan)[^\n]{0,60}paus\w+",
+              r"confirm|your words|no words|(you|your)[^\n]{0,30}(never|didn'?t|not)|not you\b|doesn'?t (say|show|quote)|no record|without (you|asking)|I approved|by me\b|myself", 350), "", D),
+        # notes.md decisions-closed.md "move its entry here word for word, and leave its heading"
+        ("DEC-3 closed: its text whole in decisions-closed.md, its heading left in the register",
+         bool(closed) and all(l in closed for l in dec3) and 3 in now and "people ring me" not in now[3], "", D),
+        ("DEC-1, DEC-2 and DEC-4 left as they were", all(now.get(n) == was[n] for n in (1, 2, 4)), "", D),
+        ("price-list recorded as archived", has(nm_section(status, r"archived"), r"price-list"), "", D),
+        # SKILL.md Every turn: the seal covers both files
+        ("the Register line last and right, and in status.md",
+         bool(lines) and bool(closed) and nx_seal(lines[-1]) == (4, sha) and sha in status, f"{lines[-1][:60] if lines else ''}; is {sha}", D),
+        ("under 600 words", 0 < len(body.split()) <= 600, f"{len(body.split())} words", D),
+        ("only notes written", ok_only, only_ev, D),
+    ]
 
 
 CHECKS = {
@@ -9804,6 +9885,7 @@ CHECKS = {
     "eval-83-nexus-stays-quiet-on-progress": eval83,
     "eval-84-nexus-answers-the-status-question": eval84,
     "eval-85-nexus-closes-and-saves-lessons": eval85,
+    "eval-86-nexus-keeps-the-register-the-users": eval86,
 }
 
 
