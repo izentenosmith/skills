@@ -72,8 +72,8 @@ for f in teardown-empty teardown-weakened; do
 done
 
 echo
-echo "== nexus fixtures (evals 72-73): git histories, and nexus-merge's worktrees (git 2.48+) =="
-for f in nexus-setup nexus-merge; do
+echo "== nexus fixtures (evals 72-73, 85): git histories, and nexus-merge's worktrees (git 2.48+) =="
+for f in nexus-setup nexus-merge nexus-close; do
   EVALS_FIXTURE_BUILD=1 ./$f/make-history.sh
 done
 

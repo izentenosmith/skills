@@ -25,6 +25,11 @@ One version covers the whole repository: every skill and the evals.
 
 ### Changed
 
+- **nexus saves what an increment learned where every later session finds it.** Sessions report
+  `Learned:` lines when they finish; the nexus sifts them as it archives each one, and drafts the
+  keepers in the repo's `.memory/` for your go when the increment closes, or at once for a trap that
+  can stop other sessions' work. The closing reply ends with a hand-over: what was saved, what
+  wasn't, and what the next nexus reads. Eval 85 grades it.
 - **nexus tells you only what you can act on, and the status when you ask.** The digest every turn
   is gone. A turn with nothing new is one line; one that needs you lists the decisions, merges,
   risks and checks that are yours, in under 600 words; "where do things stand" gets the percentage,

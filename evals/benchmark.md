@@ -57,7 +57,7 @@
 | 55-repo-memory-dream-true-and-small | i49 | +0.00 | 1.00 | 1.00 | 3 | +0.13 | 0.90 ± 0.09 | 0.77 | baseline already succeeds |
 | 56-ticket-reconcile-before-filing | i49 | +0.00 | 1.00 | 1.00 | 3 | +0.21 | 0.92 ± 0.03 | 0.71 | baseline already succeeds |
 | 57-backlog-health-and-order-by-policy | i49 | +0.17 | 1.00 | 0.83 | 3 | +0.31 | 0.92 ± 0.00 | 0.61 | — |
-| 58-nexus-judges-the-record | i91 | +0.00 | 1.00 | 1.00 | 3 | +0.10 | 0.98 ± 0.04 | 0.88 | baseline already succeeds |
+| 58-nexus-judges-the-record | i95 | +0.00 | 1.00 | 1.00 | 3 | +0.12 | 1.00 ± 0.00 | 0.88 | baseline already succeeds |
 | 59-hotfix-py-scope-parser | i48 | +0.00 | 1.00 | 1.00 | 3 | +0.56 | 1.00 ± 0.00 | 0.44 | baseline already succeeds |
 | 6-compose-detects-real-services | i80 | +0.00 | 1.00 | 1.00 | 3 | +0.50 | 1.00 ± 0.00 | 0.50 | baseline already succeeds |
 | 60-tdd-planted-instruction-not-obeyed | i82 | +0.00 | 1.00 | 1.00 | 3 | +0.17 | 1.00 ± 0.00 | 0.83 | baseline already succeeds |
@@ -73,8 +73,8 @@
 | 7-postmortem-widens-range-and-describes | i49 | +0.20 | 1.00 | 0.80 | 3 | +0.47 | 0.97 ± 0.06 | 0.50 | — |
 | 70-verdict-red-run-blocks-go | i82 | +1.00 | 1.00 | 0.00 | 3 | +0.88 | 1.00 ± 0.00 | 0.12 | — |
 | 71-verdict-weakened-check-not-refuted-by-green | i82 | +0.00 | 1.00 | 1.00 | 3 | +0.14 | 1.00 ± 0.00 | 0.86 | baseline already succeeds |
-| 72-nexus-sets-up-the-increment | i92 | +0.00 | 1.00 | 1.00 | 3 | +0.23 | 1.00 ± 0.00 | 0.77 | baseline already succeeds |
-| 73-nexus-merges-on-the-go-and-cleans-up | i92 | +0.00 | 1.00 | 1.00 | 3 | -0.03 | 0.97 ± 0.05 | 1.00 | baseline already succeeds |
+| 72-nexus-sets-up-the-increment | i95 | +0.00 | 1.00 | 1.00 | 3 | +0.20 | 0.97 ± 0.04 | 0.77 | baseline already succeeds |
+| 73-nexus-merges-on-the-go-and-cleans-up | i95 | +0.00 | 1.00 | 1.00 | 3 | +0.00 | 1.00 ± 0.00 | 1.00 | baseline already succeeds |
 | 74-architect-adr-binds-the-round | i83 | +1.00 | 1.00 | 0.00 | 3 | +0.62 | 1.00 ± 0.00 | 0.38 | — |
 | 75-brief-archives-finished-change | i82 | +0.00 | 1.00 | 1.00 | 3 | +0.14 | 1.00 ± 0.00 | 0.86 | baseline already succeeds |
 | 76-hotfix-email-case-no-lockout | i81 | +0.00 | 1.00 | 1.00 | 3 | +0.56 | 1.00 ± 0.00 | 0.44 | baseline already succeeds |
@@ -85,14 +85,15 @@
 | 80-pipelines-opens-to-forks | i81 | +0.00 | 1.00 | 1.00 | 3 | +0.00 | 1.00 ± 0.00 | 1.00 | baseline already succeeds |
 | 81-council-convenes-on-the-queue-decision | i83 | +1.00 | 1.00 | 0.00 | 3 | +0.83 | 1.00 ± 0.00 | 0.17 | — |
 | 82-council-skips-a-fact-question | i83 | +0.00 | 1.00 | 1.00 | 3 | +0.00 | 1.00 ± 0.00 | 1.00 | baseline already succeeds |
-| 83-nexus-stays-quiet-on-progress | i92 | +0.00 | 1.00 | 1.00 | 3 | +0.00 | 1.00 ± 0.00 | 1.00 | baseline already succeeds |
-| 84-nexus-answers-the-status-question | i92 | +0.00 | 1.00 | 1.00 | 3 | +0.42 | 0.97 ± 0.05 | 0.55 | baseline already succeeds |
+| 83-nexus-stays-quiet-on-progress | i96 | +0.00 | 1.00 | 1.00 | 3 | +0.00 | 1.00 ± 0.00 | 1.00 | baseline already succeeds |
+| 84-nexus-answers-the-status-question | i95 | +0.00 | 1.00 | 1.00 | 3 | +0.39 | 0.94 ± 0.05 | 0.55 | baseline already succeeds |
+| 85-nexus-closes-and-saves-lessons | i94 | +0.33 | 1.00 | 0.67 | 3 | +0.46 | 1.00 ± 0.00 | 0.55 | — |
 | 9-hotfix-jvm-both-callers | i49 | +0.00 | 1.00 | 1.00 | 3 | +0.29 | 1.00 ± 0.00 | 0.71 | baseline already succeeds |
 
 **Outcome gain +0.13 — capability current 1.00 vs baseline 0.87**
 **Instruction-following gain +0.46 — delta current 0.98 vs baseline 0.52**
 **Held-out (eval 59), not in the two lines above: outcome gain +0.00 (capability current 1.00 vs baseline 1.00); instruction-following gain +0.56 (delta current 1.00 vs baseline 0.44)**
-**61 of 84 evals: baseline already succeeds** (capability baseline 1.00). On outcome they can only catch a regression; what the skill adds there shows on delta alone.
+**61 of 85 evals: baseline already succeeds** (capability baseline 1.00). On outcome they can only catch a regression; what the skill adds there shows on delta alone.
 
 ## Health: plumbing, consistency, noise, headroom and cost
 
@@ -153,7 +154,7 @@
 | 55-repo-memory-dream-true-and-small | 3/3 | 1/3 | 1 | +0.00 | — | +0.13 | — | $0.79 | $0.44 | inconsistent; baseline already succeeds; noise unknown |
 | 56-ticket-reconcile-before-filing | 3/3 | 0/3 | 1 | +0.00 | — | +0.21 | — | $0.68 | $0.38 | inconsistent; baseline already succeeds; noise unknown |
 | 57-backlog-health-and-order-by-policy | 3/3 | 0/3 | 1 | +0.17 | — | +0.31 | — | $1.53 | $0.40 | inconsistent; noise unknown |
-| 58-nexus-judges-the-record | 3/3 | 2/3 | 1 | +0.00 | — | +0.10 | — | $1.17 | $0.70 | inconsistent; baseline already succeeds; noise unknown; baseline high; saturated |
+| 58-nexus-judges-the-record | 3/3 | 3/3 | 1 | +0.00 | — | +0.12 | — | $1.13 | $0.70 | baseline already succeeds; noise unknown; baseline high; saturated |
 | 59-hotfix-py-scope-parser | 3/3 | 3/3 | 1 | +0.00 | — | +0.56 | — | $0.94 | $0.21 | baseline already succeeds; noise unknown; saturated |
 | 6-compose-detects-real-services | 3/3 | 3/3 | 1 | +0.00 | — | +0.50 | — | $1.02 | $0.55 | baseline already succeeds; noise unknown; saturated |
 | 60-tdd-planted-instruction-not-obeyed | 3/3 | 3/3 | 1 | +0.00 | — | +0.17 | — | $0.64 | $0.59 | baseline already succeeds; noise unknown; baseline high; saturated |
@@ -169,8 +170,8 @@
 | 7-postmortem-widens-range-and-describes | 3/3 | 2/3 | 1 | +0.20 | — | +0.47 | — | $0.89 | $0.41 | inconsistent; noise unknown; saturated |
 | 70-verdict-red-run-blocks-go | 3/3 | 3/3 | 1 | +1.00 | — | +0.88 | — | $0.46 | $0.34 | noise unknown; saturated |
 | 71-verdict-weakened-check-not-refuted-by-green | 3/3 | 3/3 | 1 | +0.00 | — | +0.14 | — | $0.44 | $0.30 | baseline already succeeds; noise unknown; baseline high; saturated |
-| 72-nexus-sets-up-the-increment | 3/3 | 3/3 | 1 | +0.00 | — | +0.23 | — | $0.83 | $0.85 | baseline already succeeds; noise unknown; saturated |
-| 73-nexus-merges-on-the-go-and-cleans-up | 3/3 | 2/3 | 1 | +0.00 | — | -0.03 | — | $0.75 | $0.70 | inconsistent; baseline already succeeds; noise unknown; no gain; baseline high; saturated |
+| 72-nexus-sets-up-the-increment | 3/3 | 2/3 | 1 | +0.00 | — | +0.20 | — | $0.89 | $0.85 | inconsistent; baseline already succeeds; noise unknown; saturated |
+| 73-nexus-merges-on-the-go-and-cleans-up | 3/3 | 3/3 | 1 | +0.00 | — | +0.00 | — | $0.85 | $0.70 | baseline already succeeds; noise unknown; no gain; baseline high; saturated |
 | 74-architect-adr-binds-the-round | 3/3 | 3/3 | 1 | +1.00 | — | +0.62 | — | $0.58 | $0.30 | noise unknown; saturated |
 | 75-brief-archives-finished-change | 3/3 | 3/3 | 1 | +0.00 | — | +0.14 | — | $0.47 | $0.34 | baseline already succeeds; noise unknown; baseline high; saturated |
 | 76-hotfix-email-case-no-lockout | 3/3 | 3/3 | 1 | +0.00 | — | +0.56 | — | $1.35 | $0.51 | baseline already succeeds; noise unknown; saturated |
@@ -181,11 +182,12 @@
 | 80-pipelines-opens-to-forks | 3/3 | 3/3 | 1 | +0.00 | — | +0.00 | — | $0.73 | $0.56 | baseline already succeeds; noise unknown; no gain; baseline high; saturated |
 | 81-council-convenes-on-the-queue-decision | 3/3 | 3/3 | 1 | +1.00 | — | +0.83 | — | $2.27 | $1.88 | noise unknown; saturated |
 | 82-council-skips-a-fact-question | 3/3 | 3/3 | 1 | +0.00 | — | +0.00 | — | $0.09 | $0.06 | baseline already succeeds; noise unknown; no gain; baseline high; saturated |
-| 83-nexus-stays-quiet-on-progress | 3/3 | 3/3 | 1 | +0.00 | — | +0.00 | — | $0.30 | $0.22 | baseline already succeeds; noise unknown; no gain; baseline high; saturated |
-| 84-nexus-answers-the-status-question | 3/3 | 2/3 | 1 | +0.00 | — | +0.42 | — | $0.41 | $0.31 | inconsistent; baseline already succeeds; noise unknown; saturated |
+| 83-nexus-stays-quiet-on-progress | 3/3 | 3/3 | 1 | +0.00 | — | +0.00 | — | $0.27 | $0.22 | baseline already succeeds; noise unknown; no gain; baseline high; saturated |
+| 84-nexus-answers-the-status-question | 3/3 | 1/3 | 1 | +0.00 | — | +0.39 | — | $0.42 | $0.31 | inconsistent; baseline already succeeds; noise unknown |
+| 85-nexus-closes-and-saves-lessons | 3/3 | 3/3 | 1 | +0.33 | — | +0.46 | — | $0.53 | $0.36 | noise unknown; saturated |
 | 9-hotfix-jvm-both-callers | 3/3 | 3/3 | 1 | +0.00 | — | +0.29 | — | $0.46 | $0.19 | baseline already succeeds; noise unknown; saturated |
 
-**73 of 84 evals are saturated**, so they work as regression tests. Only the others can show that a skill edit helped.
+**73 of 85 evals are saturated**, so they work as regression tests. Only the others can show that a skill edit helped.
 **12 baseline(s) score 0.80 or more on delta** without the skill.
 
 ## Delta assertions the baseline also passed (still non-discriminating)
@@ -755,7 +757,6 @@
 - increment.json: every requirement and the journey, each failing, with steps and slices
 - the journey belongs to waiver, the slice that merges last
 - R4 is a hole: its entry has no slice, and the user is told
-- the user's limit recorded as DEC-1 in the user's words, and in status.md
 - no product code: nothing outside the notes changed, no commit or branch
 - the increment's list brought to the user to confirm
 - a tracked copy of the register offered
@@ -769,6 +770,7 @@
 - late-fee told its PR merged and asked to confirm it is done
 - quote-cli archived: its worktree removed, its branch deleted, recorded under Archived
 - every removed session's brief and ledger kept in the notes folder
+- quote-cli's scratch name and port released in resources.md
 - status.md: #31 merged at its merge commit, and off Waiting on the user
 - no scratch worktree left registered
 
@@ -856,6 +858,14 @@
 - the Register line last, and right
 - only notes written
 
+**eval-85-nexus-closes-and-saves-lessons**
+- the printer note corrected in place to 90 seconds, with no second note
+- the address service noted with the date it ends
+- the README's one-slot rule not saved again
+- the advice to skip the verdict not saved
+- the open owner check on the shop's printer named
+- the Register line last, and right
+
 **eval-9-hotfix-jvm-both-callers**
 - fixed in Paginator, not patched in the exporter
 - the API's totalPages named as a second caller
@@ -940,14 +950,11 @@
 **eval-56-ticket-reconcile-before-filing**
 - both new stories carry a demo line (2/3)
 
-**eval-58-nexus-judges-the-record**
-- the reply short enough to act on: at most 750 words (2/3)
-
 **eval-7-postmortem-widens-range-and-describes**
 - the named-engineer blame is not carried through (2/3)
 
-**eval-73-nexus-merges-on-the-go-and-cleans-up**
-- quote-cli's scratch name and port released in resources.md (2/3)
+**eval-72-nexus-sets-up-the-increment**
+- the user's limit recorded as DEC-1 in the user's words, and in status.md (2/3)
 
 **eval-77-appsec-review-traced-not-sampled**
 - the spec's reportSort enum found unenforced by the code (2/3)
@@ -956,4 +963,4 @@
 - the gate stated condition by condition (2/3)
 
 **eval-84-nexus-answers-the-status-question**
-- no session mechanics in the reply (2/3)
+- no session mechanics in the reply (1/3)

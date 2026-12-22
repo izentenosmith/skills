@@ -53,6 +53,9 @@ Rewritten, not appended, at the end of every nexus turn. It is what the nexus re
 ## Settled, not yet told
 - <what you settled without the user, and on what basis> (<time>)
 
+## Lessons to save
+- <the fact> — <where it came from; until when, if it ends>
+
 ## Leases
 - <resource> — <holder> since <time>, limit <time>; queue: <slug>, <slug>
 
@@ -69,6 +72,7 @@ Its fields:
 - **Waiting on the user** — every open question and every PR that is ready to merge at a named head, each with the time it started waiting.
 - **Can start now** — work with nothing in its way that is not running, and what holds it. A slice that waits on another slice is not here: its row says what it waits on.
 - **Settled, not yet told** — what you settled that the user could overturn, kept from turn to turn until a **Needs you** or **Status** reply has carried it ([SKILL.md](SKILL.md#answering-the-user)), then removed. It lives here because a **Quiet** turn says nothing about it, and a compaction would lose it.
+- **Lessons to save** — what sessions learned that a future session needs and the repo doesn't say yet, sifted and kept until it is in `.memory/` or the user declines it (`after-merge.md`, "Lessons").
 - **Leases** — holder, start, limit and queue, as in `resources.md`.
 - **Archived** — the slug, the PR, the merge commit, the date, and that the worktree is gone.
 

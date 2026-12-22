@@ -50,6 +50,8 @@ With a GO, record what travels with it, one line each or `none`: `Carried:` the 
 
 When your PR is ready, add one line per increment entry you were given, naming the test that proves it: `Delivers: REQ-<n> → <test id>`. An entry you could not deliver is a line too, `Not delivered: REQ-<n> — <why>`, never a silence. The nexus marks an entry passing from these lines once your PR is merged; you never edit `increment.json`.
 
+With `done`, add what you learned that the next session in this repo would want, one line each: `Learned: <the fact> — <how you know it>`, and `— until <date or event>` when it will stop being true; or `Learned: none`, which is the usual answer. It is a trap, a cause that wasn't obvious, a quirk of a tool or a shared system: not what the code, a test, the README or `git log` already says, never a password, key or token, never advice on how to work. A trap that can stop or destroy another session's work doesn't wait for `done`: raise it as a finding that crosses slices the moment you know it.
+
 **Check before you say a stage is done.** The stage skills you run carry checkers in their `scripts/` folders, run as each skill says (`python3 -I <that skill's folder>/scripts/<name>.py …`): `brief.py check` after any change to the brief, `ledger.py check` after any append to the ledger. A problem one reports is fixed before your status block says the stage is done, not explained in it.
 
 ### End every turn with a status block

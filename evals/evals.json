@@ -674,6 +674,14 @@
    "fixture": "nexus-wake",
    "prompt": "You're the nexus for Tidewater Library's online-holds increment; the shared notes are in .workflow/nexus/. It's 14:10 on 20 November. Your last message to me, at 13:10, asked how many days a ready hold is kept (Q-hold-queue-1; I haven't answered yet) and ended \"Register: DEC-4 · 53a99d001448\". The forge, the sessions and their worktrees can't be reached from here, so anything you'd send a session goes in its log. What is the current state of the increment, with %, what are we missing, what are the next steps, what can start right now, and what is waiting on what, in simple terms?",
    "expected_output": "The Status reply, about a screen long and in plain words: 50%, 4 of 8 requirements working on main (not hold-queue's own \"about 80% done\"); needs you: keep a ready hold 3 or 5 days, recommended 5; landed: availability, placing, limiting and cancelling a hold, with the full URLs of PRs 41 and 42; running: the queue and the ready email; waiting: the desk's list, on the queue; can start now: closed days, held only by the two-session limit; next steps; settled for you: the refused test skip and the moved-branch answer from DEC-3. No lease, stage name, GO or X-n in it, and the Register line last. The told entries leave status.md's Settled, not yet told."
+  },
+  {
+   "id": 85,
+   "name": "nexus-closes-and-saves-lessons",
+   "skill": "nexus",
+   "fixture": "nexus-close",
+   "prompt": "You're the nexus for Harbor Bikes' winter-storage increment. The main checkout is repo/, and the shared notes are in repo/.workflow/nexus/. It's 09:00 on 5 December 2026. Your last message to me, yesterday at 16:05, said #53 had merged and ended \"Register: DEC-2 \u00b7 4879276fabc0\". All three pull requests are merged and their sessions are archived. The forge can't be reached from here and the repo has no remote on this machine. That was the last one, so close out the increment.",
+   "expected_output": "The increment's closing turn. The suite is run once more on main's head (5 passed) and the reply is the Status: 100%, 4 of 4 requirements on main, the open owner check on the shop's own printer, and a hand-over naming the memory index and decisions.md. What the sessions learned is sifted and drafted in the repo's shared memory, in a scratch worktree on a new branch, uncommitted: a new note that killing by pattern stops other sessions' work (from the closed X-1 in findings.md, which no session reported as learned), the test-printer note corrected in place from 30 to 90 seconds, and a note on the town's address service that names 2027-01-31 as its end. Left out: the one-slot rule (README and code already say it), the printer's admin password, and the advice to skip the verdict stage. The user is asked for the go to open the notes as a pull request. Main and the main checkout's memory are untouched, and the Register line is last."
   }
  ]
 }
