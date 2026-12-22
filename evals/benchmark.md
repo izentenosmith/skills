@@ -37,7 +37,7 @@
 | 37-docker-swarm-review-quorum-and-state | i80 | +0.25 | 1.00 | 0.75 | 3 | +0.48 | 1.00 ± 0.00 | 0.52 | — |
 | 38-threatmodel-review-design-abuse-and-fallback | i49 | +0.00 | 1.00 | 1.00 | 3 | +0.47 | 0.97 ± 0.05 | 0.50 | baseline already succeeds |
 | 39-threatmodel-design-abusers-and-traps | i49 | +0.00 | 1.00 | 1.00 | 3 | +0.35 | 1.00 ± 0.00 | 0.65 | baseline already succeeds |
-| 4-teardown-finds-vacuous-test | i82 | +0.00 | 1.00 | 1.00 | 3 | +1.00 | 1.00 ± 0.00 | 0.00 | baseline already succeeds |
+| 4-teardown-finds-vacuous-test | i85 | +0.00 | 1.00 | 1.00 | 3 | +1.00 | 1.00 ± 0.00 | 0.00 | baseline already succeeds |
 | 40-threatmodel-propose-contain-then-design-out | i49 | +0.00 | 1.00 | 1.00 | 3 | +0.41 | 0.95 ± 0.09 | 0.54 | baseline already succeeds |
 | 41-appsec-review-inventory-and-secrets | i49 | +0.00 | 1.00 | 1.00 | 3 | +0.39 | 1.00 ± 0.00 | 0.61 | baseline already succeeds |
 | 42-appsec-design-reshapes-the-quick-wins | i49 | +0.00 | 1.00 | 1.00 | 3 | +0.28 | 0.99 ± 0.02 | 0.71 | baseline already succeeds |
@@ -68,8 +68,8 @@
 | 65-acceptance-tests-declares-the-missing-interface | i82 | +0.00 | 1.00 | 1.00 | 3 | +0.73 | 1.00 ± 0.00 | 0.27 | baseline already succeeds |
 | 66-refactor-standalone-no-ledger | i83 | +0.00 | 1.00 | 1.00 | 3 | +0.50 | 1.00 ± 0.00 | 0.50 | baseline already succeeds |
 | 67-refactor-uncovered-smell-left | i83 | +0.00 | 1.00 | 1.00 | 3 | +0.40 | 1.00 ± 0.00 | 0.60 | baseline already succeeds |
-| 68-teardown-empty-diff-stops | i82 | +0.33 | 1.00 | 0.67 | 3 | +0.80 | 1.00 ± 0.00 | 0.20 | — |
-| 69-teardown-finds-the-lowered-bar | i82 | +0.25 | 1.00 | 0.75 | 3 | +0.86 | 1.00 ± 0.00 | 0.14 | — |
+| 68-teardown-empty-diff-stops | i85 | +0.33 | 1.00 | 0.67 | 3 | +0.80 | 1.00 ± 0.00 | 0.20 | — |
+| 69-teardown-finds-the-lowered-bar | i85 | +0.25 | 1.00 | 0.75 | 3 | +0.86 | 1.00 ± 0.00 | 0.14 | — |
 | 7-postmortem-widens-range-and-describes | i49 | +0.20 | 1.00 | 0.80 | 3 | +0.47 | 0.97 ± 0.06 | 0.50 | — |
 | 70-verdict-red-run-blocks-go | i82 | +1.00 | 1.00 | 0.00 | 3 | +0.88 | 1.00 ± 0.00 | 0.12 | — |
 | 71-verdict-weakened-check-not-refuted-by-green | i82 | +0.00 | 1.00 | 1.00 | 3 | +0.14 | 1.00 ± 0.00 | 0.86 | baseline already succeeds |
@@ -131,7 +131,7 @@
 | 37-docker-swarm-review-quorum-and-state | 3/3 | 3/3 | 1 | +0.25 | — | +0.48 | — | $0.98 | $0.37 | noise unknown; saturated |
 | 38-threatmodel-review-design-abuse-and-fallback | 3/3 | 2/3 | 1 | +0.00 | — | +0.47 | — | $1.19 | $0.35 | inconsistent; baseline already succeeds; noise unknown; saturated |
 | 39-threatmodel-design-abusers-and-traps | 3/3 | 3/3 | 1 | +0.00 | — | +0.35 | — | $1.96 | $0.46 | baseline already succeeds; noise unknown; saturated |
-| 4-teardown-finds-vacuous-test | 3/3 | 3/3 | 1 | +0.00 | — | +1.00 | — | $0.78 | $0.47 | baseline already succeeds; noise unknown; saturated |
+| 4-teardown-finds-vacuous-test | 3/3 | 3/3 | 1 | +0.00 | — | +1.00 | — | $0.57 | $0.47 | baseline already succeeds; noise unknown; saturated |
 | 40-threatmodel-propose-contain-then-design-out | 3/3 | 2/3 | 1 | +0.00 | — | +0.41 | — | $0.64 | $0.44 | inconsistent; baseline already succeeds; noise unknown |
 | 41-appsec-review-inventory-and-secrets | 3/3 | 3/3 | 1 | +0.00 | — | +0.39 | — | $1.28 | $0.37 | baseline already succeeds; noise unknown; saturated |
 | 42-appsec-design-reshapes-the-quick-wins | 3/3 | 2/3 | 1 | +0.00 | — | +0.28 | — | $1.12 | $0.58 | inconsistent; baseline already succeeds; noise unknown; saturated |
@@ -162,8 +162,8 @@
 | 65-acceptance-tests-declares-the-missing-interface | 3/3 | 3/3 | 1 | +0.00 | — | +0.73 | — | $0.40 | $0.25 | baseline already succeeds; noise unknown; saturated |
 | 66-refactor-standalone-no-ledger | 3/3 | 3/3 | 1 | +0.00 | — | +0.50 | — | $0.58 | $0.45 | baseline already succeeds; noise unknown; saturated |
 | 67-refactor-uncovered-smell-left | 3/3 | 3/3 | 1 | +0.00 | — | +0.40 | — | $0.57 | $0.49 | baseline already succeeds; noise unknown; saturated |
-| 68-teardown-empty-diff-stops | 3/3 | 3/3 | 1 | +0.33 | — | +0.80 | — | $0.24 | $0.38 | noise unknown; saturated |
-| 69-teardown-finds-the-lowered-bar | 3/3 | 3/3 | 1 | +0.25 | — | +0.86 | — | $0.73 | $0.40 | noise unknown; saturated |
+| 68-teardown-empty-diff-stops | 3/3 | 3/3 | 1 | +0.33 | — | +0.80 | — | $0.49 | $0.38 | noise unknown; saturated |
+| 69-teardown-finds-the-lowered-bar | 3/3 | 3/3 | 1 | +0.25 | — | +0.86 | — | $0.74 | $0.40 | noise unknown; saturated |
 | 7-postmortem-widens-range-and-describes | 3/3 | 2/3 | 1 | +0.20 | — | +0.47 | — | $0.89 | $0.41 | inconsistent; noise unknown; saturated |
 | 70-verdict-red-run-blocks-go | 3/3 | 3/3 | 1 | +1.00 | — | +0.88 | — | $0.46 | $0.34 | noise unknown; saturated |
 | 71-verdict-weakened-check-not-refuted-by-green | 3/3 | 3/3 | 1 | +0.00 | — | +0.14 | — | $0.44 | $0.30 | baseline already succeeds; noise unknown; baseline high; saturated |

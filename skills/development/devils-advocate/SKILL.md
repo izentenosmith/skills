@@ -52,25 +52,30 @@ This stage is not where the user is consulted: the design was decided in archite
 - **You do NOT run the suite.** It is green — tdd ran it and refactor-review ran it again — and a green run is the *claim* you are here to falsify, so a third run tells you nothing. Your evidence comes from reading the tests against the code. Execution — reproductions, mutation runs, booting the app, repeating a flaky test — is `tyr-verdict`'s verification step. Hand Tyr the mutation to run; do not run it yourself.
 - **You do NOT issue the verdict.** Confirmed/refuted is Tyr's call. Your call is only: *here is a suspicion, and here is the evidence I found for it.*
 
-## Subagents — fan out by default
+## Subagents — when a delegate pays
 
-Delegation pays here twice. **Bias:** a session that built this change is fighting its own history when told to assume it is wrong; an agent that never watched the code get written owes it nothing. **Wall time:** the attack surfaces are independent, so several delegates finish in the time of the longest, where one handed all of them takes ten to fifty minutes of serial turns.
+A delegate starts from nothing, re-reads the diff, and reports back for you to read again. It earns that in two cases. **Bias:** a session that built this change is fighting its own history when told to assume it is wrong; an agent that never watched the code get written owes it nothing. **Wall time:** on a wide diff the attack surfaces are independent, so several delegates finish in the time of the longest.
 
-**Default: fan out by attack surface.** One delegate per target below. On a small diff merge adjacent targets, but keep at least three delegates.
+Pick by the change, and say in your response which you picked and why:
 
-**Exception — one whole-teardown delegate** only when the diff is a single module and its tests, small enough to read in a handful of calls; that one delegate walks every target. Anything larger fans out.
+- **A small diff this session did not build** — a module and its tests, readable in a handful of calls: walk every target yourself.
+- **A small diff this session built:** hand the whole teardown to one fresh delegate, which walks every target.
+- **Anything larger** — several modules, or one too big to read that way: fan out by attack surface, grouping targets that need the same code. Use as many delegates as there are independent groups; there is no minimum.
+- **A security-triggered change, whatever its size:** the **Security & permissions** target gets its own delegates, as its entry below says. The other targets follow the cases above.
+
+If you can't tell whether this session built the change (after a compaction, say), treat it as built here.
 
 **No way to dispatch** (you are a subagent, or the run has no agent tool): walk every target yourself, one at a time, and say in the report that the teardown ran without delegates.
 
 **Read [delegation.md](delegation.md) before you dispatch.** It holds the three rules every delegate works under — read-only, no execution, negative results required — and the seven things every dispatch carries.
 
-**Dispatch every delegate in one message, in the background, then do nothing but wait.** Collect all of them before you rank anything. A delegate that never returns is written into the ledger as an **unattacked surface**, not silently dropped.
+**When you dispatch, send every delegate in one message, in the background, then wait.** Collect all of them before you rank anything. A delegate that never returns is written into the ledger as an **unattacked surface**, not silently dropped.
 
 A delegate's report is evidence, not truth — weigh it the way Tyr will weigh yours. De-duplicate across delegates, rank, and append the findings to the ledger **as returned**; rewriting them costs a second generation of the same text and buys nothing.
 
 ## Attack surface — work one target at a time
 
-Walk each of these deliberately — a delegate through the targets it owns (all of them under the single-delegate exception), or you when you cannot dispatch: one target at a time within one reader. **Read each target's entry in [targets.md](targets.md) as you attack it** — it says what to trace. For each, state what you attacked and what you found; "attacked, found nothing" is a real result.
+Walk each of these deliberately — a delegate through the targets it owns, or you through the ones you kept: one target at a time within one reader. **Read each target's entry in [targets.md](targets.md) as you attack it** — it says what to trace. For each, state what you attacked and what you found; "attacked, found nothing" is a real result.
 
 - [ ] **Acceptance criteria** — does each criterion hold, or does its test pass vacuously? The acceptance tests mapped to each criterion included.
 - [ ] **Test integrity** — would each test fail if the behavior broke?

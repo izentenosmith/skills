@@ -23,6 +23,19 @@ One version covers the whole repository: every skill and the evals.
 
 ## [Unreleased]
 
+### Changed
+
+- **devils-advocate no longer delegates by default.** It reads a small diff itself, hands one it
+  built in the same session to one fresh delegate, and fans out when the diff is larger or
+  the change is security-triggered; the three-delegate minimum is gone. In 18 stored runs of
+  evals 4 and 69 on small fixtures, the 12 that delegated cost $0.87 and took 173 s on average,
+  against $0.58 and 110 s for the 6 that didn't, with 141/141 and 68/69 assertions passed. That is
+  a comparison of stored runs, not a controlled test, and neither eval covers a multi-module diff
+  or a session tearing down its own work. Evals 4, 68 and 69 re-run on the new text (iteration 85):
+  1.00 in all nine runs, none with a delegate, at about the same total cost ($5.42 against $5.25).
+  The change starts from eval evidence, not a failure in a real session; the owner accepted that as
+  an exception to [SCOPE.md](SCOPE.md) on 2026-12-22.
+
 ### Removed
 
 - **Breaking for clone users: the `harness/` folder is gone**, by the owner's decision: it ran the
