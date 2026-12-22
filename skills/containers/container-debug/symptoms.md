@@ -21,12 +21,17 @@ forensic snapshot). Current-practice items (BuildKit, `kubectl debug`, cgroup v2
 | 1 | — | The app failed and said so — a config error, a missing env var, an unreachable dependency at boot | `docker logs --tail 50` — the last lines |
 | 2 | — | Misuse: bad CLI flags, a shell syntax error in an entrypoint script | logs; `sh -n entrypoint.sh` |
 | 126 | — | Found but not executable: missing `+x`, mounted `noexec`, a directory at that path | `docker run --rm --entrypoint ls <img> -l <path>` |
-| 127 | — | Not found, **when a shell ran the command**: wrong path or stage; the interpreter in `#!` not found — a CRLF line ending makes it look for `/bin/sh\r`; a glibc binary on musl (alpine) whose loader doesn't exist | `od -c <script> \| head -2` (look for `\r`); `file <binary>`; `ldd` in a glibc image |
-| 255 | — | The runtime couldn't exec an **exec-form** entrypoint at all: `exec /app/entrypoint.sh: no such file or directory` on a file that exists (CRLF on its `#!` line, a missing loader), or `exec format error` (wrong architecture). `.State.Error` is often empty; the message is the container's only log line | `docker logs <c>`; `od -c <script> \| head -1`; the image's architecture |
+| 127 | — | Not found, **when a shell ran the command**: wrong path or stage; the interpreter in `#!` not found — a CRLF line ending makes it look for `/bin/sh\r`; a glibc binary on musl (alpine) whose loader doesn't exist | the script's first bytes (command below; look for `\r`); `file <binary>`; `ldd` in a glibc image |
+| 255 | — | The runtime couldn't exec an **exec-form** entrypoint at all: `exec /app/entrypoint.sh: no such file or directory` on a file that exists (CRLF on its `#!` line, a missing loader), or `exec format error` (wrong architecture). `.State.Error` is often empty; the message is the container's only log line | `docker logs <c>`; the script's first bytes (command below); the image's architecture |
 | 134 | ABRT (6) | The process aborted itself: an assertion, a native-library error, a JVM fatal error | logs; a core or `hs_err` file in the writable layer (`docker diff`) |
 | 137 | KILL (9) | **OOM-killed** (`.State.OOMKilled=true`) · **`docker stop` timed out** after the grace period · an orchestrator killed it (liveness probe, eviction, `docker kill`) | `docker inspect -f '{{.State.OOMKilled}}'`; `docker events --since 1h --until "$(date +%s)" --filter container=<c>` (`oom` vs `kill`/`stop`); Kubernetes `Last State: Terminated, Reason: OOMKilled` |
 | 139 | SEGV (11) | A crash in native code: a library built for another libc or CPU feature set, an emulated (QEMU) binary, a real bug | the image's architecture vs the host's; does it crash under `--platform` emulation only? |
 | 143 | TERM (15) | A normal stop that the app handled — expected on `docker stop`, unexpected in a crash loop (something keeps stopping it: a liveness probe, an updater, a deploy) | `docker events` for who sent `stop`/`kill` |
+
+```bash
+# 127, 255: the script's first bytes; `\r` before `\n` is CRLF
+od -c <script> | head -2
+```
 
 **Note on 137.** Without `OOMKilled=true`, a 137 is not a memory problem. A 137 that arrives exactly
 `stop_grace_period` (default 10 s) after a `stop` event means the app ignored `SIGTERM` — shell-form
@@ -41,13 +46,20 @@ image's bug (dockerfile skill, "Signals and PID 1").
 |---|---|---|
 | `exec format error` | Image architecture ≠ host (an arm64 image built on Apple Silicon running on amd64, or the reverse) · a script with no `#!` line | `docker image inspect -f '{{.Os}}/{{.Architecture}}' <img>` vs `uname -m`; `head -c 2 <script>` should be `#!` |
 | `exec: "x": executable file not found in $PATH` | The binary isn't in this stage (multi-stage `COPY --from` missed it) · `PATH` differs · a typo in exec-form `CMD` | `docker run --rm --entrypoint sh <img> -c 'command -v x; echo $PATH'` |
-| `no such file or directory` on a file that exists | **CRLF in the script's `#!` line** · a binary's dynamic loader missing (glibc binary on alpine) · a symlink to a path not in the image | `od -c <script> \| head -1`; `file <binary>` |
+| `no such file or directory` on a file that exists | **CRLF in the script's `#!` line** · a binary's dynamic loader missing (glibc binary on alpine) · a symlink to a path not in the image | the script's first bytes (command below); `file <binary>` |
 | `permission denied` at start | Script not executable · non-root user can't read the binary · `noexec` tmpfs or volume over the path | `ls -l` in the image; `docker inspect` mounts |
-| `bind: address already in use` (host) | Another process or container already publishes that host port | `ss -ltnp \| grep :<port>` on the host; `docker ps --format '{{.Names}} {{.Ports}}'` |
+| `bind: address already in use` (host) | Another process or container already publishes that host port | the port's owner on the host (command below); `docker ps --format '{{.Names}} {{.Ports}}'` |
 | `bind: permission denied` (in container) | Non-root binding a port below 1024 on a runtime that doesn't allow it (host network, some Kubernetes runtimes) | Is it `--network host`? Use a high port |
 | Container never created | Image pull failure (auth, tag, platform not in the manifest) · a mount source that doesn't exist · an invalid config | `docker compose up` output; `docker pull <img>`; `docker buildx imagetools inspect <img>` for platforms |
 | Kubernetes `CreateContainerConfigError` | A referenced Secret or ConfigMap key missing · `runAsNonRoot` with a **named** `USER` it can't verify | `kubectl describe pod` Events |
 | Kubernetes `ImagePullBackOff` | Tag or registry wrong, no pull secret, the platform missing from the manifest list | `kubectl describe pod` Events |
+
+```bash
+# `no such file or directory` on a file that exists: `\r` before `\n` is CRLF
+od -c <script> | head -1
+# `bind: address already in use`: what owns the port on the host
+ss -ltnp | grep :<port>
+```
 
 ---
 
@@ -86,10 +98,15 @@ image's bug (dockerfile skill, "Signals and PID 1").
 
 | Observed | Causes | Probe |
 |---|---|---|
-| `unhealthy` but serving | The healthcheck uses a tool the image lacks (`curl` on slim/distroless) · checks the wrong port or path · exits with a code other than 0/1 | `docker inspect -f '{{json .State.Health}}' \| jq` — `Log[].Output` holds the probe's own output |
+| `unhealthy` but serving | The healthcheck uses a tool the image lacks (`curl` on slim/distroless) · checks the wrong port or path · exits with a code other than 0/1 | the probe's own output, in `Log[].Output` (command below) |
 | `unhealthy` during startup only | No `start_period`, so slow boots count against `retries` | the timestamps in `Health.Log` vs `StartedAt` |
 | `unhealthy` and nothing happens | Plain Docker acts on nothing but exit; only an orchestrator replaces unhealthy containers | expected behaviour — `restart:` reacts to exit, not health |
 | Healthy, but dependents start too early | `depends_on` without `condition: service_healthy` waits only for *started* · the healthcheck tests liveness, not readiness (a port open before the DB accepts queries) | the compose file; the probe command |
+
+```bash
+# `unhealthy` but serving: `Log[].Output` holds the probe's own output
+docker inspect -f '{{json .State.Health}}' <c> | jq
+```
 
 ---
 

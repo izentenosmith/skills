@@ -422,7 +422,7 @@ domain from the score.
 
 | Control | Detect | Severity if missing |
 |---|---|---|
-| Daemon API not on plain TCP (`-H tcp://0.0.0.0:2375`); remote access only on 2376 with `--tlsverify` and client certs, or over SSH | `ss -ltnp \| grep -E ':2375\|:2376'`; `daemon.json` `hosts` | Critical |
+| Daemon API not on plain TCP (`-H tcp://0.0.0.0:2375`); remote access only on 2376 with `--tlsverify` and client certs, or over SSH | the listener command below; `daemon.json` `hosts` | Critical |
 | `docker` group contains only people who should be host root | `getent group docker` | High |
 | User namespaces: rootless Docker or `userns-remap` | `docker info -f '{{.SecurityOptions}}'` shows `rootless` or `userns` | Medium |
 | AppArmor or SELinux enabled | `docker info -f '{{.SecurityOptions}}'` | High |
@@ -431,3 +431,8 @@ domain from the score.
 | A minimal container OS (Bottlerocket, Flatcar, Talos) or a host dedicated to containers | inventory | Low |
 | Runtime detection (Falco, Tetragon) with rules scoped per image, alerting off-host | deployment read | Medium for internet-facing estates |
 | Swarm: manager autolock, join tokens rotated, odd manager count | `docker info`, `docker node ls` | Medium |
+
+```bash
+# Daemon API not on plain TCP: any `:2375` listener is the finding
+ss -ltnp | grep -E ':2375|:2376'
+```

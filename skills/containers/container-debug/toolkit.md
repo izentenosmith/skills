@@ -54,11 +54,17 @@ From a shell in the container, or from a netshoot/busybox sidecar sharing its na
 | Does the name resolve? | `getent hosts <name>`; `cat /etc/resolv.conf` | Docker's embedded DNS is `127.0.0.11` on user-defined networks |
 | Is anything listening? | `ss -ltn` (or `netstat -ltn`) | `127.0.0.1:8000` is reachable only from inside; `0.0.0.0:8000` from the network |
 | Can I reach it? | `nc -zv <host> <port>`; `curl -v http://<host>:<port>/` | refused (nothing listening) vs timeout (filtered or unroutable) |
-| What's the kernel enforcing? | `grep -E 'CapEff\|NoNewPrivs\|Seccomp' /proc/1/status` | capabilities, escalation flag, seccomp mode |
-| What's PID 1? | `cat /proc/1/cmdline \| tr '\0' ' '` | `sh -c …` means shell form — signals won't reach the app |
 | Memory limit and use (cgroup v2) | `cat /sys/fs/cgroup/memory.max /sys/fs/cgroup/memory.current /sys/fs/cgroup/memory.events` | `oom_kill` count in `memory.events` |
 | CPU throttling | `cat /sys/fs/cgroup/cpu.stat` | `nr_throttled`, `throttled_usec` |
-| A file's real bytes | `od -c <file> \| head -3` | `\r \n` = CRLF |
+
+```bash
+# What's the kernel enforcing? Reads: capabilities, escalation flag, seccomp mode
+grep -E 'CapEff|NoNewPrivs|Seccomp' /proc/1/status
+# What's PID 1? Reads: `sh -c …` means shell form — signals won't reach the app
+cat /proc/1/cmdline | tr '\0' ' '
+# A file's real bytes. Reads: `\r \n` = CRLF
+od -c <file> | head -3
+```
 
 ---
 
@@ -68,11 +74,16 @@ From a shell in the container, or from a netshoot/busybox sidecar sharing its na
 |---|---|---|
 | What changed in the filesystem? | `docker diff <c>` | `A` added, `C` changed, `D` deleted — write paths, stray logs, core dumps |
 | Pull a file out | `docker cp <c>:/path ./out` | works on stopped containers too |
-| The whole filesystem, no shell needed | `docker export <c> \| tar -t \| grep <name>` | works on images with no shell or `ls` |
 | Enter the namespaces without the image's tools | `nsenter -t $(docker inspect -f '{{.State.Pid}}' <c>) -n ss -ltn` (⚠️ root on the host) | `-n` network, `-m` mount, `-p` pid; uses the **host's** binaries |
-| Kernel's view of a kill | `dmesg -T \| grep -iE 'oom\|killed process'` | names the process the OOM killer chose |
 | Ports owned on the host | `ss -ltnp` | `docker-proxy` owns published ports (unless userland proxy is off) |
 | Disk | `docker system df -v` | images, containers, volumes, build cache |
+
+```bash
+# The whole filesystem, no shell needed: works on images with no shell or `ls`
+docker export <c> | tar -t | grep <name>
+# Kernel's view of a kill: names the process the OOM killer chose
+dmesg -T | grep -iE 'oom|killed process'
+```
 
 **Docker Desktop (macOS, Windows):** the engine runs in a VM, so `dmesg`, `nsenter` and
 `/var/lib/docker` are inside it, not on your Mac. Use a privileged helper container to reach the VM
