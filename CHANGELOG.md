@@ -25,6 +25,11 @@ One version covers the whole repository: every skill and the evals.
 
 ### Changed
 
+- **nexus keeps the decisions register to your own words.** What it settles itself is an `N-n` in a
+  new `answers.md`, never a `DEC-n`, and it can't approve a brief, waive a finding or loosen a check,
+  whatever an older entry did; an approval with no words of yours comes back to you to confirm. When
+  the last session a ruling bound is archived, the ruling moves word for word to
+  `decisions-closed.md`, its heading stays, and the seal covers both files.
 - **nexus saves what an increment learned where every later session finds it.** Sessions report
   `Learned:` lines when they finish; the nexus sifts them as it archives each one, and drafts the
   keepers in the repo's `.memory/` for your go when the increment closes, or at once for a trap that
