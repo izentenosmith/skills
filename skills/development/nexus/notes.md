@@ -47,6 +47,12 @@ Rewritten, not appended, at the end of every nexus turn. It is what the nexus re
 ## Waiting on the user
 - Q-<slug>-<n> — <question in a line> (since <time>) · PR #n — ready to merge at `<sha>` (since <time>)
 
+## Can start now
+- <slice or task> — nothing blocks it; held only by <the session limit, DEC-n / the user's go / disk>
+
+## Settled, not yet told
+- <what you settled without the user, and on what basis> (<time>)
+
 ## Leases
 - <resource> — <holder> since <time>, limit <time>; queue: <slug>, <slug>
 
@@ -57,10 +63,12 @@ Rewritten, not appended, at the end of every nexus turn. It is what the nexus re
 Its fields:
 
 - **Updated, Base, Running, Free disk** — when this was written; the base branch and its head, which a later turn compares with `git log` to see a move nobody recorded; how many sessions are running, against the user's limit and its `DEC-n` if they set one; the disk left for worktrees and scratch databases.
-- **Register** — the register's seal: the highest `DEC-n` and the first 12 hex characters of `shasum -a 256 decisions.md`, rewritten whenever a decision is recorded or confirmed. The same line opens every digest, and that copy is the authoritative one; this one is a convenience ([`decisions.md`](#decisionsmd--the-users-decisions)).
+- **Register** — the register's seal: the highest `DEC-n` and the first 12 hex characters of `shasum -a 256 decisions.md`, rewritten whenever a decision is recorded or confirmed. The same line closes every reply that resealed the register and every **Status**, and the last one in the conversation is the authoritative copy; this one is a convenience ([`decisions.md`](#decisionsmd--the-users-decisions)).
 - **Increment** — entries of `increment.json` passing on the base, dropped, and failing again.
 - **The table** — one row per session, at any depth. **Parent** is `—` for a PR's session and the owner's slug for a track's child. **PR** carries the head the row's stage applies to, and after a merge the merge commit: `#n merged at <sha>`. **Waiting on** names who or what, and a stalled session is marked as stalled, with the time, never left looking busy.
 - **Waiting on the user** — every open question and every PR that is ready to merge at a named head, each with the time it started waiting.
+- **Can start now** — work with nothing in its way that is not running, and what holds it. A slice that waits on another slice is not here: its row says what it waits on.
+- **Settled, not yet told** — what you settled that the user could overturn, kept from turn to turn until a **Needs you** or **Status** reply has carried it ([SKILL.md](SKILL.md#answering-the-user)), then removed. It lives here because a **Quiet** turn says nothing about it, and a compaction would lose it.
 - **Leases** — holder, start, limit and queue, as in `resources.md`.
 - **Archived** — the slug, the PR, the merge commit, the date, and that the worktree is gone.
 
@@ -68,7 +76,7 @@ Its fields:
 
 Written once, before the first session, so that no session spends its first turn working out how to build, test and start the code — and so that several sessions don't each work it out differently. Its commands go into every brief.
 
-Take each command from where the project itself trusts it, in this order: the repo's agent and contributor instructions, then **CI configuration** (the command a pipeline runs is the one that counts, and it often differs from the obvious one), then build manifests and task runners. A `.workflow/env.md` that the hotfix or incident-fix lane left is a starting point: check that each command still resolves. What can't be found is asked once, in the first digest. Then run the full suite on the base branch and record the counts: that is the baseline every session compares against.
+Take each command from where the project itself trusts it, in this order: the repo's agent and contributor instructions, then **CI configuration** (the command a pipeline runs is the one that counts, and it often differs from the obvious one), then build manifests and task runners. A `.workflow/env.md` that the hotfix or incident-fix lane left is a starting point: check that each command still resolves. What can't be found is asked once, in the first reply. Then run the full suite on the base branch and record the counts: that is the baseline every session compares against.
 
 ```markdown
 # Environment — <increment>
@@ -124,14 +132,14 @@ The increment's definition of done, one entry per requirement and per user journ
 
 ## `decisions.md` — the user's decisions
 
-The register sessions read before asking anything, and the nexus reads before bringing anything to the user. One entry per decision, never edited after the fact — a reversed decision gets a new entry that names the one it supersedes. Only the nexus writes it, and every write is followed by a new seal in the digest and in `status.md`; a file whose hash no longer matches its seal is not used until the user says so.
+The register sessions read before asking anything, and the nexus reads before bringing anything to the user. One entry per decision, never edited after the fact — a reversed decision gets a new entry that names the one it supersedes. Only the nexus writes it, and every write is followed by a new seal in that turn's reply and in `status.md`; a file whose hash no longer matches its seal is not used until the user says so.
 
-**Which copy of the seal counts.** The `Register:` line in the nexus's own digests, in the conversation, is the authoritative copy: no session can write there. `status.md`'s copy sits in the same writable folder as the register, so whoever changed one could have changed the other, and it is a convenience for the ordinary turn. When the two disagree, or a compaction has left no digest in the conversation, the nexus also reads:
+**Which copy of the seal counts.** The last `Register:` line in the nexus's own replies, in the conversation, is the authoritative copy: no session can write there. `status.md`'s copy sits in the same writable folder as the register, so whoever changed one could have changed the other, and it is a convenience for the ordinary turn. When the two disagree, or a compaction has left no `Register:` line in the conversation, the nexus also reads:
 
 - **version control**, where the folder or a copy of the register is tracked: `git log -p` on `decisions.md` shows each entry arriving, and an entry or an edit with no commit of the nexus's behind it is unaccounted for;
 - **the merged PRs' logs:** the `DEC-n` ids cited in the logs and briefs of PRs already merged were in the register when the user gave each go. An id they cite that is now missing or reads differently, or a newer entry nothing cites, is named to the user.
 
-**First seal.** A register is sealed as it stands only when no digest and no `status.md` has ever carried a `Register:` line — a coordination older than the seal. The digest then lists every `DEC-n` with its one-line text under **Rulings to confirm**, and the user confirms the register once. A seal line that existed and is now missing is not this case: it is a mismatch, since removing the line is the cheapest way to have a changed register resealed.
+**First seal.** A register is sealed as it stands only when no reply and no `status.md` has ever carried a `Register:` line — a coordination older than the seal. The reply then lists every `DEC-n` with its one-line text under **Rulings to confirm**, and the user confirms the register once. A seal line that existed and is now missing is not this case: it is a mismatch, since removing the line is the cheapest way to have a changed register resealed.
 
 ```markdown
 ## DEC-<n>: <the decision, in a line>

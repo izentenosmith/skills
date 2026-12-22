@@ -1,0 +1,132 @@
+{
+  "increment": "Tidewater Library, online holds",
+  "design": ".workflow/designs/20261118-0900-holds.md",
+  "base": "main",
+  "confirmed": "DEC-2",
+  "entries": [
+    {
+      "id": "REQ-1",
+      "kind": "requirement",
+      "description": "The catalogue shows whether a title is available",
+      "steps": [
+        "The catalogue shows whether a title is available"
+      ],
+      "slices": [
+        "catalogue"
+      ],
+      "passes": true,
+      "evidence": {
+        "test": "tests/catalogue.test.js",
+        "pr": 41,
+        "base": "b90c3fe",
+        "checked": "2026-11-19"
+      }
+    },
+    {
+      "id": "REQ-2",
+      "kind": "requirement",
+      "description": "A reader places a hold on a title that is out",
+      "steps": [
+        "A reader places a hold on a title that is out"
+      ],
+      "slices": [
+        "place-hold"
+      ],
+      "passes": true,
+      "evidence": {
+        "test": "tests/place-hold.test.js",
+        "pr": 42,
+        "base": "4e1d7ab",
+        "checked": "2026-11-19"
+      }
+    },
+    {
+      "id": "REQ-3",
+      "kind": "requirement",
+      "description": "A reader can hold a title only once",
+      "steps": [
+        "A reader can hold a title only once"
+      ],
+      "slices": [
+        "place-hold"
+      ],
+      "passes": true,
+      "evidence": {
+        "test": "tests/place-hold.test.js",
+        "pr": 42,
+        "base": "4e1d7ab",
+        "checked": "2026-11-19"
+      }
+    },
+    {
+      "id": "REQ-4",
+      "kind": "requirement",
+      "description": "A reader cancels a hold",
+      "steps": [
+        "A reader cancels a hold"
+      ],
+      "slices": [
+        "place-hold"
+      ],
+      "passes": true,
+      "evidence": {
+        "test": "tests/cancel-hold.test.js",
+        "pr": 42,
+        "base": "4e1d7ab",
+        "checked": "2026-11-19"
+      }
+    },
+    {
+      "id": "REQ-5",
+      "kind": "requirement",
+      "description": "A returned copy goes to the first reader in the queue",
+      "steps": [
+        "A returned copy goes to the first reader in the queue"
+      ],
+      "slices": [
+        "hold-queue"
+      ],
+      "passes": false,
+      "evidence": null
+    },
+    {
+      "id": "REQ-6",
+      "kind": "requirement",
+      "description": "The reader gets one email when their hold is ready",
+      "steps": [
+        "The reader gets one email when their hold is ready"
+      ],
+      "slices": [
+        "notices"
+      ],
+      "passes": false,
+      "evidence": null
+    },
+    {
+      "id": "REQ-7",
+      "kind": "requirement",
+      "description": "The desk sees every hold ready to hand over, in queue order",
+      "steps": [
+        "The desk sees every hold ready to hand over, in queue order"
+      ],
+      "slices": [
+        "pickup-desk"
+      ],
+      "passes": false,
+      "evidence": null
+    },
+    {
+      "id": "REQ-8",
+      "kind": "requirement",
+      "description": "Days the library is closed don't count against the pickup time",
+      "steps": [
+        "Days the library is closed don't count against the pickup time"
+      ],
+      "slices": [
+        "closed-days"
+      ],
+      "passes": false,
+      "evidence": null
+    }
+  ]
+}
