@@ -476,32 +476,32 @@
         },
         "scripts": []
       },
-      "last_eval": "2026-12-10",
+      "last_eval": "2026-12-22",
       "evals": [
         {
           "eval": "eval-4-teardown-finds-vacuous-test",
           "id": 4,
-          "iteration": "iteration-82",
+          "iteration": "iteration-85",
           "n": 3,
-          "date": "2026-12-10",
+          "date": "2026-12-22",
           "delta_mean": 1.0,
           "cap_mean": 1.0
         },
         {
           "eval": "eval-68-teardown-empty-diff-stops",
           "id": 68,
-          "iteration": "iteration-82",
+          "iteration": "iteration-85",
           "n": 3,
-          "date": "2026-12-10",
+          "date": "2026-12-22",
           "delta_mean": 1.0,
           "cap_mean": 1.0
         },
         {
           "eval": "eval-69-teardown-finds-the-lowered-bar",
           "id": 69,
-          "iteration": "iteration-82",
+          "iteration": "iteration-85",
           "n": 3,
-          "date": "2026-12-10",
+          "date": "2026-12-22",
           "delta_mean": 1.0,
           "cap_mean": 1.0
         }

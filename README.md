@@ -438,7 +438,7 @@ Any stage can optionally hand its **read-only or fresh-context** work to a subag
 | acceptance-tests | finding the outermost boundary and existing acceptance suites | **writing the tests, one criterion at a time** |
 | tdd | convention lookups only | **every RED and GREEN — the whole loop** |
 | refactor-review | smell identification on a large diff | prescribing and applying the refactors |
-| devils-advocate | **the whole teardown** — fresh context is the point | ranking the findings |
+| devils-advocate | the whole teardown when this session built the change — **fresh context is the point**; by attack surface on a larger diff or a security-triggered one | a small diff it did not build; ranking the findings |
 | tyr-verdict | per-finding verification | **the severity, the slices, the GO/NO-GO** |
 | dockerfile | per-service stack inference in a monorepo | writing and verifying the image |
 | docker-compose | per-service dependency detection in a monorepo | **the wiring** — it's all relationships between services |
