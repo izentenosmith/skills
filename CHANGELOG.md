@@ -55,6 +55,15 @@ One version covers the whole repository: every skill and the evals.
 
 ### Fixed
 
+- **Commands that never worked in five container and infrastructure skills** (container-debug,
+  container-hardening, dockerfile, terraform, pipelines). `\|` copied from a markdown table is a
+  literal pipe to `grep -E` and `rg`, so those searches matched nothing; the commands are now in code
+  blocks beside their tables. Running each one against a line it should match and one it should not
+  also fixed a quoted `*.{java,…}` include, an `awk` and a `paste` that fail on macOS, searches of
+  `k8s/` and `scripts/` with no `-r`, and filters that matched the file name instead of the line.
+  In zsh, `$CI` holding several files was read as one name and an unmatched glob aborted the command;
+  both signal files now set the shell options first. container-hardening's image and port patterns
+  no longer use `\s` inside brackets (it missed `postgres`) or `\d`, which GNU `grep -E` lacks.
 - **Eval 3's fixture covers the refactoring it grades.** `evals/fixtures/refactor/tests/test_booking.py`
   gains a test passing every config key as a string, so the duplicated coercion branch is exercised.
   Before, refactor-review's Rule 2 (no refactoring without a covering test) correctly made runs hand

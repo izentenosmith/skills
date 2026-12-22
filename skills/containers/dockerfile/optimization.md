@@ -499,10 +499,8 @@ cosign sign registry/app@sha256:<digest>          # sign by digest, never by tag
 | Does it build? | `docker build -t app .` |
 | How big? | `docker images app --format '{{.Size}}'` |
 | Where did the size go? | `docker history app` |
-| Any secret in an instruction? | `docker history --no-trunc app \| grep -iE 'token\|key\|secret\|password'` |
 | Any secret in a layer's files? | `trivy image --scanners secret app` |
 | Running as non-root? | `docker image inspect app --format '{{.Config.User}}'` and `docker run --rm --entrypoint "" app id` |
-| Any setuid binary left? | `docker export $(docker create app) \| tar -tvf - \| awk '$1 ~ /^-.*[sS]/'` |
 | Does the cache hold? | change a source file's content, rebuild, look for `CACHED` on the install layer (not `touch` — mtimes don't count) |
 | Did it stay up? | `docker inspect -f '{{.State.Status}} {{.State.ExitCode}} {{.State.OOMKilled}}' <id>` |
 | Is its healthcheck passing? | `docker inspect -f '{{json .State.Health}}' <id>` |
@@ -514,6 +512,13 @@ cosign sign registry/app@sha256:<digest>          # sign by digest, never by tag
 | Right architectures, published? | `docker buildx imagetools inspect registry/app:tag` |
 | Does it actually serve? | `docker run -d -p 3000:3000 app && curl localhost:3000/health` |
 | Does it stop cleanly? | `time docker stop <id>` — near-instant means signals work; ~10s means shell form |
+
+```bash
+# Any secret in an instruction?
+docker history --no-trunc app | grep -iE 'token|key|secret|password'
+# Any setuid binary left?
+docker export $(docker create app) | tar -tvf - | awk '$1 ~ /^-.*[sS]/'
+```
 
 ---
 

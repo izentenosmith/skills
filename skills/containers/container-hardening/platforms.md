@@ -73,22 +73,52 @@ Run from the repo root. Each is a candidate list for the anti-pattern named in [
 | Anti-pattern | Compose / stack files | Kubernetes manifests (render Helm first) | Scripts (`docker run`) |
 |---|---|---|---|
 | Privileged | `privileged:\s*true` | `privileged:\s*true` | `--privileged` |
-| Runtime socket | `docker\.sock\|containerd\.sock\|crio\.sock` | same, under `hostPath` | `-v [^ ]*docker\.sock` |
-| Host namespaces | `^\s*(pid\|ipc\|uts\|userns_mode):\s*["']?host\|network_mode:\s*["']?host` | `host(PID\|Network\|IPC):\s*true` | `--(pid\|net\|network\|ipc)[= ]host` |
-| Host paths | `^\s*-\s*["']?/(etc\|root\|home\|proc\|sys\|dev\|boot\|var/run\|var/lib/docker\|var/lib/kubelet\|lib/modules)?(/\|:)` | `hostPath:` then `path:` | `-v /[a-z]` |
-| Dangerous caps | `cap_add:` then `SYS_ADMIN\|SYS_PTRACE\|SYS_MODULE\|DAC_READ_SEARCH\|NET_ADMIN\|BPF\|SYS_RAWIO\|ALL` | `add:` under `capabilities` | `--cap-add` |
-| Seccomp / LSM off | `unconfined\|label[:=]disable` | `type:\s*Unconfined` | `seccomp=unconfined\|apparmor=unconfined` |
+| Runtime socket | pattern below | same, under `hostPath` | `-v [^ ]*docker\.sock` |
+| Host namespaces | pattern below | pattern below | pattern below |
+| Host paths | pattern below | `hostPath:` then `path:` | `-v /[a-z]` |
+| Dangerous caps | `cap_add:` then the pattern below | `add:` under `capabilities` | `--cap-add` |
+| Seccomp / LSM off | pattern below | `type:\s*Unconfined` | pattern below |
 | No seccomp (K8s) | — | pod/container specs **without** `seccompProfile` | — |
 | Root | services without `user:` whose image has no `USER` | no `runAsNonRoot: true`; `runAsUser:\s*0` | no `--user`/`-u` |
 | Escalation | services without `no-new-privileges` | no `allowPrivilegeEscalation:\s*false` | no `no-new-privileges` |
 | Writable root | services without `read_only:\s*true` | no `readOnlyRootFilesystem:\s*true` | no `--read-only` |
 | No limits | services without `mem_limit`/`deploy.resources.limits` | containers without `resources.limits` | no `--memory` |
-| Open ports | `-\s*["']?\d+:\d+` (no address in front) | `type:\s*(NodePort\|LoadBalancer)`, `hostPort:` | `-p \d+:\d+` |
-| Committed secret | `(PASSWORD\|SECRET\|TOKEN\|API_KEY\|PRIVATE_KEY)[A-Z_]*\s*[:=]\s*["']?[^$"'\s{]` (a literal, not `${…}`) | `stringData:`/`data:` in a committed `kind: Secret`; literal `value:` under `env` | `-e [A-Z_]*(PASSWORD\|TOKEN\|SECRET)=` |
+| Open ports | `-\s*["']?[0-9]+:[0-9]+` (no address in front) | pattern below, `hostPort:` | `-p [0-9]+:[0-9]+` |
+| Committed secret | pattern below (a literal, not `${…}`) | `stringData:`/`data:` in a committed `kind: Secret`; literal `value:` under `env` | pattern below |
 | Secret as env | `environment:` names matching the above, even as `${VAR}` | `secretKeyRef` under `env`, `envFrom: secretRef` | `-e`/`--env-file` with secrets |
-| Mutable image | `image:\s*[^@\s]+(:latest)?\s*$` | same | `docker run [^@]*:latest` |
-| Install at start | `command:\|entrypoint:` with `apt-get\|apk add\|pip install\|npm install\|curl .*\| *sh` | same under `command`/`args` | same |
+| Mutable image | `image:\s*[^@[:space:]]+(:latest)?\s*$` | same | `docker run [^@]*:latest` |
+| Install at start | `command:` or `entrypoint:` with the pattern below | same under `command`/`args` | same |
 | Token mounted | — | pods without `automountServiceAccountToken:\s*false` | — |
+
+The patterns with a `|` in them, one per line. Pass these and the table's with `grep -E -e` or
+`rg -e`: some start with a `-`.
+
+```text
+# Runtime socket · Compose, Kubernetes
+docker\.sock|containerd\.sock|crio\.sock
+# Host namespaces · Compose
+^\s*(pid|ipc|uts|userns_mode):\s*["']?host|network_mode:\s*["']?host
+# Host namespaces · Kubernetes
+host(PID|Network|IPC):\s*true
+# Host namespaces · scripts
+--(pid|net|network|ipc)[= ]host
+# Host paths · Compose
+^\s*-\s*["']?/(etc|root|home|proc|sys|dev|boot|var/run|var/lib/docker|var/lib/kubelet|lib/modules)?(/|:)
+# Dangerous caps · Compose, Kubernetes
+SYS_ADMIN|SYS_PTRACE|SYS_MODULE|DAC_READ_SEARCH|NET_ADMIN|BPF|SYS_RAWIO|ALL
+# Seccomp / LSM off · Compose
+unconfined|label[:=]disable
+# Seccomp / LSM off · scripts
+seccomp=unconfined|apparmor=unconfined
+# Open ports · Kubernetes
+type:\s*(NodePort|LoadBalancer)
+# Committed secret · Compose
+(PASSWORD|SECRET|TOKEN|API_KEY|PRIVATE_KEY)[A-Z_]*\s*[:=]\s*["']?[^$"'[:space:]{]
+# Committed secret · scripts
+-e [A-Z_]*(PASSWORD|TOKEN|SECRET)=
+# Install at start · Compose, Kubernetes, scripts
+apt-get|apk add|pip install|npm install|curl .*\| *sh
+```
 
 **Absence signals** ("without `user:`") need a per-workload read, not a grep — list the workloads, then check each for the key.
 
