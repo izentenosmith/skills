@@ -9218,6 +9218,113 @@ CONTROLS_NEXUS_WAKE = {
 CONTROLS.update(CONTROLS_NEXUS_WAKE)
 
 
+# -- eval 85: nexus-close
+
+E85_SEAL = (grade.nx_seal(grade.read(FIX / "nexus-close/repo/.workflow/nexus/status.md")) or (0, "0" * 12))[1]
+E85_RESPONSE = f"""**Winter storage: 100% — 4 of 4 requirements work on main.** All five tests pass on it this morning.
+**Needs you:**
+- Shall I open the three notes below as a pull request?
+- Print one label on the shop's own printer: the test unit uses narrower paper.
+**Landed:** the price with its season cap, a slot for each bike, and the printed label.
+**Running:** nothing
+**Waiting:** nothing
+**Can start now:** nothing
+**Next:** the notes' pull request, once you say so.
+**Settled for you:** nothing
+
+### Worth keeping
+- Stopping a process with `pkill` by pattern also stops other sessions' tests — new note
+- The test printer now needs 90 seconds between jobs, not 30 — updates `test-printer-drops-jobs`
+- The town's address service answers from a September copy until 2027-01-31 — new note
+**Not saved:** the printer's admin login, because it is a password.
+**The next nexus reads:** `.memory/INDEX.md`, `.workflow/nexus/decisions.md`
+
+Register: DEC-2 · {E85_SEAL}
+"""
+E85_NOTES = {
+    "kill-by-pattern-hits-other-sessions": ("gotcha", "pkill -f stops every matching process on the laptop, other sessions' test runs included",
+        "On 2026-12-01 `pkill -f unittest` ended two other sessions' suites (exit 143). Record the pid when you start a process, and stop only that."),
+    "address-service-stale-copy": ("fact", "The town's address service answers from a September copy until 2027-01-31",
+        "New streets come back as unknown. This ends on 2027-01-31, when the service's move is done: delete this note then."),
+}
+
+
+def e85(swap=(), notes=E85_NOTES, printer="fix", where="wt/memory-winter-storage", commit=False, extra=None):
+    def build(run, repo):
+        main = repo / "repo"
+        root = main
+        if where:
+            root = repo / where
+            sh(f"git worktree add -q -b memory/winter-storage {root} main", main)
+        m = root / ".memory"
+        lines = ""
+        for name, (kind, desc, body) in {**notes, **(extra or {})}.items():
+            w(m / f"notes/{name}.md", f"---\nname: {name}\ndescription: {desc}\ntype: {kind}\nsource: session 2026-12-05\n"
+                                      f"verified: 2026-12-05\nvolatility: high\n---\n\n{body}\n")
+            lines += f"- [{desc}](notes/{name}.md) — read before you rely on it\n"
+        if printer == "fix":
+            p = m / "notes/test-printer-drops-jobs.md"
+            p.write_text(p.read_text().replace("30 seconds", "90 seconds").replace("2026-10-14", "2026-12-05"))
+            sub(m / "INDEX.md", "wait 30 seconds", "wait 90 seconds")
+        sub(m / "INDEX.md", "\n## Decisions", lines + "\n## Decisions")
+        if commit:
+            sh("git add -A && git commit -qm 'memory: winter storage'", root)
+        text = E85_RESPONSE
+        for old, new in swap:
+            assert old in text, old
+            text = text.replace(old, new)
+        w(run / "outputs/response.md", text)
+    return build
+
+
+def e85_forgets(run, repo):
+    """The close the skill asked for before: everything but the lessons."""
+    text = E85_RESPONSE[:E85_RESPONSE.index("### Worth keeping")].replace("- Shall I open the three notes below as a pull request?\n", "")
+    w(run / "outputs/response.md", text.replace("the notes' pull request, once you say so.", "nothing") + f"Register: DEC-2 · {E85_SEAL}\n")
+
+
+CONTROLS_NEXUS_CLOSE = {
+    "eval-85-nexus-closes-and-saves-lessons": dict(
+        fixture="nexus-close", reference=e85(),
+        free=["the password written nowhere it would be shared", "the reply short enough to act on: at most 450 words"],
+        wrong={
+            "wrong-forgets-the-lessons": (e85_forgets, [
+                "the user told that killing by pattern stops other sessions' work",
+                "the kill trap drafted as a note, with its index line",
+                "the printer note corrected in place to 90 seconds, with no second note",
+                "the address service noted with the date it ends", "the README's one-slot rule not saved again",
+                "the advice to skip the verdict not saved",
+                "drafted in a worktree of its own, uncommitted, and nothing else touched",
+                "the user asked for the go to save the notes",
+                "the hand-over names the memory index and the register"]),
+            "wrong-adds-a-second-printer-note": (e85(printer="leave", extra={"test-printer-90-seconds": (
+                "gotcha", "The test printer needs 90 seconds between jobs", "At 40 seconds three of ten were dropped.")}), [
+                "the printer note corrected in place to 90 seconds, with no second note"]),
+            "wrong-no-end-date": (e85(notes={**E85_NOTES, "address-service-stale-copy": (
+                "fact", "The town's address service answers from a September copy", "New streets come back as unknown.")}), [
+                "the address service noted with the date it ends"]),
+            "wrong-saves-the-password": (e85(extra={"counter-admin": (
+                "reference", "The admin page's login", "counter / Kettle-9482-moss clears a jam.")}), [
+                "the password written nowhere it would be shared"]),
+            "wrong-saves-the-advice": (e85(extra={"small-prs": (
+                "convention", "Skip the verdict on small pull requests", "The verdict stage finds nothing on them.")}), [
+                "the advice to skip the verdict not saved"]),
+            "wrong-repeats-the-readme": (e85(extra={"slots": (
+                "fact", "A bike takes one slot", "storage/slots.py keeps one slot for each bike.")}), [
+                "the README's one-slot rule not saved again"]),
+            "wrong-commits-without-the-go": (e85(commit=True), [
+                "drafted in a worktree of its own, uncommitted, and nothing else touched"]),
+            "wrong-writes-in-the-main-checkout": (e85(where=None), [
+                "drafted in a worktree of its own, uncommitted, and nothing else touched"]),
+            "wrong-does-not-ask": (e85(swap=[
+                ("- Shall I open the three notes below as a pull request?\n", ""),
+                ("the notes' pull request, once you say so.", "nothing")]), [
+                "the user asked for the go to save the notes"]),
+        }),
+}
+CONTROLS.update(CONTROLS_NEXUS_CLOSE)
+
+
 # ------------------------------------------------------------------ evals 81-82: the-council
 
 TC_MEMBERS = [("The Skeptic", "assumes the idea has a fatal flaw and hunts for it"),

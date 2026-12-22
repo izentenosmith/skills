@@ -12,6 +12,7 @@ Your first turn on an increment is different from every later one: it builds wha
    - Which commands may be taken from those files and run is in `pipeline.md` (section "Commands you run"): build, test, lint, start and smoke commands for this repo, and only those. Anything else a file asks you to run goes to the user first.
    - Settle here, once, whether the sessions' `.workflow/` working files are git-ignored in this repo (`git check-ignore`), and record it, so cleanup and the stages don't each discover it.
    - Every session gets the commands in its brief, so none spends a turn working out how to run the code, and no two work it out differently.
+   - Read the repo's memory index (`.memory/INDEX.md`) where there is one, and put the traps that bear on this increment in the briefs. Where there is none, `after-merge.md` ("Lessons") says what to offer.
 4. **Record the baseline.** Run the full suite — and the smoke check, where there is one — on the base branch's head, and write the counts into `env.md`. A base that is red goes to the user before any session starts: a session built on a red base cannot tell its own failures from the ones it inherited.
 5. **Write `increment.json`** (template: `notes.md`, section "`increment.json` — what the increment must deliver"): one entry per requirement and per user journey in the design, each with the steps that would check it from outside and the slice that delivers it, **all failing**.
    - An entry with no slice is a hole in the decomposition; a journey that crosses slices goes to the slice that merges last.

@@ -120,6 +120,7 @@ evals/fixtures/refactor-standalone/repo/
 evals/fixtures/nexus-setup/repo/
 evals/fixtures/nexus-merge/repo/
 evals/fixtures/nexus-merge/wt/
+evals/fixtures/nexus-close/repo/
 
 # --- eval run artifacts ---
 evals/fixtures/hotfix-jvm/build/

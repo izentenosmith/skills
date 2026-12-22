@@ -71,8 +71,8 @@ Each time you are woken, work through this in order.
 4. **Route each finding a session marked as touching another slice** (or that you notice does, even as an aside): record it in `findings.md` as an `X-n`, tell every affected session, and raise it with the user when it changes a decision or a slice's scope.
 5. **Settle shared resources** (below): expired leases, the queue, numbered files, label ids.
 6. **Gate each PR a session says is ready** (below).
-7. **Clean up what is done** ([after-merge.md](after-merge.md#cleanup--when-a-sessions-work-is-merged)): a session whose last status is `done`, whose PR is merged — or closed, with the user's close confirmed — and whose worktree is clean is archived and its worktree removed; one with uncommitted or unpushed work stays.
-8. **Rewrite `status.md`** whole ([template](notes.md#statusmd--the-whole-state)) — every session's row with what it waits on and its next step, the seal, what waits on the user, what can start now, what you settled and have not told them, leases, archived sessions — then [answer the user](#answering-the-user).
+7. **Clean up what is done** ([after-merge.md](after-merge.md#cleanup--when-a-sessions-work-is-merged)): a session whose last status is `done`, whose PR is merged — or closed, with the user's close confirmed — and whose worktree is clean is archived, what it learned sifted, and its worktree removed; one with uncommitted or unpushed work stays.
+8. **Rewrite `status.md`** whole ([template](notes.md#statusmd--the-whole-state)) — every session's row with what it waits on and its next step, the seal, what waits on the user, what can start now, what you settled and have not told them, lessons to save, leases, archived sessions — then [answer the user](#answering-the-user).
 
 **Every message you send a session is also appended to its log** under `## From nexus`, with the time, whatever the transport.
 
@@ -91,7 +91,7 @@ Before any PR reaches the user, check it line by line against [gate.md](gate.md)
 
 ## Cleanup — when a session's work is merged
 
-The merge, what follows it, the cleanup checklist and when the increment is done (`increment.json`, not the count of merges) are in [after-merge.md](after-merge.md). Whatever else you read: nothing is removed with a forced git command (`git worktree remove`, `git branch -d`; a refusal means stop and ask), and a worktree with uncommitted, untracked or unpushed work, or ignored files that are not rebuildable output, stays — say what is in it and ask the user.
+The merge, what follows it, the cleanup checklist, the lessons to save where every later session finds them, and when the increment is done (`increment.json`, not the count of merges) are in [after-merge.md](after-merge.md). Whatever else you read: nothing is removed with a forced git command (`git worktree remove`, `git branch -d`; a refusal means stop and ask), and a worktree with uncommitted, untracked or unpushed work, or ignored files that are not rebuildable output, stays — say what is in it and ask the user.
 
 ## Answering the user
 
@@ -102,7 +102,7 @@ The user steers every session through you alone, so each message costs them atte
 | A session or an event woke you, and nothing on the list below is new | **Quiet** |
 | Something on the list below is new | **Needs you**, with those items only |
 | The user asked something, decided something or gave a go | What came of it, first — a merge as its PR, its merge commit and what now works; then **Needs you** for whatever is open |
-| The user asks where things stand or what comes next; the increment's first turn; the increment is done | **Status** |
+| The user asks where things stand or what comes next; the increment's first turn; the increment is done | **Status** — when it is done, with the [hand-over](after-merge.md#when-the-increment-is-done) after it |
 
 ### What reaches the user
 
