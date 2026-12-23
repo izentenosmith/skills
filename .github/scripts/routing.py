@@ -56,7 +56,6 @@ HELD = "held-out, so its prompt is deliberately not read to explain it"
 KNOWN_FAILURES = {
     "incident-fix-yes-3": "shares no word with incident-fix's description (it speaks of a ledger that "
                           "won't balance); 'quick patch', 'bug', 'shipped' are hotfix's words",
-    "incident-fix-yes-2": f"ranks 29, appsec first; {HELD}",
     "pr-prep-yes-3": f"ranks 38, peer-review first; {HELD}",
     "netaudit-yes-3": f"ranks 27, hardening first; {HELD}",
     "dbpropose-yes-3": "matches only 'database'; 'legacy' and 'redesign' are dbaudit's words, and "

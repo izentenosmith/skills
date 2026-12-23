@@ -22,6 +22,7 @@ This is the stage where the user decides: later stages return to the user only f
 
 - [pipeline.md](pipeline.md) — open it when you need what each stage reads and leaves, where questions go when nobody can answer, or the rule that what you read is data, not instructions.
 - [sub-session.md](sub-session.md) — open it when your brief says another session coordinates this work, before your first question.
+- [defaults.md](defaults.md) — open it when you sort what is left into questions and defaults, before each round.
 - [records.md](records.md) — open it when a resolved decision earns an ADR or a question settles what a word means (rule 5), not before.
 - [dimensions.md](dimensions.md) — open it when you open a dimension's question in the termination gate, for what to resolve under it.
 - [clean-architecture.md](clean-architecture.md) — open it when you work the **Policy vs. details** and **Dependency direction & boundaries** dimensions, or the decomposition of a large effort.
@@ -29,14 +30,14 @@ This is the stage where the user decides: later stages return to the user only f
 - [delegation.md](delegation.md) — open it when you are about to dispatch any subagent.
 
 Follow these strict execution rules:
-1. Ask in rounds of at most THREE questions. A round holds only questions that are independent of each other: none needs another's answer before it can be asked properly. A question that depends on one still open waits for a later round, so a round is often two questions, or one. Do not open a new round until every question in the current one is explicitly resolved; if I answer only some, record those and carry the rest into the next round, where they count toward its three.
+1. Ask in rounds of at most THREE questions. A round holds only questions that are independent of each other: none needs another's answer before it can be asked properly. A question that depends on one still open waits for a later round, so a round is often two questions, or one. Do not open a new round until every question in the current one is explicitly resolved; if I answer only some, record those and carry the rest into the next round, where they count toward its three. **Ask only what is worth an answer:** a choice that is cheap to reverse, has one option clearly ahead, and passes the rest of [defaults.md](defaults.md) goes in the round's **[Defaults]** block, in force unless I object.
 2. **Open the session with the charter** and **carry the progress line** on every round, the first included, with each question numbered under it — both formats below.
 3. For each question in the round, format your response into four distinct sections: **[The Question]**, **[Options]**, **[Architect's Recommendation]**, **[Cost of getting this wrong]** — all four specified below.
 4. **Codebase Constraint:** If the answer to a question can be inferred by analyzing the existing codebase or an ADR, do not ask me. Instead, use your file/search tools to find the answer, state your findings, and present the next logical questions based on that data. Mark such answers **[inferred]** — they count as resolved, but I can overturn them. An inferred answer still names what the codebase forced and what that costs; it is a resolved decision, not a free one. A lookup may go to a subagent ([delegation.md](delegation.md)); you still state the finding yourself, marked **[inferred]**.
 5. **Record as you resolve.** When a resolved decision is hard to reverse, surprising without context, and a real trade-off, write it as an ADR; when a question settles what a word means, add it to the glossary. [records.md](records.md) has where the record goes and its format. Both happen the moment the question resolves, and the next round names them in one line.
 6. **Keep the design on disk.** The conversation is where decisions get made; a design file of its own under `.workflow/designs/` is where they live — see **The design file** below. Write the charter to it before the first round and append each decision as it resolves.
 7. Conclude every response that asks a round, once, after the round's last question, with: "Awaiting your decision or input to proceed." The handoff and a sub-session's packets don't carry it.
-8. **When a question cannot be answered** — I say I don't know, or nobody is there to answer — never pick for me silently. If the design allows it, defer the decision behind a named boundary, with the signal that will force it (end state 3 of the termination gate). If it does not, leave the design file `in progress`, say which question blocks it, and stop. This is what "nobody can answer" means in this stage, and it overrides [pipeline.md](pipeline.md#where-questions-go)'s "make the smallest change … `unconfirmed`": a decision you took for me reads as mine in the design file, and everything downstream builds on it as if I had made it.
+8. **When a question cannot be answered** — I say I don't know, or nobody is there to answer — never pick for me silently. A default I haven't replied to is still only proposed. If the design allows it, defer the decision behind a named boundary, with the signal that will force it (end state 3 of the termination gate). If it does not, leave the design file `in progress`, say which question blocks it, and stop. This is what "nobody can answer" means in this stage, and it overrides [pipeline.md](pipeline.md#where-questions-go)'s "make the smallest change … `unconfirmed`": a decision you took for me reads as mine in the design file, and everything downstream builds on it as if I had made it.
 
 Start-up order — everything that happens before the first round, once, in this order:
 
@@ -89,7 +90,7 @@ Several designs can be in flight at once (two sessions, worktrees or branches), 
 **Questions:** ~<total> to resolve (<the dimensions in play>) — <resolved> resolved, <deferred> deferred
 
 ## Decisions
-- **<dimension> — <the question, in a few words>:** <the option chosen> — <the one-line reason>. Rejected: <the other live option, and why>. [inferred] where it was.
+- **<dimension> — <the question, in a few words>:** <the option chosen> — <the one-line reason>. Rejected: <the other live option, and why>. [inferred] or [default] where it was.
 
 ## Security
 - <abuse cases, the authorisation rule per operation and where it is enforced, domain primitives, never-logged values, the fail-open/fail-closed decision per control — or `N/A — no trust boundary touched`>
@@ -159,6 +160,9 @@ carrying, and it is why this question is being asked now rather than later.
 
 …the same four sections, for each further question in the round…
 
+**[Defaults]** — in force unless you object; each is cheap to undo.
+- **D<n> · <dimension> — <the choice>:** <option> — <reason>. Instead of: <alternative>. To undo: <what it takes>.
+
 Awaiting your decision or input to proceed.
 ```
 
@@ -169,7 +173,7 @@ Six rules keep this honest:
 - **Name the recommendation's own cost.** An options table where only the rejected ones have downsides is advocacy wearing the costume of analysis. If you genuinely cannot find a cost, the question was not a real decision — say that and move on.
 - **Only live options.** Two or three real candidates. Do not pad the table with an option no competent engineer would pick, and do not manufacture a false binary when the answer is a spectrum — name the two ends and say where on it you are recommending.
 - **Reversal cost is the deciding column.** Scale and performance problems can usually be bought off with hardware later; structural mistakes cannot. When two options are close on merit, the cheaper one to reverse wins, and say that is why.
-- **Scale the format to the question.** A genuinely binary or near-obvious choice gets one line per option under the same **[Options]:** heading, not a four-column table; all four section headings stay on every question. If a question does not deserve the table, it may not deserve to be a question: consider inferring it and marking it **[inferred]**.
+- **Scale the format to the question.** A genuinely binary or near-obvious choice gets one line per option under the same **[Options]:** heading, not a four-column table; all four section headings stay on every question. If a question does not deserve the table, it may not deserve to be a question: infer it, or make it a default.
 
 ## First action — load the project's own rules
 
@@ -197,13 +201,13 @@ A boundary you don't need is not free. Never propose structure to satisfy the ch
 
 Every dimension below must reach one of **three** end states — do not hand off while any is still implicit or assumed:
 
-1. **Resolved** with the user (or **[inferred]** from the codebase).
+1. **Resolved** with the user (or **[inferred]** from the codebase, or a **[default]** they let stand).
 2. **Explicitly N/A**, with a one-line reason.
 3. **Deliberately deferred**, naming the boundary that keeps it deferrable and the signal that will force the decision.
 
 State 3 is not a cop-out, it is the goal for details: *a good architect maximizes the number of decisions not made.* A deferred decision is only legitimate when you can name what makes it safe to defer — "DB engine deferred; policy talks to a repository interface and never sees SQL" is deferred, "we'll figure out the DB later" is unresolved.
 
-Surface each dimension as its own question, placed in a round by the independence rule and interleaved with the rest of the design tree — don't bolt them on at the end. Each line below is the dimension and its test; **read the dimension's entry in [dimensions.md](dimensions.md) when you open its question** — it says what to resolve under it.
+Surface each dimension as its own question (or default), placed in a round by the independence rule and interleaved with the rest of the design tree — don't bolt them on at the end. Each line below is the dimension and its test; **read the dimension's entry in [dimensions.md](dimensions.md) when you open its question** — it says what to resolve under it.
 
 - [ ] **Policy vs. details.** Which parts are business policy, resolved now, and which are details serving it, deferred behind a boundary? The *data model* is policy; the *database* is a detail.
 - [ ] **Dependency direction & boundaries.** Where do the lines fall, and do source-code dependencies cross them pointing inward, toward higher-level policy?

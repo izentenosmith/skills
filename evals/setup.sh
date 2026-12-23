@@ -47,8 +47,8 @@ echo "== release-notes fixture =="
 ./release-notes/make-history.sh
 
 echo
-echo "== review fixtures (evals 49-53) =="
-for f in pr-review pr-prep code-xray test-review concurrency; do
+echo "== review fixtures (evals 49-53, 88) =="
+for f in pr-review pr-rounds pr-prep code-xray test-review concurrency; do
   printf '%-12s ' "$f"
   ./$f/make-history.sh
   echo "$(git -C $f/repo rev-list --all --count) commits"

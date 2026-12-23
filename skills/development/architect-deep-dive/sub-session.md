@@ -2,7 +2,7 @@
 
 > Companion to [architect-deep-dive](SKILL.md). It applies when your brief says another session coordinates this work — a `nexus` running several sessions at once.
 
-In that case the user is not in this conversation, and your questions reach them only through the coordinating session. Three things change; everything else in the skill holds.
+In that case the user is not in this conversation, and your questions reach them only through the coordinating session. Four things change; everything else in the skill holds.
 
 ## Read the decisions register before every round
 
@@ -25,6 +25,10 @@ One packet per question, up to three per round — the skill's four sections com
 - Write it to your stage log as well as your reply, and keep resolving whatever the question doesn't block. Under a coordinator this relaxes rule 1's wait: answers arrive late, so a new round may open while packets are out, holding only questions no open packet blocks.
 - Record the answer, when it comes back, as given.
 - A packet does not carry the closing line "Awaiting your decision or input to proceed." (rule 7): it waits on the coordinator, not on this conversation.
+
+## Defaults go to the coordinator as one list
+
+A choice that passes `defaults.md` is not a packet: it would cost the user a decision they have no reason to make. List the round's defaults once, under `Defaults:` in your reply and your stage log, in the same one-line form. Nobody has seen them yet, so they are assumptions, not decisions: keep them in the design file marked `[default] — unconfirmed`, and agent-brief lists them in the packet that asks for the brief's approval. The user's `DEC-n` on that brief is what confirms them; until then they don't hold up the design's handoff. The coordinator can send any of them back as a question.
 
 ## A finding that touches another slice goes out as its own block
 

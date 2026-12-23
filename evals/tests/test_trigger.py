@@ -139,8 +139,10 @@ class Cases(unittest.TestCase):
         for skill in skills:
             for should in (True, False):
                 group = [c for c in self.cases if c["skill"] == skill and c["should_trigger"] is should]
-                self.assertEqual(len(group), 3, (skill, should))
-                self.assertEqual(sorted(c["split"] for c in group), ["heldout", "train", "train"])
+                drawn = [c for c in group if c.get("source") != "observed"]
+                self.assertEqual(sorted(c["split"] for c in drawn), ["heldout", "train", "train"], (skill, should))
+                # an observed case is read to write the description, so it can never be held out
+                self.assertEqual({c["split"] for c in group if c not in drawn} - {"train"}, set(), (skill, should))
 
     def test_cases_name_real_skills_and_never_the_skill(self):
         names = set(rt.repo_skills())
@@ -170,7 +172,7 @@ class Cases(unittest.TestCase):
 
     def test_select(self):
         self.assertEqual({c["split"] for c in rt.select(self.cases, "heldout")}, {"heldout"})
-        self.assertEqual(len(rt.select(self.cases, "all", {"hotfix"})), 6)
+        self.assertEqual(len(rt.select(self.cases, "all", {"hotfix"})), 7)
         self.assertEqual([c["id"] for c in rt.select(self.cases, ids={"ticket-no-2"})], ["ticket-no-2"])
 
 
@@ -187,7 +189,7 @@ class Staging(unittest.TestCase):
         with contextlib.redirect_stdout(buf):
             self.assertEqual(rt.main(["--dry-run", "--model", "haiku", "--split", "train"]), 0)
         out = buf.getvalue()
-        self.assertIn("176 cases × 1 rep(s) = 176 runs", out)
+        self.assertIn("181 cases × 1 rep(s) = 181 runs", out)
         self.assertIn("estimated cost", out)
         self.assertIn("nothing staged, nothing run", out)
 

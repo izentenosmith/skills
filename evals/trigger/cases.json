@@ -3,13 +3,14 @@
  "split": {
   "method": "random, stratified: one of every three cases per (skill, should_trigger) held out",
   "seed": 20261118,
-  "train": 176,
+  "train": 181,
   "heldout": 88,
   "added": "2026-11-20: 36 cases for six development skills whose descriptions changed (agent-brief, architect-deep-dive, devils-advocate, tyr-verdict, refactor-review, nexus), split the same way with seed 20261120; no earlier case moved",
   "added_2026_11_21": "36 cases for the platform, network and security bundles (dockerfile, docker-compose, netaudit, netdesign, threatmodel, appsec), split the same way with seed 20261121; no earlier case moved",
   "added_2026_11_21_database": "30 cases for the five database skills that had none (dbquery, dbpropose, dbbuild, dbdiagram, dbarchitect), split the same way with seed 20261121; no earlier case moved",
   "added_2026_11_24": "108 cases for the eighteen skills that had none (acceptance-tests, code-xray, concurrency-review, container-debug, container-hardening, docker-swarm, hardening, netblueprint, netdiagram, netpropose, pipelines, post-mortem, release-notes, repo-memory, review-retro, tdd, terraform, test-review), split the same way with seed 20261124 (random.Random(seed).randrange(3) picks the held-out case of each (skill, should_trigger) group, skills in alphabetical order, should-trigger first); no earlier case moved",
-  "added_2026_12_11": "6 cases for the-council (operations), split the same way with seed 20261211 (one random.Random(seed).randrange(3) per group, should-trigger first); no earlier case moved"
+  "added_2026_12_11": "6 cases for the-council (operations), split the same way with seed 20261211 (one random.Random(seed).randrange(3) per group, should-trigger first); no earlier case moved",
+  "added_2026_12_23": "5 train cases (`source`: observed) from requests real sessions got wrong or repeated, reworded to drop names: incident-fix-yes-4 and -5, hotfix-no-4, peer-review-yes-4 and -5. Not drawn at random, so never held out; no earlier case moved"
  },
  "cases": [
   {
@@ -61,6 +62,15 @@
    "prompt": "There's a typo in the footer, it says 'Copyrigth'. Fix it whenever, it can go out with the next regular release."
   },
   {
+   "id": "hotfix-no-4",
+   "skill": "hotfix",
+   "should_trigger": false,
+   "expected": "incident-fix",
+   "split": "train",
+   "source": "observed",
+   "prompt": "Last night's release broke saving on the budgets page in prod, every save comes back as an error. Can we go back to the previous version right now?"
+  },
+  {
    "id": "incident-fix-yes-1",
    "skill": "incident-fix",
    "should_trigger": true,
@@ -83,6 +93,24 @@
    "expected": "incident-fix",
    "split": "train",
    "prompt": "We shipped a quick patch for the rounding bug on Monday, but the monthly revenue report is still off by thousands and now the ledger table has rows that don't balance. This looks bigger than we thought."
+  },
+  {
+   "id": "incident-fix-yes-4",
+   "skill": "incident-fix",
+   "should_trigger": true,
+   "expected": "incident-fix",
+   "split": "train",
+   "source": "observed",
+   "prompt": "Check what failed on the quotes screen in production between 21:00 and 23:00 last night. Let's diagnose first, from what was deployed yesterday and the error messages in the logs. The connection details for the prod server are in my notes file."
+  },
+  {
+   "id": "incident-fix-yes-5",
+   "skill": "incident-fix",
+   "should_trigger": true,
+   "expected": "incident-fix",
+   "split": "train",
+   "source": "observed",
+   "prompt": "I want to roll production back to the deploy from 11 November, this one: CD - Deploy to Production, status Success, finished 7:13 AM, build 3418. The one that went out last night is giving users errors."
   },
   {
    "id": "incident-fix-no-1",
@@ -227,6 +255,24 @@
    "expected": "peer-review",
    "split": "train",
    "prompt": "I addressed the comments from the last round on the payments branch. Check the new commits and tell me if anything is still wrong."
+  },
+  {
+   "id": "peer-review-yes-4",
+   "skill": "peer-review",
+   "should_trigger": true,
+   "expected": "peer-review",
+   "split": "train",
+   "source": "observed",
+   "prompt": "review the PR https://github.com/example-org/example-app/pull/676"
+  },
+  {
+   "id": "peer-review-yes-5",
+   "skill": "peer-review",
+   "should_trigger": true,
+   "expected": "peer-review",
+   "split": "train",
+   "source": "observed",
+   "prompt": "Review all of Marco's open PRs again and give me the same table as last time: the state of each one, whether it can be merged, and what changed since the last round."
   },
   {
    "id": "peer-review-no-1",

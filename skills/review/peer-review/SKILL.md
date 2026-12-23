@@ -1,6 +1,6 @@
 ---
 name: peer-review
-description: "Reviews a diff, branch or pull request, adding to /code-review what reviewers usually miss: the change against its ticket, omissions (error paths, tests, co-changes), risk-ranked attention and a verify pass. Gives file:line findings with severity and a failure scenario, and a merge recommendation. Use for \"review this PR/diff/branch\", pre-merge review, or re-reviewing new commits after comments. Read-only unless asked to fix or post. Not for preparing one's own branch — that is pr-prep."
+description: "Use for any request to review a pull request, PR link, diff or branch, for pre-merge review, for re-reviewing new commits after comments, or for the state of several open PRs: which are mergeable and what changed since last time. Adds to /code-review what reviewers miss: the change against its ticket, omissions, risk-ranked attention and a verify pass. Gives file:line findings and a merge recommendation. Read-only unless asked to fix or post. Not for preparing one's own branch — that is pr-prep."
 ---
 
 # 🔍 peer-review
@@ -64,6 +64,8 @@ Reference docs, all in this folder:
   suggestion blocks
 - [report.md](report.md): severity anchors, the verify rubric, the merge recommendation, caps,
   and the report and finding templates
+- [rounds.md](rounds.md): several open PRs, or "where do they stand now": the table, and what to
+  re-read. Open it before Phase 0 when the ask covers more than one PR or repeats an earlier round
 
 ---
 
@@ -318,7 +320,8 @@ it with an `outcome` on each.
 ## Re-review: verifying the fixes
 
 Finding defects is worth far less if nobody checks the fixes (R14). Given the earlier findings, from
-the PR thread or a previous report, and a new revision:
+the PR thread or a previous report, and a new revision (for several PRs at once, start from
+[rounds.md](rounds.md)):
 
 - [ ] For each earlier finding, record exactly one of: **fixed**, **partly fixed** (what's left),
   **not fixed**, **withdrawn** (it was never a defect; say so plainly), or **deferred** (the reason,

@@ -1,6 +1,6 @@
 ---
 name: incident-fix
-description: Responds to a production incident — contains first, then diagnoses and sizes the impact, fixes through a capped review loop with data repair as its own audited artifact, and closes with a blameless post-mortem. For a system down or degraded, data corrupted, wrong financial figures, a security exposure, or a hotfix with a systemic cause; every production-affecting action waits for confirmation. Use for "incident", "outage", "prod down", "SEV1", "on-call page", and when hotfix escalates.
+description: "Use first when production is failing, even when asked only to check what broke, read the prod logs, diagnose it or roll back a deploy. For a system or feature down or degraded, corrupted data, wrong financial figures, a security exposure, or a hotfix with a systemic cause. Contains first, then diagnoses, sizes impact, fixes, repairs data and writes a blameless post-mortem. Also \"incident\", \"outage\", \"SEV1\", \"on-call page\". Not for a narrow live bug while the rest works — that is hotfix."
 ---
 
 # 🚨 Incident Fix

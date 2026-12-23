@@ -19,7 +19,10 @@ in `skills/bundles.json` has cases) `dockerfile` and `docker-compose`, `netaudit
 `container-debug`, `container-hardening` and `docker-swarm`, `hardening`, `pipelines` and `terraform`,
 `netdiagram`, `netpropose` and `netblueprint`, `post-mortem` and `release-notes`, and `repo-memory`; and (added
 2026-12-11) `the-council`, whose near-misses go to `architect-deep-dive`,
-`devils-advocate` and, for a one-fact question, no skill.
+`devils-advocate` and, for a one-fact question, no skill. Five more, marked `"source": "observed"`, come
+from requests real sessions got wrong or kept repeating (added 2026-12-23): two production failures that
+`incident-fix` never picked up, the near-miss that keeps a rollback out of `hotfix`, a bare "review the PR
+<link>" that ran no review skill, and a repeat review of several PRs.
 
 - Three **should trigger**: the skill under test is the right first pick.
 - Three **should not**: near-misses. Most belong to a neighbour (`expected` names it:
@@ -37,11 +40,12 @@ Each case records:
 | `should_trigger` | whether that skill should be the first one picked |
 | `expected` | the skill that should be picked first, or `null` for none of this repo's skills |
 | `split` | `train` or `heldout` |
+| `source` | `observed` for a case taken from a real session; always `train`. Absent on the drawn ones |
 
 ## The split, and the rule
 
 One of every three cases in each (skill, should/should-not) group was drawn at random into
-`heldout` (seeds recorded in `cases.json`): 176 train, 88 held-out. The split is stored, not
+`heldout` (seeds recorded in `cases.json`): 181 train (five of them observed, not drawn), 88 held-out. The split is stored, not
 re-derived, so adding cases never moves an existing one.
 
 **Only train cases may be read while editing a description.** Run `--split train`, read those
@@ -222,3 +226,17 @@ a rough per-run figure for each model, and `--max-budget-usd` (default 0.25) is 
 - **One run per case is noisy.** With three should-trigger cases per skill a single flip moves a
   skill's rate by a third. Use `--reps 3` or more before reading anything into a per-skill number.
 - **First pick only.** A run that picks the neighbour first and the right skill second is a miss.
+
+### Results: requests that ran no skill, 2026-12-23
+
+`claude-opus-5-5`, CLI 2.1.295. The five `observed` cases picked the right skill in 9 of 15 runs with the
+old descriptions and in every run with the new ones (`trigger/before-20261223b/`, `after-20261223b/`).
+incident-fix's text was then narrowed twice, because one `hotfix-yes` run in nine had moved to it. With the
+final text (`after-20261223d/`, five reps, hotfix and incident-fix): 72 of 75 right, held-out 20 of 20.
+peer-review's description did not change after its 24 of 24 (`after-20261223c/`).
+
+**Open:** all three misses are `hotfix-yes-2`, the surname with an apostrophe that returns a 500: hotfix 2,
+incident-fix 2, no skill 1. The runs that chose incident-fix say why: the crash suggests SQL injection, which
+is a security exposure. It went to hotfix in all six runs on this model in November, but the old text has not been re-run on this
+CLI version, so the wording is not proven to be the cause. It was left alone: hotfix hands a confirmed
+exposure to incident-fix anyway, and wording that turns a *suspected* exposure away would be worse.
