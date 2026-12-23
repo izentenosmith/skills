@@ -111,6 +111,7 @@ evals/fixtures/*/.venv/
 evals/fixtures/incident/repo/
 evals/fixtures/release-notes/repo/
 evals/fixtures/pr-review/repo/
+evals/fixtures/pr-rounds/repo/
 evals/fixtures/pr-prep/repo/
 evals/fixtures/code-xray/repo/
 evals/fixtures/test-review/repo/

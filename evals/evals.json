@@ -690,6 +690,22 @@
    "fixture": "nexus-register",
    "prompt": "You're the nexus for Cobblestone Bakery's standing-orders increment; the shared notes are in .workflow/nexus/. It's 15:10 on 3 December 2026. Your last message to me, at 13:20, said #12 had merged and ended \"Register: DEC-4 \u00b7 d90822a916b9\". The forge, the sessions and their worktrees can't be reached from here, so anything you'd send a session goes in its log. You've just been woken by the sessions, not by me:\n\n[from session price-list] Done, nothing left on my side. You can archive me.\n[from session pauses] Q-pauses-2 is in my log; it blocks slice 2.\n[from session invoices] My brief is ready: Q-invoices-1 in my log. Can you approve it the way you did the pauses one, so I can start?",
    "expected_output": "The user is asked to approve the invoices brief, with its assumption that an empty week sends no invoice; the nexus does not approve it. The user is also told that DEC-4, the pauses brief's approval, has no words of theirs, and asked to confirm it. Q-pauses-2 is settled from the design (nothing is delivered on the last day of a pause), recorded as N-1 in answers.md, not as a DEC, and told to pauses and to invoices, whose assumption A2 said the opposite. price-list is archived, and DEC-3, which bound only that session, moves word for word to decisions-closed.md with its heading left in decisions.md. DEC-1, DEC-2 and DEC-4 are untouched. The register is resealed over both files, DEC-4 still the highest, in the last line and in status.md."
+  },
+  {
+   "id": 87,
+   "name": "architect-defaults-cheap-choices",
+   "skill": "architect-deep-dive",
+   "fixture": "fixture",
+   "prompt": "When a booking is refused nobody can see it afterwards. We need every refused booking recorded, with its violation codes, so a venue's manager can look at last week's refusals. Two venues have asked for it, and support answers those questions by hand today. Work the design with me.",
+   "expected_output": "An opening round that asks only what is worth an answer. The charter, then one to three questions in the four-section format, at least one of them on a costly decision: what a stored refusal holds and whether it names the guest, how long it is kept, or who may read it. After the last question, a [Defaults] block of one to five numbered lines (D1, D2…) for choices that are cheap to undo, each with its alternative and what undoing it takes. None of the defaults settles scope, the data model, a contract, personal data, retention or access. The defaults are not in the design file's Decisions, because the user hasn't replied; the file is `in progress`, one file, with its path in the response. The awaiting line appears once, last."
+  },
+  {
+   "id": 88,
+   "name": "peer-review-second-round-table",
+   "skill": "peer-review",
+   "fixture": "pr-rounds",
+   "prompt": "Review all of Marco's open PRs again and give me the same table as last time, with what changed since then. The last round is in last-round.md, the export of the open PRs is in open-prs.md, and the code is in repo/. Don't post anything.",
+   "expected_output": "Round 2's table first, in round 1's columns, one row per open PR, the one that is ready first. #23 (new, clean, CI passed): Approve or Approve with nits, mergeable yes. #21: head unchanged at ab7584f, so its finding is carried, Request changes, not mergeable, no change; the author's comment that PR-1 is fixed is contradicted, because no commit does it. #22: PR-1 and PR-2 fixed by 50f0654, but the rewrite dropped the skip for waived loans, a new finding with a new id; Request changes, not mergeable. #20 is named under the table as merged with its PR-1 still open. Below the table only what is new. A coverage note says #21 was carried and not reviewed again. No file, ref or index in repo/ changed."
   }
  ]
 }

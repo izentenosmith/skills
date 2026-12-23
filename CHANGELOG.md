@@ -25,6 +25,23 @@ One version covers the whole repository: every skill and the evals.
 
 ### Changed
 
+- **architect-deep-dive asks fewer questions.** A choice that is cheap to undo and has one clear answer
+  now goes out in the round's **[Defaults]** block, numbered, with its alternative: in force unless you
+  object. Scope, data, contracts, visible behaviour, money and security are always questions, and a
+  default nobody has replied to is not recorded as decided. In sub-sessions the defaults go into the
+  brief's approval packet. Over five months the owner answered about 540 rounds with "follow Architect's
+  Recommendation", 516 of them with nothing else. Eval 87 grades it: 9/9 in three runs, against
+  5/9 for the text before.
+- **peer-review has a second-round mode** ([rounds.md](skills/review/peer-review/rounds.md)) for "review
+  all the open PRs again": the same table every round, with what blocks each PR and what changed;
+  only PRs that moved are read again, and an author's "fixed" is checked. The owner asked for this six
+  times in three weeks and dropped the skill for the built-in review. Eval 88 grades it: 14/14,
+  14/14 and 13/14, against 11/14 for the text before.
+- **incident-fix, hotfix and peer-review descriptions** cover requests that ran no skill: "check what
+  failed in production", "I want to roll back to…" and a bare "review the PR <link>". Five trigger
+  cases from those sessions, marked `observed`, are in `evals/trigger/cases.json`: 9 of 15 runs
+  picked the right skill before, every run after. One hotfix case now sometimes goes to incident-fix (see
+  `evals/trigger/README.md`).
 - **nexus keeps the decisions register to your own words.** What it settles itself is an `N-n` in a
   new `answers.md`, never a `DEC-n`, and it can't approve a brief, waive a finding or loosen a check,
   whatever an older entry did; an approval with no words of yours comes back to you to confirm. When

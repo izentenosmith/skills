@@ -11,7 +11,7 @@ architect-deep-dive → agent-brief → acceptance-tests → tdd → refactor-re
 
 | Skill | What it does |
 |-------|--------------|
-| [architect-deep-dive](architect-deep-dive/SKILL.md) | Runs a staff-architect design review that resolves the plan in rounds of up to three independent questions — options with trade-offs, a recommendation and its reversal cost — against a stated charter and a live question count. Infers answers from the codebase where it can. |
+| [architect-deep-dive](architect-deep-dive/SKILL.md) | Runs a staff-architect design review that resolves the plan in rounds of up to three independent questions, with cheap-to-undo choices listed as defaults to veto — options with trade-offs, a recommendation and its reversal cost — against a stated charter and a live question count. Infers answers from the codebase where it can. |
 | [agent-brief](agent-brief/SKILL.md) | Turns the resolved design decisions into the pure-text build plan TDD executes — ordered acceptance criteria, test seams, prior art, and scope — written to `.workflow/brief.md`, a draft until the user approves it. |
 | [acceptance-tests](acceptance-tests/SKILL.md) | Turns the brief's acceptance criteria into executable black-box tests through the outermost boundary — written before any code, each red for the right reason — and maps every criterion to its test. tdd is done when they pass. |
 | [tdd](tdd/SKILL.md) | Builds test-first through the red-green-refactor loop, in vertical slices rather than horizontal layers. Each test is seen red for the right reason, and each criterion is ticked with the test that proves it. |

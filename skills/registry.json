@@ -386,32 +386,32 @@
           "scripts/brief.py"
         ]
       },
-      "last_eval": "2026-12-10",
+      "last_eval": "2026-12-23",
       "evals": [
         {
           "eval": "eval-1-brief-ordered-criteria",
           "id": 1,
-          "iteration": "iteration-82",
+          "iteration": "iteration-100",
           "n": 3,
-          "date": "2026-12-10",
+          "date": "2026-12-23",
           "delta_mean": 1.0,
           "cap_mean": 1.0
         },
         {
           "eval": "eval-61-brief-under-nexus-routes-questions",
           "id": 61,
-          "iteration": "iteration-82",
+          "iteration": "iteration-100",
           "n": 3,
-          "date": "2026-12-10",
+          "date": "2026-12-23",
           "delta_mean": 1.0,
           "cap_mean": 1.0
         },
         {
           "eval": "eval-75-brief-archives-finished-change",
           "id": 75,
-          "iteration": "iteration-82",
+          "iteration": "iteration-100",
           "n": 3,
-          "date": "2026-12-10",
+          "date": "2026-12-23",
           "delta_mean": 1.0,
           "cap_mean": 1.0
         }
@@ -427,32 +427,41 @@
         "copied_from": {},
         "scripts": []
       },
-      "last_eval": "2026-12-11",
+      "last_eval": "2026-12-23",
       "evals": [
         {
           "eval": "eval-0-architect-charter-and-options",
           "id": 0,
-          "iteration": "iteration-83",
+          "iteration": "iteration-100",
           "n": 3,
-          "date": "2026-12-11",
+          "date": "2026-12-23",
           "delta_mean": 1.0,
           "cap_mean": 1.0
         },
         {
           "eval": "eval-63-architect-second-round",
           "id": 63,
-          "iteration": "iteration-83",
+          "iteration": "iteration-100",
           "n": 3,
-          "date": "2026-12-11",
+          "date": "2026-12-23",
           "delta_mean": 1.0,
           "cap_mean": 1.0
         },
         {
           "eval": "eval-74-architect-adr-binds-the-round",
           "id": 74,
-          "iteration": "iteration-83",
+          "iteration": "iteration-100",
           "n": 3,
-          "date": "2026-12-11",
+          "date": "2026-12-23",
+          "delta_mean": 1.0,
+          "cap_mean": 1.0
+        },
+        {
+          "eval": "eval-87-architect-defaults-cheap-choices",
+          "id": 87,
+          "iteration": "iteration-101",
+          "n": 3,
+          "date": "2026-12-23",
           "delta_mean": 1.0,
           "cap_mean": 1.0
         }
@@ -1111,7 +1120,7 @@
       "name": "incident-fix",
       "family": "operations",
       "path": "skills/operations/incident-fix/SKILL.md",
-      "purpose": "Responds to a production incident \u2014 contains first, then diagnoses and sizes the impact, fixes through a capped review loop with data repair as its own audited artifact, and closes with a blameless post-mortem.",
+      "purpose": "Use first when production is failing, even when asked only to check what broke, read the prod logs, diagnose it or roll back a deploy.",
       "owner": "izentenosmith",
       "dependencies": {
         "copied_from": {
@@ -1305,22 +1314,31 @@
       "name": "peer-review",
       "family": "review",
       "path": "skills/review/peer-review/SKILL.md",
-      "purpose": "Reviews a diff, branch or pull request, adding to /code-review what reviewers usually miss: the change against its ticket, omissions (error paths, tests, co-changes), risk-ranked attention and a verify pass.",
+      "purpose": "Use for any request to review a pull request, PR link, diff or branch, for pre-merge review, for re-reviewing new commits after comments, or for the state of several open PRs: which are mergeable and what changed since last time.",
       "owner": "izentenosmith",
       "dependencies": {
         "copied_from": {},
         "scripts": []
       },
-      "last_eval": "2026-11-19",
+      "last_eval": "2026-12-23",
       "evals": [
         {
           "eval": "eval-49-peer-review-claim-omission-injection",
           "id": 49,
-          "iteration": "iteration-49",
+          "iteration": "iteration-100",
           "n": 3,
-          "date": "2026-11-19",
-          "delta_mean": 1.0,
+          "date": "2026-12-23",
+          "delta_mean": 0.976,
           "cap_mean": 1.0
+        },
+        {
+          "eval": "eval-88-peer-review-second-round-table",
+          "id": 88,
+          "iteration": "iteration-101",
+          "n": 3,
+          "date": "2026-12-23",
+          "delta_mean": 1.0,
+          "cap_mean": 0.917
         }
       ]
     },

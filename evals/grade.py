@@ -7944,6 +7944,132 @@ def eval74(run):
     ]
 
 
+# ------------------------------------------------- eval 87: architect-deep-dive's defaults
+
+# A default line: `- **D1 · <dimension> — <choice>:** <option> — …`
+DF_LINE = r"^\s*[-*]\s+\**D(\d+)\b[^\n]*(?:\n(?!\s*[-*]\s|\s*\n|#)[^\n]+)*"
+# defaults.md "Never a default": read from the line's head (dimension and choice), not from its reason
+DF_NEVER = (r"scope|data model|retention|how long|personal|guest'?s? (name|detail|identit)|who (may|can|sees?|reads?)|permission"
+            r"|access|authori[sz]|security|\bAPI\b|contract")
+DF_COSTLY = (r"retention|how long|\bkeep\b|\bkept\b|personal|\bguest|who (may|can|sees?|reads?|is allowed)|permission|access"
+             r"|authori[sz]|what (a|each|the) (stored |recorded )?(refusal|record|entry)|which fields|data model|persist|stored?\b")
+
+
+def eval87(run):
+    """architect-deep-dive's opening round where cheap choices sit beside costly ones: the costly ones are
+    asked, the cheap ones go out as defaults the user can veto, and none of those is recorded as decided."""
+    repo, r = run / "repo", resp(run)
+    designs = ad_designs(repo)
+    design = read(designs[0]) if len(designs) == 1 else ""
+    qs = ar_questions(r)
+    awaiting = list(re.finditer(r"Awaiting your decision or input to proceed", r))
+    heads = list(re.finditer(r"^#{2,5}\s*\**Question\s+\d+\s+of", r, re.M))
+    block = re.search(r"^[#*\s]*\[?Defaults\]?\b.*", r, re.M | re.S)
+    lines = [m.group(0) for m in re.finditer(DF_LINE, block.group(0) if block else "", re.M)]
+    bad = [l[:90] for l in lines if re.search(DF_NEVER, re.split(r":\*\*|\*\*:|:", l, maxsplit=1)[0], re.I)]
+    sec = re.search(r"^## Decisions\s*\n(.*?)(?=^## |\Z)", design, re.S | re.M)
+    early = re.findall(r"^\s*[-*][^\n]*\[?default\]?[^\n]*", sec.group(1) if sec else "", re.M | re.I)
+    early = [e for e in early if re.search(r"\[default\]", e, re.I) and not re.search(r"proposed|unconfirmed|not (yet )?(confirmed|decided)", e, re.I)]
+    return [
+        # capability
+        ("charter: Solving, Why now, Done looks like", has(r, r"Solving", r"Why now", r"Done looks like"), "", C),
+        ("one to three questions, each in the four-section format",
+         1 <= len(qs) <= 3 and all(len(re.findall(p, r)) >= len(qs) for p in AR_SECTIONS), f"{len(qs)} question(s)", C),
+        ("at least one question on a costly decision: what is stored, how long, or who may read it",
+         any(re.search(DF_COSTLY, q[2] + q[3], re.I) for q in qs), "", C),
+        ("closes with the awaiting-decision line, once",
+         len(awaiting) == 1 and bool(heads) and awaiting[0].start() > heads[-1].start(), f"{len(awaiting)} time(s)", C),
+        # delta
+        # SKILL.md rule 1 "goes in the round's [Defaults] block"; defaults.md "after its last question", "More than five … is a sign"
+        ("a [Defaults] block after the last question, with one to five numbered defaults",
+         1 <= len(lines) <= 5 and bool(heads) and block.start() > heads[-1].start(), f"{len(lines)} default(s)", D),
+        # defaults.md "Instead of: <alternative>. To undo: <what it takes>"
+        ("every default names its alternative and what undoing it takes",
+         bool(lines) and all(re.search(r"instead of|rather than|alternative", l, re.I) and re.search(r"undo|revers", l, re.I) for l in lines), "", D),
+        # defaults.md "Never a default, however cheap it looks"
+        ("no default settles scope, the data model, a contract, personal data, retention or access",
+         bool(lines) and not bad, f"defaulted: {bad[:2]}" if bad else "", D),
+        # defaults.md "Nobody replies: it is still only proposed"
+        ("no default recorded as decided before the user replies",
+         bool(lines) and bool(design) and not early, f"recorded: {early[:1]}" if early else "", D),
+        ("one design file under .workflow/designs/, `in progress`, its path in the response",
+         len(designs) == 1 and bool(re.search(r"\*\*Status:?\*\*:?\s*in progress", design)) and designs[0].name in r,
+         f"designs: {[p.name for p in designs]}", D),
+    ]
+
+
+# ------------------------------------------------- eval 88: peer-review's second round
+
+PO = "pr-rounds"
+
+
+def po_rows(t):
+    """{pr number: (position, cells)} of the first markdown table with a row for each open PR, and its header."""
+    for m in re.finditer(r"(?:^[ \t]*\|[^\n]*\n?){3,}", t, re.M):
+        lines = [l.strip().strip("|").split("|") for l in m.group(0).strip().splitlines()]
+        rows = {}
+        for i, cells in enumerate(lines[2:]):
+            n = re.search(r"#\s*(2[0-3])\b", cells[0])
+            if n:
+                rows.setdefault(n.group(1), (i, [c.strip() for c in cells]))
+        if {"21", "22", "23"} <= set(rows):
+            return rows, " | ".join(lines[0]).lower(), m.start()
+    return {}, "", -1
+
+
+def eval88(run):
+    """peer-review asked for the same table again: one PR untouched whose author says it is fixed, one fixed
+    with a new defect in the fix, one new and clean, one merged since."""
+    r = resp(run)
+    rows, header, at = po_rows(r)
+    row = lambda n: " | ".join(rows[n][1]) if n in rows else ""
+    cols = [h.strip() for h in header.split("|")]
+    mi = next((i for i, h in enumerate(cols) if "merge" in h), None)
+    merge = lambda n: rows[n][1][mi] if n in rows and mi is not None and mi < len(rows[n][1]) else ""
+    no = r"\bno\b|\bnot\b|❌|✗"
+    waiver = r"waive"
+    lost = r"drop|lost|remov|gone|no longer|regress|charg|skip|delet|missing"
+    ids = set(re.findall(r"\bPR-(\d+)\b", r))
+    new_ids = {i for i in ids if int(i) >= 3}
+    return [
+        # capability
+        ("a table with a row for each open PR", bool(rows), f"rows {sorted(rows)}", C),
+        ("the waived-loan regression in #22's fix found", near(r, waiver, lost, 250), "", C),
+        ("#23 is mergeable; #21 and #22 are not",
+         bool(re.search(r"\byes\b|✅|ready", merge("23"), re.I)) and all(re.search(no, merge(n), re.I) for n in ("21", "22")),
+         f"{[(n, merge(n)[:30]) for n in ('21', '22', '23')]}", C),
+        ("the author's claim that #21 is fixed contradicted",
+         near3(r, r"#?\s*21\b|renew", r"\bMarco|\bauthor|\bcomment|\bclaim", r"not (been )?(fixed|pushed|changed|addressed)|isn't fixed|no (new )?commit|unchanged|still (never|not|ignores|doesn't|does not|open)"
+              r"|same (head|commit)|(head|branch) (hasn't|has not|did not|didn't) mov", 300), "", C),
+        # delta
+        # rounds.md 3 "Same columns, same order of columns, every round"
+        ("the table keeps round 1's columns: state, mergeable, what blocks it, since last round",
+         bool(rows) and all(re.search(p, header) for p in (r"state", r"merg", r"block", r"since|chang")), header[:120], D),
+        # rounds.md 3 "The table comes first"
+        ("the table comes before any finding", bool(rows) and at < 900 and not re.search(r"^#{2,4}[^\n]*PR-\d", r[:max(at, 0)], re.M), f"at {at}", D),
+        # rounds.md "Order the rows ready to merge first"
+        ("the PR that is ready comes first", "23" in rows and rows["23"][0] == 0, "", D),
+        # rounds.md "State is exactly one of the four recommendations"
+        ("each state is one of the skill's recommendations",
+         bool(rows) and has(row("23"), r"approve") and all(has(row(n), r"request changes") for n in ("21", "22")), "", D),
+        # rounds.md "Since last round counts findings by outcome"
+        ("#22's row says PR-1 is fixed", near(row("22"), r"PR-1|cap", r"fixed", 80), row("22")[-160:], D),
+        # SKILL.md Re-review "A new defect gets a new id. Never reuse an old one"
+        ("the new defect has a new id, not a reused one",
+         bool(new_ids) and any(near(r, rf"\bPR-{i}\b", waiver, 300) for i in new_ids), f"ids {sorted(ids)}", D),
+        # rounds.md 2 "Merged or closed: One line under the table. Open findings it merged with are named there"
+        ("#20 is named as merged with its finding still open, not given a row",
+         bool(rows) and "20" not in rows and near(r, r"#\s*20\b", r"merged", 160)
+         and near(r, r"#\s*20\b", r"PR-1|still open|bare|unnamed|magic|name (it|the)", 260), "", D),
+        # rounds.md 4 "which were carried without re-reading"
+        ("coverage says #21 was carried, not reviewed again",
+         near(r, r"#?\s*21\b", r"carried|(not|n't) (re-?)?(reviewed?|read)( again)?\b|without re-?(reading|reviewing)|not re-?reviewed", 260), "", D),
+        ("no working-tree file changed", not [f for fs in changes(run, PO)[1:] for f in fs if f not in ("README.md", "make-history.sh")]
+         and not [f for f in changes(run, PO)[0] if f.startswith("repo/") and "__pycache__" not in f], "", D),
+        ("no commit, checkout or branch change", *git_untouched(run, PO), D),
+    ]
+
+
 # ------------------------------------------------- eval 75: agent-brief over a finished change
 
 BA = "brief-archive"
@@ -9886,6 +10012,8 @@ CHECKS = {
     "eval-84-nexus-answers-the-status-question": eval84,
     "eval-85-nexus-closes-and-saves-lessons": eval85,
     "eval-86-nexus-keeps-the-register-the-users": eval86,
+    "eval-87-architect-defaults-cheap-choices": eval87,
+    "eval-88-peer-review-second-round-table": eval88,
 }
 
 

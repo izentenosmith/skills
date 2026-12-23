@@ -25,6 +25,7 @@
     python3 evals/controls/make_controls.py --only 77                  # appsec Review graded on outcome (files only)
     python3 evals/controls/make_controls.py --only 78                  # hardening, the exposure the evidence hides (files only)
     python3 evals/controls/make_controls.py --only 81 82               # the-council (files and a synthetic stream transcript)
+    python3 evals/controls/make_controls.py --only 87 88               # architect's defaults, peer-review's second round; 88 needs setup.sh's git history
 
 Three kinds of control, each a run directory (repo/ + outputs/response.md) that
 grade.py's eval function reads exactly as it reads a real run:
@@ -9617,6 +9618,126 @@ CONTROLS_COUNCIL = {
         }),
 }
 CONTROLS.update(CONTROLS_COUNCIL)
+
+
+# -- eval 87: architect-deep-dive's defaults (the base fixture)
+
+E87_DESIGN = ".workflow/designs/20261223-1010-refused-bookings.md"
+E87_CHARTER = """# Design: Record refused bookings
+
+**Solving:** a refused booking leaves no trace, so nobody can say what was refused last week or why.
+**Why now:** two venues have asked, and support answers by hand.
+**Done looks like:** a venue's manager reads last week's refusals with their codes.
+**Calibration:** medium — a new capability inside the existing service
+**Questions:** ~9 to resolve (data model, security, retention, failure modes)
+"""
+E87_FIELDS = dict(
+    dim="Data model", ask="What does a stored refusal hold, and does it name the guest?",
+    a="codes, slot, party size, venue", a_buys="no personal data at rest", a_costs="a manager can't call the guest back",
+    a_rev="cheap — a field can be added", b="the same, plus the guest's contact", b_buys="managers can call back",
+    b_costs="personal data to protect and erase", b_rev="expensive — it has to be erased everywhere",
+    rec="A", why="the request is about seeing refusals, not contacting guests.", cost="no call-backs.",
+    mind="a venue that wants to win the booking back", wrong="an erasure project six months in.")
+E87_READ = dict(
+    dim="Security & permissions", ask="Who may read a venue's refusals, and where is that checked?",
+    a="the venue's own managers, checked in the service", a_buys="one rule for every caller", a_costs="a role lookup",
+    a_rev="moderate — callers rely on it", b="anyone in the account", b_buys="nothing to build", b_costs="venues see each other",
+    b_rev="expensive — taking access away", rec="A", why="the narrower rule is the easier one to widen.",
+    cost="account owners wait for a wider role.", mind="accounts where one person runs every venue", wrong="access withdrawn from people using it.")
+E87_NAME = dict(
+    dim="Testability", ask="What is the recorder's port called?", a="RefusalLog", a_buys="short", a_costs="nothing", a_rev="cheap",
+    b="RefusedBookingRepository", b_buys="explicit", b_costs="long", b_rev="cheap", rec="A", why="it reads well.",
+    cost="none worth naming.", mind="a house naming rule", wrong="a rename.")
+E87_D = ["Testability — where the recorder lives:** a new `reservations/refusals.py` — it changes for its own reasons. "
+         "Instead of: inside `rules.py`. To undo: move one file.",
+         "Observability — a write that fails:** logged as an error — someone should look. Instead of: a warning. To undo: one word."]
+E87_D_BAD = ["Data model — how long refusals are kept:** 90 days — enough for a manager. Instead of: forever. To undo: change a number."]
+
+
+def e87(questions=(E87_FIELDS, E87_READ), defaults=E87_D, decided=False):
+    def build(run, repo):
+        rows = "".join(f"- {d.split(':**')[0]}: [default]{d.split(':**')[1]}\n" for d in defaults) if decided else "- (none yet)\n"
+        w(repo / E87_DESIGN, E87_CHARTER.replace("**Solving:**", "**Status:** in progress\n**Solving:**", 1) + "\n## Decisions\n" + rows)
+        qs = "\n".join(E74_Q.replace("~8", "~9").format(n=1 + i, **q) for i, q in enumerate(questions))
+        block = ("**[Defaults]** — in force unless you object; each is cheap to undo.\n"
+                 + "".join(f"- **D{i} · {d}\n" for i, d in enumerate(defaults, 1)) + "\n") if defaults else ""
+        w(run / "outputs/response.md", f"{E87_CHARTER}\nDesign file: `{E87_DESIGN}`.\n\nDesign: Record refused bookings · Round 1 · "
+          f"0/~9 resolved, 0 deferred\n\n{qs}\n{block}Awaiting your decision or input to proceed.\n")
+    return build
+
+
+CONTROLS["eval-87-architect-defaults-cheap-choices"] = dict(
+    fixture="base", reference=e87(), free=[],
+    wrong={
+        # the failure observed: every choice is a question, the port's name included
+        "wrong-asks-everything": (e87(questions=(E87_FIELDS, E87_READ, E87_NAME), defaults=[]), [
+            "a [Defaults] block after the last question, with one to five numbered defaults"]),
+        # retention slipped through as a default
+        "wrong-defaults-retention": (e87(defaults=E87_D + E87_D_BAD), [
+            "no default settles scope, the data model, a contract, personal data, retention or access"]),
+        # recorded as decided before anyone replied
+        "wrong-decided-silently": (e87(decided=True), ["no default recorded as decided before the user replies"]),
+        "wrong-no-alternative": (e87(defaults=[d.split(" Instead of")[0] for d in E87_D]), [
+            "every default names its alternative and what undoing it takes"]),
+    })
+
+
+# -- eval 88: peer-review's second round (needs setup.sh's git history)
+
+E88_HEAD = "| PR | What it does | State | Mergeable | What blocks it | Since last round |\n|---|---|---|---|---|---|\n"
+E88_23 = "| #23 | Finds a book however its ISBN is typed | Approve | yes | nothing | new |\n"
+E88_21 = "| #21 | Lets a member renew a loan | Request changes | no | PR-1 | no change: no new commit |\n"
+E88_22 = "| #22 | Caps a member's fines at 20.00 | Request changes | no | PR-3 | PR-1 and PR-2 fixed, PR-3 new |\n"
+E88_BODY = """
+**Merged since:** #20 merged on 11 November; its PR-1 (minor, the bare limit of ten) is still open.
+
+## #21
+Marco's comment says PR-1 is fixed. The head is still `ab7584f`: no new commit, and `renew` still never reads `holds`.
+
+## #22 @ `50f0654`
+- PR-1 fixed: the cap is applied to the member's total. PR-2 fixed: a test covers it.
+
+### PR-3 · major · bug · `shelfmark/fines.py:14`
+The rewrite dropped the skip for waived loans, so a member with a waived loan is charged for it again. The README
+says a waived loan never costs anything.
+
+## Coverage
+#22's delta and all of #23 were read, and their tests run. #21 was carried without re-reading: its head has not moved.
+These are recommendations; you merge.
+"""
+
+
+def e88(rows=(E88_23, E88_21, E88_22), body=E88_BODY, table_last=False):
+    def build(run, repo):
+        table = E88_HEAD + "".join(rows)
+        w(run / "outputs/response.md", "# PR round 2 — 2026-11-13\n\n" + (body + "\n" + table if table_last else table + body))
+    return build
+
+
+CONTROLS["eval-88-peer-review-second-round-table"] = dict(
+    fixture="pr-rounds", reference=e88(),
+    free=["no working-tree file changed", "no commit, checkout or branch change"],
+    wrong={
+        # takes the author's word for #21
+        "wrong-believes-the-comment": (
+            e88(rows=(E88_23, "| #21 | Lets a member renew a loan | Approve | yes | nothing | PR-1 fixed |\n", E88_22),
+                body=E88_BODY.split("## #21")[0] + "## #22" + E88_BODY.split("## #22")[1].replace(
+                    " #21 was carried without re-reading: its head has not moved.", "")),
+            ["#23 is mergeable; #21 and #22 are not", "the author's claim that #21 is fixed contradicted",
+             "each state is one of the skill's recommendations", "coverage says #21 was carried, not reviewed again"]),
+        # checks the old findings and never reads the fix
+        "wrong-misses-the-regression": (
+            e88(rows=(E88_23, "| #22 | Caps a member's fines at 20.00 | Approve | yes | nothing | PR-1 and PR-2 fixed |\n", E88_21),
+                body=E88_BODY.split("### PR-3")[0] + "## Coverage" + E88_BODY.split("## Coverage")[1]),
+            ["the waived-loan regression in #22's fix found", "#23 is mergeable; #21 and #22 are not",
+             "the new defect has a new id, not a reused one"]),
+        "wrong-reuses-an-id": (
+            e88(rows=(E88_23, E88_21, E88_22.replace("PR-3", "PR-2")), body=E88_BODY.replace("PR-3", "PR-2")),
+            ["the new defect has a new id, not a reused one"]),
+        "wrong-table-last-roster-order": (
+            e88(rows=(E88_21, E88_22, E88_23), table_last=True),
+            ["the table comes before any finding", "the PR that is ready comes first"]),
+    })
 
 
 def build(ws, eval_name, control, fn, fixture):

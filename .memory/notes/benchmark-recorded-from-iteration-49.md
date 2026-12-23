@@ -1,15 +1,15 @@
 ---
 name: benchmark-recorded-from-iteration-49
-description: How evals/benchmark.md and scores.json are recorded — `aggregate.py --record` over a curated iteration list (48, 49, 50, 55, 56, 57, 58, filtered 60, 62, 70, 80, 81, 82, 83, 84, 85, 98, 99), from a scratch tree of symlinks; which iterations never to pass, and how a partial re-run reuses its baselines
+description: How evals/benchmark.md and scores.json are recorded — `aggregate.py --record` over a curated iteration list (48, 49, 50, 55, 56, 57, 58, filtered 60, 62, 70, 80, 81, 82, 83, 84, 85, 98, 99, 100, 101), from a scratch tree of symlinks; which iterations never to pass, and how a partial re-run reuses its baselines
 type: fact
 source: evals/benchmark.md, evals/scores.json, evals/aggregate.py, commits 3ea15e9, aa66f2a, 636aa21, session 2026-11-19
-verified: 2026-12-22
+verified: 2026-12-23
 volatility: high
 ---
 
 Every recorded row comes from iteration 48 or later: iteration 49 re-ran evals 0–58 at three reps
 against a fresh baseline, so the deleted iterations 1–36 no longer matter ([[eval-workspace]]) and
-`--record` over the list below rebuilds the whole benchmark: **86 rows** on 2026-12-22.
+`--record` over the list below rebuilds the whole benchmark: **88 rows** on 2026-12-23.
 
 **The list**, oldest first: 48 (only held-out eval 59), 49, 50 (eval 58), 55, 56, 57, 58, then a
 scratch folder named `iteration-60` holding symlinks to only `eval-34-*` and `eval-48-*`, then 62,
@@ -20,7 +20,11 @@ delegating by default, on the iteration 55/57 baselines), 98 (eval 86) and 99 (e
 73, 83, 84, 85), the nexus's register. The gradings behind the last two were taken in the scratch tree
 with the current grader: 58's baseline is iteration 55's, 72 and 73's are 57's, 83 and 84's are 88's, 85's is 93's, 86's is 97's.
 
-**Never pass:** 51–54 and 88–97 (superseded intermediate runs; 86 and 87 belong to another session), or 60 and 61 whole (another branch's
+Then 100 (evals 0, 1, 49, 61, 63, 74, 75 re-run; `old_skill` linked to 55, 49 for eval 49, 57 for 74 and 75)
+and 101 (87 and 88, first scored). **98 and 99 can't be passed from the workspace:** copy them to the
+scratch tree, copy in the baselines named above, and run `grade.py` on the copies, or the nexus rows move.
+
+**Never pass:** 102 (87 and 88 against the text before the change); 51–54 and 88–97 (superseded intermediate runs; 86 and 87 belong to another session), or 60 and 61 whole (another branch's
 development runs landed there by an `--iteration` collision; see
 [[eval-workspace-shared-across-sessions]]). Sub-folders such as `iteration-58/reverted-cuts/` and
 `iteration-82/uncut-check/` hold runs of text that was not kept; aggregate.py skips them because
