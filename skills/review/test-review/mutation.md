@@ -3,7 +3,7 @@
 > "Would this test fail if the behaviour broke?" is the whole of lens K in one question (TR1, TR3).
 > This file makes it concrete in three steps. First **name** a plausible mutation of a changed
 > production line. Then **read** the test to see whether an assertion would catch it. At Deep, or
-> when a verifier settles a candidate, **probe** it: apply the mutation in a scratch copy and run
+> when only a run can settle a candidate, **probe** it: apply the mutation in a scratch copy and run
 > the test. The same file covers the two other probes this skill relies on: the **regression probe**
 > for a bug fix, and the **flakiness reproduction**.
 >
@@ -16,7 +16,7 @@
 ## 1. Mutation thinking: name the mutation
 
 For each changed production branch, pick the mutation a real mistake would most likely produce.
-Name it as a one-line edit at `file:line`. One mutation per branch is enough at Standard. Take the
+Name it as a one-line edit at `file:line`. One mutation per branch is enough at Quick and Standard. Take the
 one closest to the claim.
 
 | Construct on the changed line | Mutations to name | What kills it |
@@ -68,7 +68,7 @@ Its scenario names the mutation, why the test still passes, and the probe that w
 
 ## 3. The manual mutation probe
 
-A probe turns a reasoned survivor into a CONFIRMED one. Run it only where the tier or the verifier
+A probe turns a reasoned survivor into a CONFIRMED one. Run it only where the tier or the verify step
 calls for it, never in the work tree, and never with a change to the user's environment.
 
 - [ ] **Make a scratch copy.** Copy the tree into the scratch directory without `.git`, for example
@@ -77,6 +77,10 @@ calls for it, never in the work tree, and never with a change to the user's envi
   `git stash`: both write to the repository's shared git state.
 - [ ] **Run the baseline first, twice.** Run only the targeted test, unmutated. It must pass both
   times. If it fails, or passes once, the probe is void: record the flake (section 4) instead.
+- [ ] **Prove the test loads the scratch copy.** An editable install or a path setting can import the
+  original, and then every mutation "survives". Print the module's path from the test run (Python:
+  `<module>.__file__`), or break the unit on purpose once and see the test fail. If it loads the original,
+  put the scratch source first on the path (`PYTHONPATH=<scratch>/probe-<id>/src`) and check again.
 - [ ] **Apply exactly one mutation.** Make the one-line edit you named. Save it as a diff so the
   report can quote it.
 - [ ] **Run the targeted test twice.** Use the project's own runner from its existing environment.
@@ -91,7 +95,7 @@ calls for it, never in the work tree, and never with a change to the user's envi
 
 | Baseline | Mutated, run 1 | Mutated, run 2 | Means |
 |---|---|---|---|
-| pass, pass | pass | pass | **Survived.** The test can't detect this mutation: CONFIRMED |
+| pass, pass | pass | pass | **Survived,** once the scratch copy is proven to be what ran. The test can't detect this mutation: CONFIRMED |
 | pass, pass | fail (assertion) | fail (assertion) | **Killed.** The candidate is REFUTED |
 | pass, pass | fail | pass, or the reverse | **Flaky.** Report a flakiness finding and reproduce it (section 4). The mutation result is void |
 | fail, or mixed | any | any | **Void.** The test is broken or flaky before any mutation. Report that instead |
@@ -138,7 +142,7 @@ A flaky test near concurrent code is a probable race in the code, not only a def
 | A test is flaky (TQ-21 to TQ-27) | A reproduction from section 4 that flips the outcome | The mechanism is visible but no reproduction was run. Name the run | The reproduction run in each condition, passing every time, *and* the mechanism shown not to affect the outcome |
 
 As peer-review's finder, this skill never runs any of this. It names the mutation and the probe in the
-candidate's scenario, and a separate verifier with a scratch copy runs it.
+candidate's scenario, and peer-review's verify step runs it in a scratch copy.
 
 ---
 

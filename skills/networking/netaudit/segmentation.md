@@ -39,7 +39,8 @@ continuously, and credential attacks against them are routine (§15).
 everything.
 **Why:** It erases the boundary the zone was meant to create (§11).
 **Detect:** flow scan. ✅.
-**Severity:** Critical into a zone with trust ≥ 2 that holds data; High otherwise.
+**Severity:** Critical into a zone with trust ≥ 2 that holds data; High otherwise. `netgraph.py` can't tell
+which zones hold data, so its `NG-ANYANY` always says High: raise it yourself, because the score cap depends on it.
 
 ### No default-deny for a zone
 **What:** A zone with allow flows but no explicit or cited implicit deny. That includes a Kubernetes

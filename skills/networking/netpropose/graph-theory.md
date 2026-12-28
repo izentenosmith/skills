@@ -4,7 +4,7 @@
 > and links form a graph. A handful of graph quantities answer the resilience questions an audit has
 > to settle: what is a single point of failure, how many failures a service survives, where the
 > chokepoints are, and how the network behaves under random versus targeted failure. Sections G1–G12
-> are cited by the rubrics, especially [`resilience.md`](../netaudit/resilience.md). `scripts/netgraph.py`,
+> are cited by the rubrics, especially netaudit's `resilience.md`. `scripts/netgraph.py`,
 > which ships with every network skill, computes the metrics from `topology.json`
 > ([`topology-modeling.md`](topology-modeling.md)). Networking terms are in
 > [`theory.md`](theory.md).
@@ -23,9 +23,10 @@ sampled paths miss edges (Newman §2.1).
 
 **For a network audit**
 - **Fix the granularity before computing anything, and record it.** One node per HA cluster hides the
-  redundancy inside it. One node per member overstates redundancy when the members share state,
-  config or control plane. `topology.json` uses one node per member, plus `attrs.shared_fate` groups,
-  so both readings are available (topology-modeling M1).
+  redundancy inside it. One node per member overstates redundancy when the members share a host, a
+  zone or a control plane. `topology.json` uses one node per member, plus `attrs.shared_fate` groups
+  (they fail together) and `attrs.shared_config` groups (separate units, one configuration), so each
+  reading is available (topology-modeling M1).
 - **Undirected** for physical and L3 adjacency, which is what the resilience metrics use. **Directed**
   for policy reachability (flows, UDRs, non-transitive peering, one-way VPN selectors).
 - A config or IaC export is a sample, as a traceroute is. Missing links make the topology look *more*
@@ -95,7 +96,8 @@ nodes?". It can be computed directly from data with no distributional assumption
 - **Rank each one by blast radius**: the size of the smaller side of the split, or the number of
   critical pairs it separates. Don't just list them.
 - **Shared fate.** Contract every `shared_fate` group to one node and recompute. An articulation point
-  that appears only after contraction is a **false-redundancy** finding (resilience.md). A graph SPOF
+  that appears only after contraction is a **false-redundancy** finding (resilience.md). Contracting a
+  `shared_config` group answers another question: what one bad change takes down, not one failed unit. A graph SPOF
   that is internally redundant in a way the model doesn't show is "SPOF by model, verify HA": ⚠️, not
   ✅.
 - A bridge to a leaf (a single-homed branch) may be an accepted risk. A bridge in the middle of the
@@ -133,9 +135,8 @@ How to compute them:
   can carry the load. Link capacities are ⚠️ from config; actual load is 🔬.
 - `min(k_s, k_t)` gives a quick finding: a single-homed endpoint caps κ at 1, whatever the core looks
   like.
-- **Disjoint in the graph is not disjoint in the world.** One conduit, one power feed, one region, one
-  carrier or one config pipeline can sit under two "independent" paths. Model them as `shared_fate`,
-  or κ is overstated.
+- **Disjoint in the graph is not disjoint in the world.** One conduit, one power feed, one region or one
+  carrier can sit under two "independent" paths. Model them as `shared_fate`, or κ is overstated.
 - **Adjacent endpoints.** When s and t are directly linked, count the direct link as one path, remove
   it, and add the κ of the rest.
 
@@ -299,7 +300,8 @@ splits the graph along its weakest seam (Newman §6.13, §11.5). For non-complet
    wired networks. IT topologies are small and engineered. Use the exact combinatorial metrics (G4,
    G5) and simulation (G9) as evidence, and the theory as interpretation.
 2. **Topology is not routing.** Shortest paths, betweenness and reachability must follow the routing
-   and policy model, or be labelled structural.
+   and policy model, or be labelled structural. In `netgraph.py`, only the critical pairs' κ and λ follow
+   `route` edges; betweenness, articulation points and robustness are structural.
 3. **Hidden shared risk.** Disjointness is only as good as the `shared_fate` modelling.
 4. **Granularity.** HA pairs, stacks and clusters change the answer. State the choice (G1).
 5. **Redundancy is not centrality.** κ ≥ 2 means not a SPOF; high betweenness can still mean a

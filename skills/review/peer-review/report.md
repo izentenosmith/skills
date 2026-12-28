@@ -53,18 +53,19 @@ history count. It is REFUTED when the "cost" is only a preference.
 
 ## The recommendation
 
-Exactly one. It follows from the findings. It is never a mood.
+Exactly one. It follows from the findings. It is never a mood. Read the table top down and take the
+**first** row that fits.
 
 | Recommendation | When |
 |---|---|
-| **Approve** | No blocker, no major. The claim is aligned (Exact). Coverage is complete for the tier |
-| **Approve with nits** | No blocker, no major. Minors and nits only, and each is the author's call |
-| **Request changes** | Any blocker, or any major not deferred with a tracked issue |
-| **Needs discussion** | Unanswered questions decide whether something is a defect; or alignment is Missing or Tangling and the scope needs a decision; or the change should be split before it can be reviewed with confidence; or an escalation (appsec, a design question) must happen first |
+| **Request changes** | Any blocker, or any major not deferred with a tracked issue. This wins whatever else is open: a question, a split or an escalation goes in the reason or the handoff |
+| **Needs discussion** | No blocker and no open major, but a decision must come first: an unanswered question decides whether something is a defect; Missing or Tangling alignment leaves the scope to be agreed; the change should be split before it can be reviewed with confidence; an escalation (appsec, a design question) is due; or coverage was partial |
+| **Approve with nits** | Only minors and nits remain, and each is the author's call |
+| **Approve** | Nothing left to fix. The claim is aligned (Exact). Coverage is complete for the tier |
 
 **The recommendation is advice.** A person approves and merges (R32). When coverage was partial, such
 as a skipped unit, a lens that didn't run, or a change too large for confident review, the
-recommendation can't be **Approve**. Use **Needs discussion** and say what wasn't covered.
+recommendation can't be either **Approve**. Say what wasn't covered.
 
 ## Caps
 
@@ -141,7 +142,7 @@ line first: window, commits, exclusions.>
 
 ## Coverage
 - **Read:** units U1–U4 (all), plus beyond the diff: <callers of X, the schema, the config>.
-- **Lenses:** <which ran on which units; any that ran inline without a subagent>.
+- **Lenses:** <which ran on which units; inline, or by which delegates and why>.
 - **Ran:** <tests or reproductions run, with result; static tools; CI status read>.
 - **Not reviewed:** <generated files, binaries, a skimmed unit, a lens skipped — and why>.
 - **History signals:** <ran | skipped: why>.

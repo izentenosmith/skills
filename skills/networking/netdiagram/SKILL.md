@@ -34,6 +34,9 @@ on one page.
   `topology.json`.** That is what lets the drawing be cross-checked against the model.
 - Distinguish facts from inferences. An `inferred:` element is drawn with the inferred style (dashed
   outline) and listed in the provenance note.
+- **When the design document and the model disagree** (a CIDR, a flow, a zone, a redundancy claim), or
+  the model contradicts itself, draw the model as it is, mark the spot with a `deco-` note, and list each
+  contradiction in your reply with both sources. Don't fix either one: that belongs to `netdesign`.
 - If the input lacks information a view needs, draw the supported facts and annotate the unknowns. Do
   not invent devices, links or redundancy.
 
@@ -44,23 +47,19 @@ on one page.
   well-formed `mxfile` XML, with the page names and visible legend the conventions require.
 - Author stable semantic cell IDs and all required geometry. Never deliver a flattened image as a
   substitute for the editable files.
-- **Validate before handing off:**
-  - each file is well-formed XML with the required page name and legend;
-  - every network container's label contains a CIDR that parses;
-  - every cell ID that names a model element exists in `topology.json`, and every critical-pair
-    endpoint appears on the logical page;
-  - every flow arrow on the segmentation page matches an `allow` in `flows[]`, and every zone carries
-    its default-deny badge: a `deco-deny-<zone id>` text cell inside the zone, never an arrow.
-
-  The script in this skill's folder checks all but the last, and lists every problem it finds:
+- **Validate before handing off.** The script in this skill's folder checks the files against
+  `topology.json`, and lists every problem it finds: page names and legend, cell IDs, network CIDRs, every node drawn,
+  the ends of every line and flow arrow, and every zone's default-deny badge (a `deco-deny-<zone id>`
+  text cell inside the zone, never an arrow):
 
   ```bash
   python3 <this skill's folder>/scripts/netgraph.py diagrams <output folder> --topology topology.json
   ```
 
-  It needs only standard-library Python. Fix what it lists and run it again until it prints `ok`. Then
-  check the arrows and badges by reading the segmentation page against `flows[]`. Without Python, walk the
-  checklist in [diagram-conventions.md](diagram-conventions.md) §7 by hand, and say so.
+  It needs only standard-library Python. Fix what it lists and run it again until it prints `ok`. It does
+  not read ports, prefixes or deny mechanisms in labels, the stage and provenance in the title, or whether
+  inferred elements are dashed: check those against the model yourself. Without
+  Python, walk the checklist in [diagram-conventions.md](diagram-conventions.md) §7 by hand, and say so.
 
   If a draw.io renderer or the `drawio-skill` validator is available, inspect the rendered pages for
   overlap, clipping and unreadable labels. Report when visual rendering could not be checked.

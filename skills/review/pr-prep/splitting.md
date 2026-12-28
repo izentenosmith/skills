@@ -91,7 +91,7 @@ The plan the author approves, and the shape readiness mode returns as `split_pla
 
 | Step | Concern | Files | ~Lines | Depends on | Lands safely because |
 |---|---|---|---|---|---|
-| 1 | Formatting: `black` on `billing/` | `billing/*.py` | (formatting) | — | `git diff -w` is empty; tests unchanged |
+| 1 | Formatting: `black` on `billing/` | `billing/*.py` | (formatting) | — | `black` run on the base gives exactly this diff; tests unchanged |
 | 2 | Structural: extract `TaxCalculator` from `Invoice` | `billing/invoice.py`, `billing/tax.py`, `tests/test_invoice.py` | 140 | 1 | Behaviour frozen; existing tests pass unchanged |
 | 3 | Behavioural: per-region VAT rates (AC-1, AC-2) | `billing/tax.py`, `tests/test_tax.py`, `config/regions.yml` | 180 | 2 | Behind `vat_by_region`, default off |
 | 4 | Behavioural: turn on `vat_by_region` in staging | `deploy/staging.env` | 2 | 3 | Flag flip only; rollback is the flip back |
@@ -105,7 +105,8 @@ Commands for the author, or for the agent when the author asks. Work on new bran
 original stays as a reference until the split is merged.
 
 ```bash
-base=$(git merge-base origin/main HEAD); orig=$(git branch --show-current)
+git status --short     # commit or set aside uncommitted work first: the split copies from commits only
+base=$(git merge-base <target branch, e.g. origin/main> HEAD); orig=$(git branch --show-current)
 
 # Step by paths: start from the base, take whole files from the original branch
 git switch -c split/1-format "$base"
@@ -116,6 +117,7 @@ git commit -m "Format billing/ with black (no code changes)"
 git switch -c split/2-extract split/1-format
 git checkout "$orig" -- billing/invoice.py billing/tax.py
 git restore -p --staged --worktree billing/invoice.py   # drop hunks that belong to step 3
+git commit -m "Extract TaxCalculator (no behaviour change)"
 
 # Check the split is complete: the last step must equal the original
 git diff "$orig" split/4-flag-staging --stat               # expect no output

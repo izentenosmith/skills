@@ -5,7 +5,7 @@
 > The conceptual backbone of the audit rubric and of the proposals built on it. Every theoretical term
 > a finding, a verdict or a design decision cites is defined **here once** and only referenced
 > elsewhere. Read this first. §9 adds the entity–relationship vocabulary used by
-> [`er-modeling.md`](er-modeling.md) (CAP1–CAP4); §10–§11 add the data/metadata and security anchors.
+> `er-modeling.md` (CAP1–CAP4); §10–§11 add the data/metadata and security anchors.
 
 ## 1. The relational model (Codd, 1970)
 
@@ -414,7 +414,7 @@ cannot be met statement by statement.
 The conceptual layer that sits *above* the relational model. The normal forms in §3 describe
 relations; the ER model describes the business they were derived from. A defect visible in a table is
 very often a modelling decision that was never made. The terms are defined once here; *how* to model
-with them is [`er-modeling.md`](er-modeling.md) (CAP1–CAP4).
+with them is `er-modeling.md` (CAP1–CAP4).
 
 | Term | Meaning | Relational counterpart |
 |---|---|---|
@@ -441,7 +441,7 @@ relationships with reciprocal lowercase role names; solid mandatory and dashed o
 segments; one/many end markers; UID bars and non-transferability diamonds where applicable. Do not
 mix symbols from another ER notation. The relational model is a separate view and uses table/key
 notation instead. See [Redgate’s Barker notation guide](https://www.red-gate.com/blog/barkers-erd-notation/)
-and the detailed rules in [`er-modeling.md`](er-modeling.md).
+and the detailed rules in `er-modeling.md`.
 
 ## 10. Data/metadata separation
 

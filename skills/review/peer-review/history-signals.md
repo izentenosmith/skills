@@ -13,8 +13,8 @@
 >
 > **A script computes all of this.** [code-xray](../code-xray/SKILL.md) bundles `scripts/xray.py`, a
 > read-only stdlib tool: `python3 -I <path>/xray.py pr --repo . --base <base>` prints these signals in
-> the §2 format, with the same thresholds. The commands below are what it does, for when it isn't
-> installed.
+> the §2 format. When it isn't installed, use the commands below: they are quick approximations,
+> except the co-change script in §1.2, which counts exactly as xray.py does.
 
 ---
 
@@ -24,8 +24,9 @@ Every signal below is relative. One generated file at the top of the ranking dis
 under it (XR p.191).
 
 - **Exclude non-code and generated paths** from every count: lockfiles, `*.min.*`, `vendor/`,
-  `node_modules/`, generated clients and migrations snapshots, changelogs, `README`/docs, version
-  files, IDE and project files, JSON fixtures (XR p.31, p.82, p.172–173).
+  `node_modules/`, generated clients and migrations snapshots, changelogs, version files, IDE and
+  project files, JSON fixtures (XR p.31, p.82, p.172–173). Leave docs out of the hotspot ranking
+  too, but keep them for coupling: a docs page that wasn't updated is a real omission.
 - **Ignore merge commits** (`--no-merges`), and leave out mass commits that touch more than ~50
   files. A reformat, a rename sweep or a vendor bump co-changes everything with everything. (XR
   doesn't treat large commits. This threshold is a practical guard.)
@@ -91,32 +92,45 @@ counts. Use **80%** when the result is a warning (XR p.49, p.185, p.204).
    need the rules file too?"*
 4. If nothing is missing, say nothing.
 
-A short script does it. Run it from a scratch directory, not the work tree:
+This script does it, with xray.py's definitions. Save it in a scratch directory and run it from the
+repo:
 
 ```python
-# python3 -I cochange.py <base> ; reads git log in the cwd repo
-import collections, subprocess, sys
-base = sys.argv[1]
-changed = set(subprocess.run(["git", "diff", "--name-only", f"{base}...HEAD"],
-                             capture_output=True, text=True).stdout.splitlines())
-log = subprocess.run(["git", "log", "--no-merges", "--after=12 months ago",
-                      "--format=tformat:@@commit", "--name-only"], capture_output=True, text=True).stdout
-revs, shared = collections.Counter(), collections.Counter()
-for block in log.split("@@commit\n"):
-    files = sorted({f for f in block.splitlines() if f})
-    revs.update(files)
-    if not 2 <= len(files) <= 50:   # one-file commits and mass sweeps carry no coupling
+# python3 -I cochange.py <base> ; reads the git repo in the current directory
+import collections, fnmatch, subprocess, sys
+SKIP = ["*.lock", "package-lock.json", "npm-shrinkwrap.json", "pnpm-lock.yaml", "go.sum", "*.min.*",
+        "*.map", "vendor/*", "*/vendor/*", "node_modules/*", "*/node_modules/*", "dist/*",
+        "build/*", "third_party/*", "*_pb2.py", "*_pb2_grpc.py", "*.pb.go", "*.generated.*",
+        "*.g.dart", "*.designer.cs", "__snapshots__/*", "*/__snapshots__/*", "*.snap", "CHANGELOG*",
+        "*.png", "*.jpg", "*.jpeg", "*.gif", "*.ico", "*.svg", "*.pdf", "*.woff", "*.woff2",
+        "*.ttf", "*.zip"]
+def git(*args):
+    return subprocess.run(["git", "-c", "core.quotepath=off", *args], capture_output=True, text=True,
+                          check=True).stdout
+def keep(names):
+    return {f for f in names if f and not any(fnmatch.fnmatch(p, s) for s in SKIP for p in (f, f.split("/")[-1]))}
+base = git("merge-base", sys.argv[1], "HEAD").strip()          # history stops here: the branch's own commits don't count
+changed = keep(git("diff", "--name-only", "--no-renames", base).splitlines())       # uncommitted edits included
+present = set(git("ls-tree", "-r", "--full-tree", "--name-only", "HEAD").splitlines())
+since = int(git("log", "-1", "--format=%ct", base)) - 365.28 * 86400
+revs, shared, commits = collections.Counter(), collections.Counter(), 0
+for block in git("log", "--no-merges", "--no-renames", "--format=tformat:@@%at", "--name-only", base).split("@@")[1:]:
+    at, *names = block.split("\n")
+    files = keep(names)
+    if int(at) < since or not 1 <= len(files) <= 50:           # outside 12 months, or a mass commit
         continue
-    for i, a in enumerate(files):
-        for b in files[i + 1:]:
-            shared[a, b] += 1
-for (a, b), n in shared.items():
-    for f, g in ((a, b), (b, a)):
-        if f in changed and g not in changed and n >= 20:
-            degree = n / ((revs[a] + revs[b]) / 2)
-            if degree >= 0.8:
-                print(f"{f} usually changes with {g}: {n} shared commits, {degree:.0%}")
+    commits += 1
+    revs.update(files)
+    shared.update((a, b) for a in files & changed for b in files - changed)
+print(f"{commits} commits in the 12 months before {base[:8]}" + (" (under 150: weak evidence)" if commits < 150 else ""))
+for (a, b), n in sorted(shared.items(), key=lambda kv: -kv[1]):
+    degree = n / ((revs[a] + revs[b]) / 2)
+    if b in present and n >= 20 and degree >= 0.8:
+        print(f"{a} -> {b}: {n} of {revs[a]} commits, degree {degree:.0%}")
 ```
+
+History stops at the merge-base, so the branch's own commits don't count, and a partner that no
+longer exists at HEAD is never listed.
 
 **Expected and surprising coupling** (XR p.50–52).
 

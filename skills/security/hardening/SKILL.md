@@ -93,8 +93,7 @@ The review **does not prescribe**. It produces evidence, the principle each gap 
 inventory and a number. The fix belongs to Design and Propose.
 
 Scope is **evidence that already exists or is collected read-only**: config files, IaC, command
-output the user pastes or lets you collect, cloud CLI/API exports, scanner reports (Lynis, OpenSCAP,
-CIS-CAT, Prowler, ScoutSuite, Trivy, kube-bench, cloud-native posture tools). **Never change a host
+output the user pastes or lets you collect, cloud CLI/API exports, scanner reports. **Never change a host
 or an account in Review** — no package installs, no service restarts, no `sysctl -w`, no firewall
 edits, no cloud writes. If collection needs root or a cloud role, ask; list what you could not read
 as 🔬.
@@ -103,7 +102,10 @@ as 🔬.
 
 - [ ] **Redact first.** Shadow files, private keys, `.env`, cloud credentials, connection strings and
   tokens show up in evidence. Never copy a secret into an output — record the *kind* and the location
-  (`/etc/app/db.conf:4, database password in plain text`). A readable secret is a finding on its own.
+  (`/etc/app/db.conf:4, database password in plain text`). Don't print one either: a command's output
+  lands in the transcript, so never `cat` or plain-`grep` such a file. Key names only:
+  `sed -nE 's/^[[:space:]]*(export[[:space:]]+)?"?([A-Za-z_][A-Za-z0-9_.-]*)"?[[:space:]]*[:=][[:space:]]*[^=[:space:]].*/\2=<redacted>/p' <file>`.
+  A readable secret is a finding on its own.
 - [ ] **The asset register**: every host (or host role, for a fleet), every account/subscription/
   project, every data store, every network edge — with its environment tier, **threat tier**
   ([design-patterns.md](design-patterns.md) §9), data class, owner, the **service roles** each host
@@ -119,26 +121,26 @@ as 🔬.
   which commit for IaC. **Output location**: the repo's convention, else `analysis/hardening/`. Never
   write inside this skill's folder.
 
-### R2 — Run the scanners if they're available
+### R2 — Read scanner output if there is any
 
-Lynis, OpenSCAP (`oscap xccdf eval` with the distro's SCAP content), CIS-CAT, `kube-bench`, Prowler,
-ScoutSuite, Trivy (`fs`/`config`/`k8s`), the cloud's own posture service. **Their output is evidence,
-not the review** — a scanner checks settings one at a time; it doesn't see the exposure map, the
-privilege map, whether a backup was ever restored, or whether anyone reads the alerts. Record which
-tools ran, against what, and which didn't.
+Lynis, OpenSCAP, CIS-CAT, `kube-bench`, Prowler, ScoutSuite, Trivy, the cloud's own posture service.
+Ask for recent reports or offer the command for the user to run (rule 7); don't wait for them.
+**Their output is evidence, not the review** — a scanner checks settings one at a time; it doesn't
+see the exposure map, the privilege map, whether a backup was ever restored, or whether anyone reads
+the alerts. Record which tools ran, against what, and which didn't.
 
 ### R3 — Evaluate each domain
 
-One domain, one section of [review-rubric.md](review-rubric.md): **identity**, **network**, **data**,
-**host**, **continuity**, **monitoring**, **governance**, and **service** for each role a host runs.
-Endpoints that hold production credentials are graded under host with the admin-workstation overlay
-([design-patterns.md](design-patterns.md) §8).
+One domain, one section of [review-rubric.md](review-rubric.md), read a section at a time:
+**identity**, **network**, **data**, **host**, **continuity**, **monitoring**, **governance**, and
+**service** for each role a host runs. Endpoints that hold production credentials are graded under host
+with the admin-workstation overlay ([design-patterns.md](design-patterns.md) §8).
 
 - [ ] **Triage if large** ([scoring.md](scoring.md)) and state coverage.
 - [ ] **Walk the domain's 🔴 anti-patterns** against every in-scope object, using
   [detection-signals.md](detection-signals.md) for the platform's command and reading each result in
-  context. A matching line is a candidate, not a finding: `PermitRootLogin yes` inside a `Match`
-  block for a console-only address means something else.
+  context. A matching line is a candidate, not a finding, and a clean one isn't a pass: plain
+  `sshd -T` shows only the global values, so run it with `-C` for each `Match` block.
 - [ ] **Every finding carries six things**: ID, object, anti-pattern, **confidence** (✅/⚠️/🔬),
   **the theory it violates** (H-N), **severity**, and **evidence** (`host:path:line`, command +
   output excerpt, or resource ID). A finding missing any of them is incomplete.
@@ -270,10 +272,11 @@ file excerpts". Delegates stay read-only and never write to a host or an account
    mechanism. No baseline assumes one distro, one cloud, or one organisation's names.
 5. **No lockouts.** Every access-reducing step has a canary, a second path in, and a rollback.
 6. **Tier-aware.** A finding's severity reads the asset's tier and data class; say which.
-7. **Active probes are the user's.** Discovery scans, `testssl.sh`, relay and zone-transfer tests,
-   vulnerability scanners, password audits — anything that sends traffic to a target or writes to
-   it — run only by the user (or their tooling) against named systems with written authorisation
-   (GOV-12). The skill reads their output.
+7. **Scanners and active probes are the user's.** Lynis, OpenSCAP and the other baseline scanners
+   write logs and reports; discovery scans, `testssl.sh`, relay and zone-transfer tests,
+   vulnerability scanners and password audits probe a target. Only the user (or their tooling) runs
+   them, against named systems with written authorisation (GOV-12). The skill runs the read-only
+   checks in [detection-signals.md](detection-signals.md) and reads the rest as output.
 8. **Suspected compromise stops hardening.** Hardening a host that is already owned locks the
    attacker in and destroys evidence. Stop, preserve (don't run diagnostics on the live host), and
    hand off to `incident-fix` (H28).

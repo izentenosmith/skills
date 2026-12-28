@@ -54,7 +54,7 @@ The verification for each is in [`detection-signals.md`](detection-signals.md) u
 | IDN-07 | **Workload identities** (managed identity, instance profile, workload identity federation, service account with no key) for service-to-service and service-to-cloud access; no long-lived keys in code or config | R | R | Rec | H6, H12 |
 | IDN-08 | Where a client secret or API key is unavoidable: stored in the secrets store, scoped, **expiry ≤ 12 months**, owner recorded, rotated before expiry | R | R | Rec | H6 |
 | IDN-09 | **Default and built-in accounts** disabled, renamed or locked (database `sa`/superuser remote login, vendor default users, guest); default passwords changed before first exposure | R | R | R | H5, H7 |
-| IDN-10 | Human database/OS passwords where federation is impossible: **≥ 14 characters, randomly generated**, rotated ≤ 180 days or on role change; lockout after repeated failures | R | R | Rec | H5, H6 |
+| IDN-10 | Human database/OS passwords where federation is impossible: **≥ 14 characters, randomly generated**, screened against a breached-password list (IDN-14); changed on compromise, on role change or when someone who knows it leaves, not on a calendar; lockout after repeated failures | R | R | Rec | H5, H6 |
 | IDN-11 | **Privileged access via `sudo` (or the platform's elevation)** with per-user rules, logged; no `NOPASSWD: ALL` for humans; root login disabled locally where policy allows | R | R | Rec | H3, H4, H19 |
 | IDN-12 | **Access reviews**: privileged assignments and group memberships reviewed at least quarterly; leavers removed the same day; an account with a locked password but a populated `authorized_keys` still logs in — lock both | R | Rec | — | H3, H21 |
 | IDN-13 | **Conditional access**: sign-in restricted by device posture, network location or geography where the identity provider supports it | Rec | Rec | — | H2, H5 |
@@ -119,7 +119,7 @@ The verification for each is in [`detection-signals.md`](detection-signals.md) u
 | HST-01 | **Minimal installation**: a role-specific image; packages, services and kernel modules the role doesn't need are absent or disabled; no compilers/debuggers on prod hosts | R | Rec | — | H7 |
 | HST-02 | **Supported OS**: the distro release is inside its vendor's security-support window | R | R | Rec | H18 |
 | HST-03 | **Automatic security updates** or an update manager enrolment with a defined cadence (monthly baseline; critical/known-exploited within days); reboots scheduled | R | R | Rec | H18 |
-| HST-04 | **Packages only from signed, trusted repositories**; GPG checking on; no `curl \| sh` installs on prod; **fail closed** — `localpkg_gpgcheck`/`repo_gpgcheck` on, no `AllowInsecureRepositories` or `--allow-unauthenticated` | R | R | Rec | H14 |
+| HST-04 | **Packages only from signed, trusted repositories**; GPG checking on; no piping `curl` into a shell on prod; **fail closed** — `localpkg_gpgcheck`/`repo_gpgcheck` on, no `AllowInsecureRepositories` or `--allow-unauthenticated` | R | R | Rec | H14 |
 | HST-05 | **File permissions**: no world-writable files outside `/tmp`-like paths; sticky bit on world-writable dirs; `/etc/shadow` (or equivalent) `0640`/`0600`; home dirs not world-readable; sensible `umask` (027/022) | R | R | Rec | H10 |
 | HST-06 | **SUID/SGID inventory**: only the distro's expected set; anything else justified or removed by a human — alert on drift against package ownership, never auto-strip (that breaks `su`, `sudo`, `passwd`) | R | R | Rec | H10 |
 | HST-07 | **Mount options**: `nodev,nosuid,noexec` on `/tmp`, `/var/tmp`, `/dev/shm` and removable media where the role allows | R | Rec | — | H10 |
@@ -319,13 +319,18 @@ A control becomes real when it has a **read-only check** with a **pass condition
 
 | Field | Example (NET-13) |
 |---|---|
-| Check | `sshd -T 2>/dev/null \| grep -Ei '^(permitrootlogin\|passwordauthentication\|maxauthtries)'` |
+| Check | The command below, once plain and once with `-C` per `Match` block |
 | Pass | `permitrootlogin no`, `passwordauthentication no`, `maxauthtries` ≤ 4 |
 | Evidence | Command output with host, date and the operator who ran it |
 | Cadence | On build (image pipeline), then daily drift scan |
 | Owner | The platform team; drift tickets to the host owner |
 
-Prefer checks that read the **effective** state (`sshd -T`, `sysctl -a`, `nft list ruleset`, the
+```bash
+sshd -T | grep -Ei '^(permitrootlogin|passwordauthentication|maxauthtries)'   # global values only
+sshd -T -C user=<u>,host=<h>,addr=<ip> | grep -Ei '^(permitrootlogin|passwordauthentication|maxauthtries)'
+```
+
+Prefer checks that read the **effective** state (`sshd -T -C …`, `sysctl -a`, `nft list ruleset`, the
 cloud API) over checks that read a config file — later drop-ins, `Match` blocks, policies and
 inheritance win. Run checks from the image pipeline (before a host exists), from config management
 (on every run) and from a scheduled scanner (drift).

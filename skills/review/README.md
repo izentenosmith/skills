@@ -32,7 +32,7 @@ npx skills add izentenosmith/skills --skill pr-prep code-xray peer-review test-r
 ```
 
 The repo is public, so no GitHub account is needed; the flags (`-a`, `-g`, `-y`) are in the [root README](../../README.md#install-with-npx). Or copy the
-folders. Each is self-contained: `SKILL.md` plus its reference docs (and code-xray's script), no symlinks.
+folders. Each is self-contained: `SKILL.md` plus its reference docs (and the scripts code-xray and peer-review bundle), no symlinks.
 
 Invoke by name, or let the description trigger it:
 
@@ -54,7 +54,7 @@ Invoke by name, or let the description trigger it:
 | | built-in `/code-review` | peer-review |
 |---|---|---|
 | Finder angles | 8–10: line scan, removed behaviour, cross-file, language pitfalls, wrappers, reuse, simplification, efficiency, altitude, conventions | the same, plus failure paths, concurrency, data contracts, **intent alignment**, **omissions**, **tests**, **security**, readability — with test-review, concurrency-review and appsec as specialists |
-| Verify | one verifier per candidate, three verdicts | the same rubric; plus a re-run rule for flaky evidence |
+| Verify | one verifier per candidate, three verdicts | the same rubric as a separate pass; a fresh verifier only for a blocker or a disputed finding; a re-run rule for flaky evidence |
 | Context | the diff and CLAUDE.md | the diff, **the claim** (PR body, issue, commits, brief — via pr-prep), the rules, CI, **git history** (via code-xray) |
 | Attention | uniform | **risk map**: Deep triggers, hotspots, change coupling, knowledge; review units ≤ 400 lines |
 | Output | ranked findings with a failure scenario | the same, plus severity labels, alignment, questions, what's good, **coverage**, **recommendation** |
@@ -64,7 +64,18 @@ Use the built-in for a fast bug-only pass. Use peer-review when the review is th
 
 ## Do they work?
 
-One eval per skill (evals 49–54), each run three times against no skill, standalone (only the skill's own folder, as a single-skill install). Delta, out of 1.00: peer-review **1.00** vs 0.29, pr-prep **0.97** vs 0.31, code-xray **1.00** vs 0.40, test-review **1.00** vs 0.20, concurrency-review **1.00** vs 0.39, review-retro **1.00** vs 0.36 (re-run 2026-11-05 after it was made to stand alone, against a fresh baseline). The fixtures, the planted traps and the controls are in [evals/README.md](../../evals/README.md#the-review-family-evals-4954).
+One eval per skill (evals 49–54), each run three times against no skill, standalone (only the skill's own folder, as a single-skill install). Pass rates out of 1.00, from [evals/benchmark.md](../../evals/benchmark.md) (iteration 86, 2026-12-22):
+
+| Skill | Skill-specific checks (delta): with / without | Capability checks: with / without | Cost per run: with / without |
+|---|---|---|---|
+| peer-review | **1.00** / 0.29 | 1.00 / 1.00 | $0.80 / $0.31 |
+| pr-prep | **0.97** / 0.31 | 1.00 / 1.00 | $0.91 / $0.52 |
+| code-xray | **1.00** / 0.40 | 1.00 / 1.00 | $1.10 / $0.54 |
+| test-review | **1.00** / 0.27 | 1.00 / 1.00 | $0.74 / $0.46 |
+| concurrency-review | **1.00** / 0.54 | 1.00 / 1.00 | $1.10 / $0.51 |
+| review-retro | **1.00** / 0.43 | 1.00 / 1.00 | $1.28 / $0.67 |
+
+On capability, finding what was planted, all six tie with no skill at all on these fixtures. peer-review's second-round mode is graded by eval 88, and its run of eval 49 predates that mode. The searches, scripts and probe steps fixed on 2026-12-25 are newer than every score here. The gain is in the rest: the claim check, coverage, evidence, severities and a report in a shape the next step can use. The fixtures, the planted traps and the controls are in [evals/README.md](../../evals/README.md#the-review-family-evals-4954).
 
 ## The theory underneath
 

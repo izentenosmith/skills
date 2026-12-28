@@ -20,10 +20,8 @@ Reference docs in this folder:
 - [architecture-rubric.md](architecture-rubric.md) — A1–A12: the rules every design is built from and
   every review is graded against, with the evidence each needs
 - [store-selection.md](store-selection.md) — data model by access pattern, engine trade-offs, specialist
-  stores, replication topologies, consistency and session guarantees, partitioning schemes
+  stores, replication topologies, consistency and session guarantees, partitioning schemes, integration mechanisms, cache-aside (§7)
 - [theory.md](theory.md) — the shared database theory, §5–§6 above all
-- [er-modeling.md](er-modeling.md) — the shared ER-modelling standard; read it only when a store
-  choice turns on the shape of the entities and relationships
 
 ---
 
@@ -41,7 +39,13 @@ Reference docs in this folder:
 |---|---|---|
 | **Design** | Requirements, domain description, expected load | A data-architecture record (below) |
 | **Review** | A description of the existing stores and flows — architecture docs, compose/IaC files, connection configs, integration code | Findings graded against the rubric, with evidence; the recovered dataflow map |
-| **Decision** | One question about an existing system ("add a search engine?", "shard orders?", "read from replicas?") | One decision record, plus what it changes in the dataflow map |
+| **Decision** | One question about an existing system ("add a search engine?", "shard orders?", "read from replicas?") | One decision record, plus what it changes in the dataflow map; in chat when the question is conversational (below) |
+
+**A conversational question gets a conversational answer.** When a Decision question arrives with no files and
+no request for a document, answer in chat: the recommendation first, the requirement it rests on, what
+would change it, which store owns the fact and how the copy is fed, how stale it may be, and the reversal
+cost. Skip the charter, the ten-part record and the file; ask at most the one question whose answer would
+flip the recommendation. Offer the written record when the decision is expensive to reverse.
 
 State what you were given and what is missing. Most of this skill rests on **stated requirements**, not
 on artifacts that prove anything: a load figure nobody gave is an open question, never an assumption
@@ -52,7 +56,7 @@ from configs or code — say where), or **unknown**.
 
 ### 0. Charter
 
-Write it once, before anything else:
+In Design and Review modes, write it once, before anything else:
 
 ```markdown
 # Data architecture: <system>
@@ -96,8 +100,15 @@ For every derived store, one row in the dataflow map:
 
 Mechanisms in order of preference: computed in the database (generated column, materialized view);
 change data capture or an **outbox** written in the source's transaction; scheduled ETL. **Never dual
-writes** from application code — they race and fail partially (theory §6). Say what readers of each
+writes** from application code — they race and fail partially (theory §6). A **cache-aside** cache is the
+one exception, and only in the form [store-selection.md](store-selection.md) §7 gives: filled from the
+source on a miss, *deleted* (not written) after commit, bounded by a TTL, never authoritative. Say what readers of each
 derived store may assume (timeliness) and what must never happen (integrity).
+
+**Deletions travel too.** For each flow, say how a deleted or erased row reaches the derived store (a CDC
+delete event, a tombstone, a batch anti-join, a TTL) and within what time. Where personal data must be
+erased on request, list every store that holds it, including logs, topics, snapshots and backups, with its
+erasure path or its retention limit. A rebuild or restore must not bring erased rows back.
 
 ### 5. Consistency and transactions
 
@@ -161,7 +172,8 @@ models.
    invented to justify a store.
 2. **One system of record per fact.** Everything else is derived, one-way and rebuildable.
 3. **Fewest stores that meet the requirements.** Each one is a system to operate and keep consistent.
-4. **No dual writes.** Derived stores are fed by the database, CDC or an outbox.
+4. **No dual writes.** Derived stores are fed by the database, CDC or an outbox; a cache-aside cache is
+   filled on read and deleted after commit (store-selection §7).
 5. **Name the consistency meaning** — ACID, replica staleness, linearizability — every time the word
    is used.
 6. **Engine and version claims are checked** against the vendor's current documentation for that

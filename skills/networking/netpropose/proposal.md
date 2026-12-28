@@ -10,8 +10,8 @@ the gap and route it back through netdiagram.
 
 ## Inputs and limits
 
-**Existing network.** Use the per-domain evaluations, the per-network summary, the estate synthesis
-(with its coupling edge list), `scores.json`, `gate.md` and the recovered `topology.json`. For a
+**Existing network.** Use the per-domain evaluations, the per-network `summary.md` (scores and gate
+conditions), the estate synthesis (with its coupling edge list) and the recovered `topology.json`. For a
 redesign, also use `design.md`, the target `topology.json` and the diagrams.
 
 **New network.** Use the requirements, the design and the diagrams.
@@ -85,7 +85,7 @@ All changes are proposals for review. This skill never applies them.
 A concise `proposal.md`, written to disk (SKILL.md, *Write `proposal.md`*), that includes:
 
 1. Executive recommendation, scope, source versions, and target platforms.
-2. What is good, what needs attention, and the expected improvement: score, gate conditions,
+2. What is good, what needs attention, and the expected improvement: findings closed, gate conditions,
    critical-pair κ before and after.
 3. The prioritized decision register per domain, with evidence.
 4. The paths to the target design, the target `topology.json` and every diagram, with a sentence on

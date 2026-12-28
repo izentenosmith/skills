@@ -70,7 +70,7 @@ candidate, not a finding: trace it from source to sink first (OCR p.18, p.43).
   (OCR p.142–145).
 
 ### Secrets, crypto, sessions
-- [ ] **No secret in the diff.** Look for keys, tokens, passwords and connection strings in code,
+- [ ] **No secret in the diff.** Run `scripts/secretscan.py` ([section 3](#3-grep-table-where-to-look-first)) for keys, tokens, passwords and connection strings in code,
   config, fixtures, tests and CI files. Record the kind and the location, **never the value**, and
   recommend rotation, because removing it from the diff doesn't remove it from history (OCR p.105,
   p.199).
@@ -111,9 +111,21 @@ candidate, not a finding: trace it from source to sink first (OCR p.18, p.43).
 
 ## 3. Grep table: where to look first
 
-Run these on the **added lines** (`git diff -U0 <base>...HEAD | grep '^+'`) to find candidates fast,
+Run these on the **added lines** (`git diff -U0 <base> | grep '^+'`) to find candidates fast,
 then trace each one. The table compiles the guide's code-crawling lists (OCR p.206–218), extended to
 the stacks it doesn't cover.
+
+**Secrets are the exception: don't grep for them.** A grep prints the value into your context and the
+run's log. Run the bundled script, which prints only `file:line: kind`:
+
+```bash
+python3 -I <this skill>/scripts/secretscan.py --base <base>         # commits and uncommitted edits
+gh pr diff <n> | python3 -I <this skill>/scripts/secretscan.py -    # a PR you haven't checked out
+```
+
+Each line is a candidate: most `token` hits are variable names. Judge it from the file and the kind,
+and when you must see the code, print the line with the value masked. It doesn't read untracked files;
+it lists them.
 
 | Concern | Patterns (any stack) |
 |---|---|
@@ -128,7 +140,7 @@ the stacks it doesn't cover.
 | Deserialisation | `ObjectInputStream`, `BinaryFormatter`, `pickle.load`, `yaml.load(` (without SafeLoader), `unserialize(`, `Marshal.load`, `XmlReader` with DTD processing |
 | Crypto and random | `MD5`, `SHA1`, `DES`, `RC4`, `ECB`, `Random(`, `Math.random`, `random.random`, `rand(` used for tokens, `base64` presented as encryption |
 | Auth bypass markers | `AllowAnonymous`, `PermitAll`, `permitAll()`, `@csrf_exempt`, `skip_before_action`, `verify=False`, `rejectUnauthorized: false`, `InsecureSkipVerify` |
-| Secrets | `password`, `passwd`, `pwd`, `secret`, `token`, `api_key`, `apikey`, `private_key`, `BEGIN .* PRIVATE KEY`, `AKIA`, `connectionString`, `jdbc:` |
+| Secrets | `scripts/secretscan.py`, never a grep: it covers private keys, the token formats of AWS, GitHub, GitLab, Slack, Stripe, Google, npm, OpenAI and Anthropic, JWTs, credentials in URLs, connection strings, and names such as `password`, `api_key`, `secret`, `token` |
 | Errors and logs | `printStackTrace`, `e.message`/`err.stack` in responses, `catch {}`/`except: pass`, `On Error Resume Next`, logger calls with `password`/`token`/`session` |
 | Native and unsafe | `unsafe`, `native`, JNI, `strcpy`, `strcat`, `sprintf`, `gets`, `scanf`, `printf(var)` |
 | Browser channels | `postMessage(`, `addEventListener('message'`, `Access-Control-Allow-Origin`, `ws://`, `credentials: 'include'` |

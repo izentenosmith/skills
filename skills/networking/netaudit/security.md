@@ -17,7 +17,7 @@
   or later with modern suites on published services. Certificates are preferred over pre-shared keys
   (§13).
 - **Wireless uses WPA2-Enterprise or WPA3**, with guest networks isolated from internal zones.
-- **Visibility**: flow logs (NSG flow logs, VPC flow logs, NetFlow/IPFIX), device syslog to a central
+- **Visibility**: flow logs (Azure VNet flow logs, VPC flow logs, NetFlow/IPFIX), device syslog to a central
   collector, time synced (NTP) so logs correlate, and an IDS/IPS or cloud threat detection at
   boundaries (§12).
 - **No secrets in the evidence.** IaC references a secret store, and configs use strong one-way
@@ -37,14 +37,15 @@ any shared segment (§15).
 **What:** SNMP community `public`/`private`, type-7 passwords, `password` in clear, vendor default
 admin accounts, the same local secret on every device.
 **Why:** Type-7 encoding is reversible, and defaults are the first thing an attacker tries (§11).
-**Detect:** the redactor records these before masking. ✅.
+**Detect:** the secret signals in [`detection-signals.md`](detection-signals.md), which print the kind and
+`file:line`, never the value. ✅.
 **Severity:** Critical when the device is reachable from untrusted zones; High otherwise.
 
 ### Secrets committed to the evidence
 **What:** PSKs, passwords, private keys or tokens in IaC, configs or variable files in a repository.
 **Why:** Repository history is copied widely and kept forever. The secret should be treated as
 compromised.
-**Detect:** the redactor and signal grep. ✅.
+**Detect:** the same secret signals. ✅.
 **Severity:** High.
 
 ### Weak tunnel cryptography
@@ -66,7 +67,9 @@ only from where administrators work (§11, §14).
 **What:** No syslog target, flow logs disabled, no NTP, no IDS at internet boundaries.
 **Why:** Incidents can't be detected or reconstructed, and logs without synchronized time can't be
 correlated (§12, §14).
-**Detect:** absence of `logging host`, `ntp server`, flow-log resources. ✅.
+**Detect:** absence of `logging host`, `ntp server`, flow-log resources. ✅. Azure NSG flow logs still count
+as visibility, but no new ones can be created and they retire on 30 September 2027: record the move to VNet
+flow logs as Low.
 **Severity:** Medium.
 
 ### Insecure wireless

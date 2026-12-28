@@ -1,17 +1,23 @@
 # Proposal — From Audit and Design to a Decision
 
-**Contents:** Inputs and limits · Recommendation decisions · Breaking changes and their consumers · Ordering rules · Build and migration plan · Deliverable
+**Contents:** Inputs and limits · Recommendation decisions · Breaking changes and their consumers · Ordering rules · Build and migration plan · Deliverable · Short proposal
 
 This reference governs the recommendation stage. It consumes an audit and a separately reviewed design
 when those artifacts apply. **Do not perform the audit, redesign the model, or redraw diagrams here.**
 The companion stages are [dbaudit](../dbaudit/SKILL.md), [dbdesign](../dbdesign/SKILL.md), and
 [dbdiagram](../dbdiagram/SKILL.md); their outputs remain independently reviewable.
 
-When the proposal changes the model, it needs both diagrams: the conceptual ER diagram in Barker notation
-(see [er-modeling.md](er-modeling.md) and [dbdiagram](../dbdiagram/SKILL.md)) and the relational diagram in
-table/key notation. A proposal for a model change whose ER diagram is absent or in another notation is not
-complete: name the gap and route it to `dbdiagram`. An in-place remediation that leaves the model as it is
-(an index, a trigger fix, a data repair) doesn't need either diagram.
+**Does the change alter the model?** That decides what the proposal needs:
+
+- **It does** when a table, column, key or relationship is added, removed, renamed or split, or changes
+  meaning. The proposal needs the target design and both diagrams: the conceptual ER diagram in Barker
+  notation and the relational diagram in table/key notation. If the ER diagram is absent or in another
+  notation, the proposal is not complete: name the gap and route it to
+  [dbdiagram](../dbdiagram/SKILL.md).
+- **It doesn't** for an index, a trigger or procedure fix, a data repair, or one constraint that declares
+  a rule the schema already implies (the missing FK of an existing `*_id` column, a primary key on columns that already identify each row, a `NOT NULL`, `UNIQUE` or
+  `CHECK` a finding asks for). No design document and no diagrams: write a *Short proposal* (last section)
+  from the finding, the current DDL and the engine.
 
 ## Inputs and limits
 
@@ -130,7 +136,8 @@ Consequences for the step table:
 
 ## Build and migration plan
 
-Use the supplied design as the source of target entities, relationships, keys, constraints, and DDL.
+Use the supplied design as the source of target entities, relationships, keys, constraints, and DDL (for a
+short proposal, the current DDL plus the finding).
 Check that its version is clear and that both diagrams correspond to it. If a discrepancy is found,
 describe it and route the correction to `dbdesign` or `dbdiagram` rather than silently changing the model
 inside this proposal.
@@ -164,12 +171,25 @@ reader behind it. The lock-safe forms:
 | Change | Lock-safe PostgreSQL pattern |
 |---|---|
 | Add an index | `CREATE INDEX CONCURRENTLY`, in its own script outside a transaction; on failure it leaves an `INVALID` index — drop it and retry |
-| Add a `UNIQUE`/PK on a live table | `CREATE UNIQUE INDEX CONCURRENTLY …`, then `ALTER TABLE … ADD CONSTRAINT … UNIQUE USING INDEX …` |
+| Add a `UNIQUE`/PK on a live table | `CREATE UNIQUE INDEX CONCURRENTLY …`, then `ALTER TABLE … ADD CONSTRAINT … UNIQUE USING INDEX …`. For a PK, make every key column `NOT NULL` first (row below): otherwise `ADD PRIMARY KEY USING INDEX` scans the whole table under its lock. Not supported on partitioned tables |
 | Add an FK or `CHECK` | `ADD CONSTRAINT … NOT VALID`, then `VALIDATE CONSTRAINT` in a later step (it doesn't block writes) |
 | Add `NOT NULL` | PG18: `ADD CONSTRAINT … NOT NULL col NOT VALID` → `VALIDATE`. Earlier: `CHECK (col IS NOT NULL) NOT VALID` → `VALIDATE` → `SET NOT NULL` (skips the scan) → drop the check |
-| Add a column with a default | a constant default is metadata-only; a volatile one (`uuidv7()`, `now()`) rewrites the table — add the column nullable, backfill in batches, then set the default and `NOT NULL` |
+| Add a column with a default | a non-volatile default is metadata-only, `now()` included (every existing row gets the one value); a volatile one (`clock_timestamp()`, `uuidv7()`), an identity column or a stored generated column rewrites the table — for a volatile default, add the column nullable, backfill in batches, then set the default and `NOT NULL` |
 | Retype a column | `ALTER COLUMN … TYPE … USING` rewrites the table under `ACCESS EXCLUSIVE`; widening `varchar(n)` or dropping the length is metadata-only; for big tables use expand/contract |
 | Partitions | `ATTACH PARTITION` after adding a matching validated `CHECK` (skips the scan); `DETACH PARTITION … CONCURRENTLY` |
+
+**On other engines** say, per step, whether it blocks writes, and name the edition or version it relies on:
+
+| Engine | Online forms and their limits |
+|---|---|
+| SQL Server | Index: `WITH (ONLINE = ON)`, **Enterprise edition only** (and Azure SQL Database/Managed Instance); on Standard the build blocks, so it needs a window. It still takes a short table lock at start and end. `RESUMABLE = ON` for `CREATE INDEX` from 2019 and for adding a PK/`UNIQUE` from 2022, outside a transaction. FK or `CHECK`: add `WITH NOCHECK`, clean the rows, then `ALTER TABLE … WITH CHECK CHECK CONSTRAINT …`; until then the optimizer ignores it. A `NOT NULL` column with a runtime-constant default is online on Enterprise only |
+| MySQL 8.4 (InnoDB) | Write `ALGORITHM` and `LOCK=NONE` in the statement, so it fails instead of falling back to a blocking copy. Secondary index: `INPLACE`, writes continue. Add or drop a column: `INSTANT`, up to 64 row versions per table. Retype a column: `COPY` only, writes blocked, so use expand/contract. FK: `INPLACE` only with `foreign_key_checks = OFF`, which skips checking existing rows: count orphans before and after |
+| MariaDB (InnoDB) | Plain index: `ALGORITHM=NOCOPY, LOCK=NONE`. Add or drop a column: `INSTANT` in most cases. `NOT NULL` isn't `INSTANT`. FK: as MySQL, `NOCOPY` only with `foreign_key_checks = OFF` |
+| Oracle 19c | `CREATE INDEX … ONLINE` allows DML during the build. FK or `CHECK`: add `ENABLE NOVALIDATE`, clean the rows, then `ENABLE VALIDATE`, which doesn't block reads or writes. Online index **rebuild**, `MOVE ONLINE` and `DBMS_REDEFINITION` are Enterprise Edition only. Every DDL statement commits, so a step can't be rolled back as a unit |
+| SQLite | One writer at a time: every change blocks other writers while it runs. `ADD COLUMN` is cheap; a new PK, FK or `UNIQUE` on existing data means the table rebuild (physical-design §13), and so does a `CHECK` or `NOT NULL` before 3.53.0. `CREATE UNIQUE INDEX` avoids it for uniqueness |
+
+If you can't confirm that the user's version and edition support an online form, plan a maintenance window
+and list the question.
 
 **Index changes are validated by measurement:** measure (`pg_stat_statements`, slow-query log), explain
 (`EXPLAIN (ANALYZE, BUFFERS)`), nominate, test (re-measure the same queries), then rebuild if needed
@@ -197,3 +217,31 @@ on by path. It includes, in this order:
 
 Do not paste large DDL or diagram XML into the proposal when the artifacts can be linked. Keep the
 proposal reviewable and make each referenced artifact path unambiguous.
+
+## Short proposal
+
+For a change that leaves the model as it is. Same evidence rules, same step table and the **same acceptance
+gate**; only the inputs and the length shrink. One page, at `proposal/<finding-id or short-name>.md`:
+
+```markdown
+# Proposal: <the change, in one line>
+**Status:** proposed — not accepted
+**Finding:** <id> in <audit or query review path> (severity) · **Engine:** <engine, version, edition>
+**Current DDL:** <path:line of each object touched>
+**Model:** unchanged — <why: an index | a trigger fix | a data repair | a constraint for an existing rule>
+
+## Change
+<What changes and why this fixes the finding. The object as it will be: name, columns, action, predicate.
+For an index: the statements it serves and its write cost.>
+
+## Steps
+<the step table: pre-check, validation, rollback, blast radius, lock>
+
+## Open questions
+<each with what it blocks, or "none">
+
+## Acceptance
+This proposal needs explicit acceptance (who and when) before dbbuild generates DDL from it.
+```
+
+If writing it shows the model must change after all, stop and route to dbdesign.

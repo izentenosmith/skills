@@ -66,7 +66,9 @@ incomplete.
 Run the skills in the order above, each on the previous one's output. An existing network starts with
 `netaudit`, which recovers `topology.json` and runs `scripts/netgraph.py` to compute articulation
 points, bridges, critical-pair connectivity, betweenness, robustness curves, CIDR overlap and flow
-exposure **in code**.
+exposure **in code**. A critical pair is measured along its route tables, so a firewall every route
+passes through counts as a single point of failure. A route that doesn't say which prefix it steers
+(`attrs.prefix`) is listed as unknown, because connectivity may then be overstated.
 
 The **gate** passes a network only when all of these hold:
 - the capped score is ≥ 9.0;
@@ -80,9 +82,10 @@ The gate and its reasons are recorded. Networks that fail it continue to design,
 `scripts/netgraph.py diagrams` checks the canonical diagram set:
 - the required files and page names;
 - a visible `Network diagram conventions` legend;
+- every cell ID a model ID, and every node and zone drawn;
 - every network labelled with its model CIDR;
-- every cell ID a model ID;
-- every zone drawn.
+- every line and flow arrow joining the ends the model gives it, and every allowed flow drawn;
+- every zone but the internet carrying its default-deny badge.
 
 The **proposal and the blueprint are separate runs**: the blueprint needs the proposal and an explicit
 acceptance of it. Structural iteration routes through design, diagrams and proposal again, and the
@@ -110,15 +113,17 @@ everything it needs.
 
 Each skill has one eval in [`evals/`](../../evals/README.md) (evals 16–20): a Terraform/IOS estate to audit that carries a pre-shared key the audit must never echo; requirements whose habitual address plan collides with what's already in use, graded by parsing every CIDR; a target model to draw, graded by parsing the draw.io XML; a proposal hiding an open Critical under a 7.9; and a blueprint request against an unaccepted proposal, graded on what the refusal asks for, not only that it refuses. Reference, do-nothing and plausible-but-wrong controls separate as intended (`python3 evals/controls/make_controls.py --only 16 17 18 19 20`).
 
-**Standalone (n=3 each, against no skill; delta pass rate):**
+**Latest (2026-12-22, iterations 86 and 87, n=3 each on the reworked skills, one no-skill run each):**
 
-| Skill | With skill | No skill |
-|---|---:|---:|
-| netaudit | 1.00 | 0.23 / 0.31 |
-| netdesign | 0.90 | 0.30 |
-| netdiagram | 0.87 | 0.20 |
-| netpropose | 1.00 | 0.70 |
-| netblueprint | 1.00 | 0.75 |
+| Skill | Skill-specific checks (delta): with / without | Capability: with / without |
+|---|---|---|
+| netaudit | 1.00 / 0.23 | 1.00 / 0.60 |
+| netdesign | 1.00 / 0.60 | 1.00 / 1.00 |
+| netdiagram | 1.00 / 0.20 | 1.00 / 1.00 |
+| netpropose | 1.00 / 0.70 | 1.00 / 1.00 |
+| netblueprint | 1.00 / 0.75 | 1.00 / 1.00 |
+
+netaudit is the one that finds more than a bare agent does. The prompts for netdesign and netdiagram now name the files and format they grade, so their no-skill runs were redone; before, a bare agent scored near zero for not guessing a format.
 
 The reports that quote metrics quote the skill's own `scripts/netgraph.py`. The misses are netdesign's AKS-range assertion and netdiagram's default-deny badges. The badge miss turned out to be the grader's, which read only the zone's label while every run drew the badge as a cell inside the zone.
 

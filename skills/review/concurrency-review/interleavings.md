@@ -3,7 +3,7 @@
 > A concurrency finding's failure scenario is an **interleaving**: a numbered schedule of two or more
 > actors' steps that reaches a wrong state, with the shared values after every step (CR3, CR17). This
 > file defines the notation, works the common shapes, says when an interleaving is impossible, and
-> turns an interleaving into a reproduction a verifier can run and tdd can keep as a red test.
+> turns an interleaving into a reproduction anyone can run and tdd can keep as a red test.
 >
 > OWASP's race-condition chapter explains its example the same way: two threads, `X = X + 10`, six
 > numbered steps, and a final value of 15 where 25 was due (OCR p.182). The notation below is that
@@ -99,29 +99,37 @@ A read bal=100 ; B read bal=100 ; A write bal=70 ; B write bal=50 ! ⇒ bal=50 w
 ```python
 # metrics.py
 class Counter:                       # one instance, shared by the worker's thread pool
-    def __init__(self): self.hits = 0
-    def hit(self): self.hits += 1    # line 4
+    def __init__(self): self.hits = {}
+    def hit(self, path):
+        self.hits[path] = self.hits.get(path, 0) + 1    # line 5
 ```
 
 ```text
 INTERLEAVING  lost increment
 actors     A, B = two request threads in one gunicorn worker (--threads 8)
-shared     counter.hits=42
-invariant  hits increases by one per call
+shared     counter.hits["/a"]=42
+invariant  hits[path] increases by one per call
 
- #  actor  step                                  shared after
- 1  A      r_a = read hits → 42   (metrics.py:4)  hits=42
- 2  B      r_b = read hits → 42   (metrics.py:4)  hits=42
- 3  B      write hits = r_b+1     (metrics.py:4)  hits=43
- 4  A      write hits = r_a+1     (metrics.py:4) ! hits=43
+ #  actor  step                                        shared after
+ 1  A      r_a = read hits["/a"] → 42 (metrics.py:5)    hits["/a"]=42
+ 2  B      r_b = read hits["/a"] → 42 (metrics.py:5)    hits["/a"]=42
+ 3  B      write hits["/a"] = r_b+1   (metrics.py:5)    hits["/a"]=43
+ 4  A      write hits["/a"] = r_a+1   (metrics.py:5)  ! hits["/a"]=43
 
-result     hits=43 after two calls, want 44
+result     hits["/a"]=43 after two calls, want 44
 needs      ≥ 2 threads calling hit() on the shared instance
-confirm    stress: 16 threads × 100k calls, assert hits = 1.6M; run 5×, record the shortfall
+confirm    sys.setswitchinterval(1e-6); 16 threads × 100k calls, assert 1.6M; run 5×, record the shortfall
 ```
 
-`+=` is a load, an add and a store (CR4). The GIL makes each bytecode atomic, not the three together.
-Clean Code's `getNextId` is the same bug in Java (CC p.211, p.356–357).
+The read, the add and the write are separate steps (CR4). The GIL makes each bytecode atomic, not the
+three together. Clean Code's `getNextId` is the same bug in Java (CC p.211, p.356–357).
+
+**Two traps in the stress run.** At the default switch interval (5 ms) this loop often shows no loss,
+so shorten the interval as above. And a bare `self.hits += 1` on an int shows no loss at any interval
+on CPython 3.10 and later with the GIL: the interpreter switches threads at calls and loop jumps, and
+there is none between that load and store. That is an implementation detail, not a guarantee, and the
+free-threaded build drops it. Report it as PLAUSIBLE, with that build or an added call in the
+expression as what it `needs`, and don't cite a clean run as proof it is safe.
 
 ### 2.2 Lost update through an ORM (get, modify, save)
 

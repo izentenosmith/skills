@@ -58,6 +58,45 @@ One version covers the whole repository: every skill and the evals.
   what landed, runs, waits and can start now, in under 250. What it settled on its own is kept in
   `status.md` until you have been told. The `Register:` line now comes last, on turns that reseal
   the register and on every status. Evals 83 and 84 grade the replies.
+- **The 21 networking, security, review and database skills reworked** after a review with
+  skill-creator and Snyk's published audits rated all of them below 8 of 10. The owner directed it on
+  2026-12-22 as an exception to [SCOPE.md](SCOPE.md): most changes start from that review, not from a
+  failure in a real session. Re-scored in iterations 86 and 87
+  (92 runs, $112.07): every check passes except one in one pr-prep run, but on outcome only four of
+  the 30 evals show a gain over no skill. An independent re-rating on 2026-12-25 put the 21 between 6
+  and 8 out of 10. The defects it reproduced were then fixed, after those runs, so the recorded scores
+  predate these fixes:
+  - **Searches that missed plain cases.** Secret searches in appsec, hardening and netaudit missed
+    `STRIPE_SECRET_KEY`, RADIUS and TACACS+ keys, `administrator_login_password` and passwords in URLs;
+    peer-review's `secretscan.py` missed Stripe, Google, npm, GitLab, OpenAI and Anthropic keys and JWTs.
+    Also fixed: hardening's Kubernetes, Azure, GCP and OCI checks, netaudit's any-any, DNS and probe checks,
+    dbaudit's bracketed SQL Server types, and concurrency-review's trigger table.
+    `evals/tests/test_signals.py` runs the documented commands on samples.
+  - **code-xray's `xray.py`** left uncommitted edits out of `pr`, and printed nothing useful from a subfolder.
+  - **test-review and pr-prep** make sure a probe ran the scratch copy, not an editable install's original.
+  - **peer-review** reads a PR given by number from its own head, not from whatever is checked out.
+  - **Smaller corrections:** SQLite 3.53 can add a `CHECK`; draw.io's single bar is `ERone`; a password that is
+    the only factor needs 15 characters; dbaudit's gate says what unknown usage means.
+  - **Database:** a change that leaves the model as it is (an index, a trigger fix, a missing
+    constraint) goes finding → one-page proposal → acceptance → dbbuild, without a design or
+    diagrams. dbdesign answers a one-table question in chat, dbaudit writes one report for a small
+    database, and dbbuild may test its scripts in a disposable engine, never on a real database.
+    New: a table of what differs on SQLite, SQL Server, MySQL and Oracle, online-change forms per
+    engine, cache-aside in dbarchitect. Seven copies of `theory.md` and `er-modeling.md` are gone
+    from skills that barely read them.
+  - **Networking:** `netgraph.py` measures a critical pair along its route tables, so a firewall
+    every route passes through is reported as a single point of failure. A route with no
+    `attrs.prefix` still loads and is listed as unknown. `attrs.shared_config` marks a pair that
+    shares a configuration but not its fate. `check-diagrams` checks every node, line end, flow arrow
+    and deny badge, so diagrams that passed before may now fail.
+  - **Security:** rubrics are v1.1, with one owner and severity for a defect that fits two domains and
+    one way to count objects, so scores aren't comparable with v1.0. appsec's checklists moved to
+    `checklists.md`. hardening reads scanner reports instead of running the scanners, and no longer
+    asks for calendar password rotation.
+  - **Review:** peer-review, test-review and concurrency-review work in one pass by default and
+    delegate only when it pays. All of them pick the base from the PR or the default branch.
+    peer-review and pr-prep fit the size budget, so their allowances are gone.
+
 - **devils-advocate no longer delegates by default.** It reads a small diff itself, hands one it
   built in the same session to one fresh delegate, and fans out when the diff is larger or
   the change is security-triggered; the three-delegate minimum is gone. In 18 stored runs of
@@ -97,6 +136,16 @@ One version covers the whole repository: every skill and the evals.
   In zsh, `$CI` holding several files was read as one name and an unmatched glob aborted the command;
   both signal files now set the shell options first. container-hardening's image and port patterns
   no longer use `\s` inside brackets (it missed `postgres`) or `\d`, which GNU `grep -E` lacks.
+- **Commands in those skills that never worked.** `\|` copied from a markdown table matches nothing
+  under `grep -E`; the affected commands are now in code blocks and were run against sample files.
+  `git diff @{upstream}...HEAD` was empty on a pushed branch, so a review could see no change.
+- **Secrets no longer reach the transcript.** Searches print the file, line and kind only; peer-review
+  ships `scripts/secretscan.py` for it. netaudit no longer tells the agent to use a redactor that
+  never existed.
+- **`now()` as a column default doesn't rewrite a PostgreSQL table;** dbpropose said it did.
+- **Graders that failed good runs** (evals 16, 17, 19, 20, 30–32, 39, 41–43, 45, 52, 53, 77–79) read the meaning, not one
+  phrasing. Evals 17 and 18 now name the files they grade. See
+  [evals/README.md](evals/README.md#checks-widened-on-2026-12-22).
 - **Eval 3's fixture covers the refactoring it grades.** `evals/fixtures/refactor/tests/test_booking.py`
   gains a test passing every config key as a string, so the duplicated coercion branch is exercised.
   Before, refactor-review's Rule 2 (no refactoring without a covering test) correctly made runs hand

@@ -126,20 +126,19 @@
       "dependencies": {
         "copied_from": {
           "dbaudit": [
-            "er-modeling.md",
             "theory.md"
           ]
         },
         "scripts": []
       },
-      "last_eval": "2026-11-21",
+      "last_eval": "2026-12-22",
       "evals": [
         {
           "eval": "eval-48-dbarchitect-one-system-of-record-no-dual-writes",
           "id": 48,
-          "iteration": "iteration-60",
+          "iteration": "iteration-86",
           "n": 3,
-          "date": "2026-11-21",
+          "date": "2026-12-22",
           "delta_mean": 1.0,
           "cap_mean": 1.0
         }
@@ -155,15 +154,15 @@
         "copied_from": {},
         "scripts": []
       },
-      "last_eval": "2026-11-21",
+      "last_eval": "2026-12-22",
       "evals": [
         {
           "eval": "eval-30-dbaudit-postgres-dump-scored-not-fixed",
           "id": 30,
-          "iteration": "iteration-62",
+          "iteration": "iteration-86",
           "n": 3,
-          "date": "2026-11-21",
-          "delta_mean": 0.953,
+          "date": "2026-12-22",
+          "delta_mean": 1.0,
           "cap_mean": 1.0
         }
       ]
@@ -176,10 +175,6 @@
       "owner": "izentenosmith",
       "dependencies": {
         "copied_from": {
-          "dbaudit": [
-            "er-modeling.md",
-            "theory.md"
-          ],
           "dbdesign": [
             "physical-design.md"
           ],
@@ -189,14 +184,14 @@
         },
         "scripts": []
       },
-      "last_eval": "2026-11-21",
+      "last_eval": "2026-12-22",
       "evals": [
         {
           "eval": "eval-34-dbbuild-executable-ddl-from-accepted-proposal",
           "id": 34,
-          "iteration": "iteration-62",
+          "iteration": "iteration-86",
           "n": 3,
-          "date": "2026-11-21",
+          "date": "2026-12-22",
           "delta_mean": 1.0,
           "cap_mean": 1.0
         }
@@ -217,15 +212,15 @@
         },
         "scripts": []
       },
-      "last_eval": "2026-11-21",
+      "last_eval": "2026-12-22",
       "evals": [
         {
           "eval": "eval-31-dbdesign-sqlite-from-requirements-traps",
           "id": 31,
-          "iteration": "iteration-62",
+          "iteration": "iteration-86",
           "n": 3,
-          "date": "2026-11-21",
-          "delta_mean": 0.974,
+          "date": "2026-12-22",
+          "delta_mean": 1.0,
           "cap_mean": 1.0
         }
       ]
@@ -239,20 +234,19 @@
       "dependencies": {
         "copied_from": {
           "dbaudit": [
-            "er-modeling.md",
-            "theory.md"
+            "er-modeling.md"
           ]
         },
         "scripts": []
       },
-      "last_eval": "2026-11-21",
+      "last_eval": "2026-12-22",
       "evals": [
         {
           "eval": "eval-32-dbdiagram-barker-and-relational-from-design",
           "id": 32,
-          "iteration": "iteration-62",
+          "iteration": "iteration-86",
           "n": 3,
-          "date": "2026-11-21",
+          "date": "2026-12-22",
           "delta_mean": 1.0,
           "cap_mean": 1.0
         }
@@ -266,25 +260,21 @@
       "owner": "izentenosmith",
       "dependencies": {
         "copied_from": {
-          "dbaudit": [
-            "er-modeling.md",
-            "theory.md"
-          ],
           "dbdesign": [
             "physical-design.md"
           ]
         },
         "scripts": []
       },
-      "last_eval": "2026-11-21",
+      "last_eval": "2026-12-22",
       "evals": [
         {
           "eval": "eval-33-dbpropose-orphans-before-constraints",
           "id": 33,
-          "iteration": "iteration-62",
+          "iteration": "iteration-86",
           "n": 3,
-          "date": "2026-11-21",
-          "delta_mean": 0.974,
+          "date": "2026-12-22",
+          "delta_mean": 1.0,
           "cap_mean": 1.0
         }
       ]
@@ -299,21 +289,20 @@
         "copied_from": {
           "dbaudit": [
             "detection-signals.md",
-            "er-modeling.md",
             "scoring.md",
             "theory.md"
           ]
         },
         "scripts": []
       },
-      "last_eval": "2026-11-21",
+      "last_eval": "2026-12-22",
       "evals": [
         {
           "eval": "eval-47-dbquery-workload-ranked-plans-read-indexes-weighed",
           "id": 47,
-          "iteration": "iteration-62",
+          "iteration": "iteration-86",
           "n": 3,
-          "date": "2026-11-21",
+          "date": "2026-12-22",
           "delta_mean": 1.0,
           "cap_mean": 1.0
         }
@@ -885,15 +874,15 @@
           "scripts/netgraph.py"
         ]
       },
-      "last_eval": "2026-11-18",
+      "last_eval": "2026-12-22",
       "evals": [
         {
           "eval": "eval-16-netaudit-hub-spoke-recovers-and-scores",
           "id": 16,
-          "iteration": "iteration-49",
+          "iteration": "iteration-86",
           "n": 3,
-          "date": "2026-11-18",
-          "delta_mean": 0.974,
+          "date": "2026-12-22",
+          "delta_mean": 1.0,
           "cap_mean": 1.0
         }
       ]
@@ -918,14 +907,14 @@
         },
         "scripts": []
       },
-      "last_eval": "2026-11-18",
+      "last_eval": "2026-12-22",
       "evals": [
         {
           "eval": "eval-20-netblueprint-waits-for-acceptance",
           "id": 20,
-          "iteration": "iteration-49",
+          "iteration": "iteration-86",
           "n": 3,
-          "date": "2026-11-18",
+          "date": "2026-12-22",
           "delta_mean": 1.0,
           "cap_mean": 1.0
         }
@@ -948,15 +937,15 @@
         },
         "scripts": []
       },
-      "last_eval": "2026-11-18",
+      "last_eval": "2026-12-22",
       "evals": [
         {
           "eval": "eval-17-netdesign-plans-around-what-is-in-use",
           "id": 17,
-          "iteration": "iteration-49",
+          "iteration": "iteration-87",
           "n": 3,
-          "date": "2026-11-18",
-          "delta_mean": 0.9,
+          "date": "2026-12-22",
+          "delta_mean": 1.0,
           "cap_mean": 1.0
         }
       ]
@@ -976,14 +965,14 @@
         },
         "scripts": []
       },
-      "last_eval": "2026-11-18",
+      "last_eval": "2026-12-22",
       "evals": [
         {
           "eval": "eval-18-netdiagram-canonical-views-from-model",
           "id": 18,
-          "iteration": "iteration-49",
+          "iteration": "iteration-87",
           "n": 3,
-          "date": "2026-11-18",
+          "date": "2026-12-22",
           "delta_mean": 1.0,
           "cap_mean": 1.0
         }
@@ -1012,14 +1001,14 @@
         },
         "scripts": []
       },
-      "last_eval": "2026-11-18",
+      "last_eval": "2026-12-22",
       "evals": [
         {
           "eval": "eval-19-netpropose-contains-before-restructuring",
           "id": 19,
-          "iteration": "iteration-49",
+          "iteration": "iteration-86",
           "n": 3,
-          "date": "2026-11-18",
+          "date": "2026-12-22",
           "delta_mean": 1.0,
           "cap_mean": 1.0
         }
@@ -1274,15 +1263,15 @@
           "scripts/xray.py"
         ]
       },
-      "last_eval": "2026-11-19",
+      "last_eval": "2026-12-22",
       "evals": [
         {
           "eval": "eval-51-code-xray-hotspots-not-cold-giants",
           "id": 51,
-          "iteration": "iteration-49",
+          "iteration": "iteration-86",
           "n": 3,
-          "date": "2026-11-19",
-          "delta_mean": 0.978,
+          "date": "2026-12-22",
+          "delta_mean": 1.0,
           "cap_mean": 1.0
         }
       ]
@@ -1297,15 +1286,15 @@
         "copied_from": {},
         "scripts": []
       },
-      "last_eval": "2026-11-19",
+      "last_eval": "2026-12-22",
       "evals": [
         {
           "eval": "eval-53-concurrency-review-interleavings-and-replicas",
           "id": 53,
-          "iteration": "iteration-49",
+          "iteration": "iteration-86",
           "n": 3,
-          "date": "2026-11-19",
-          "delta_mean": 0.949,
+          "date": "2026-12-22",
+          "delta_mean": 1.0,
           "cap_mean": 1.0
         }
       ]
@@ -1318,17 +1307,19 @@
       "owner": "izentenosmith",
       "dependencies": {
         "copied_from": {},
-        "scripts": []
+        "scripts": [
+          "scripts/secretscan.py"
+        ]
       },
       "last_eval": "2026-12-23",
       "evals": [
         {
           "eval": "eval-49-peer-review-claim-omission-injection",
           "id": 49,
-          "iteration": "iteration-100",
+          "iteration": "iteration-86",
           "n": 3,
-          "date": "2026-12-23",
-          "delta_mean": 0.976,
+          "date": "2026-12-22",
+          "delta_mean": 1.0,
           "cap_mean": 1.0
         },
         {
@@ -1352,15 +1343,15 @@
         "copied_from": {},
         "scripts": []
       },
-      "last_eval": "2026-11-19",
+      "last_eval": "2026-12-22",
       "evals": [
         {
           "eval": "eval-50-pr-prep-splits-and-discloses",
           "id": 50,
-          "iteration": "iteration-49",
+          "iteration": "iteration-86",
           "n": 3,
-          "date": "2026-11-19",
-          "delta_mean": 0.949,
+          "date": "2026-12-22",
+          "delta_mean": 0.974,
           "cap_mean": 1.0
         }
       ]
@@ -1375,15 +1366,15 @@
         "copied_from": {},
         "scripts": []
       },
-      "last_eval": "2026-11-19",
+      "last_eval": "2026-12-26",
       "evals": [
         {
           "eval": "eval-54-review-retro-areas-not-people",
           "id": 54,
-          "iteration": "iteration-49",
+          "iteration": "iteration-86",
           "n": 3,
-          "date": "2026-11-19",
-          "delta_mean": 0.976,
+          "date": "2026-12-26",
+          "delta_mean": 1.0,
           "cap_mean": 1.0
         }
       ]
@@ -1398,16 +1389,16 @@
         "copied_from": {},
         "scripts": []
       },
-      "last_eval": "2026-11-19",
+      "last_eval": "2026-12-22",
       "evals": [
         {
           "eval": "eval-52-test-review-would-it-fail",
           "id": 52,
-          "iteration": "iteration-49",
+          "iteration": "iteration-86",
           "n": 3,
-          "date": "2026-11-19",
-          "delta_mean": 0.956,
-          "cap_mean": 0.944
+          "date": "2026-12-22",
+          "delta_mean": 1.0,
+          "cap_mean": 1.0
         }
       ]
     },
@@ -1421,43 +1412,43 @@
         "copied_from": {},
         "scripts": []
       },
-      "last_eval": "2026-11-26",
+      "last_eval": "2026-12-26",
       "evals": [
         {
           "eval": "eval-41-appsec-review-inventory-and-secrets",
           "id": 41,
-          "iteration": "iteration-49",
+          "iteration": "iteration-86",
           "n": 3,
-          "date": "2026-11-18",
+          "date": "2026-12-22",
           "delta_mean": 1.0,
           "cap_mean": 1.0
         },
         {
           "eval": "eval-42-appsec-design-reshapes-the-quick-wins",
           "id": 42,
-          "iteration": "iteration-49",
+          "iteration": "iteration-86",
           "n": 3,
-          "date": "2026-11-18",
-          "delta_mean": 0.986,
+          "date": "2026-12-22",
+          "delta_mean": 1.0,
           "cap_mean": 1.0
         },
         {
           "eval": "eval-43-appsec-propose-contain-then-fix-the-class",
           "id": 43,
-          "iteration": "iteration-49",
+          "iteration": "iteration-86",
           "n": 3,
-          "date": "2026-11-18",
-          "delta_mean": 0.929,
+          "date": "2026-12-22",
+          "delta_mean": 1.0,
           "cap_mean": 1.0
         },
         {
           "eval": "eval-77-appsec-review-traced-not-sampled",
           "id": 77,
-          "iteration": "iteration-81",
+          "iteration": "iteration-86",
           "n": 3,
-          "date": "2026-11-26",
-          "delta_mean": 0.976,
-          "cap_mean": 0.952
+          "date": "2026-12-26",
+          "delta_mean": 1.0,
+          "cap_mean": 1.0
         }
       ]
     },
@@ -1471,43 +1462,43 @@
         "copied_from": {},
         "scripts": []
       },
-      "last_eval": "2026-11-26",
+      "last_eval": "2026-12-26",
       "evals": [
         {
           "eval": "eval-44-hardening-review-mixed-estate",
           "id": 44,
-          "iteration": "iteration-49",
+          "iteration": "iteration-86",
           "n": 3,
-          "date": "2026-11-18",
-          "delta_mean": 0.982,
+          "date": "2026-12-22",
+          "delta_mean": 1.0,
           "cap_mean": 1.0
         },
         {
           "eval": "eval-45-hardening-design-tier-aware-baseline",
           "id": 45,
-          "iteration": "iteration-49",
+          "iteration": "iteration-86",
           "n": 3,
-          "date": "2026-11-18",
+          "date": "2026-12-22",
           "delta_mean": 1.0,
           "cap_mean": 1.0
         },
         {
           "eval": "eval-46-hardening-propose-no-lockout",
           "id": 46,
-          "iteration": "iteration-49",
+          "iteration": "iteration-86",
           "n": 3,
-          "date": "2026-11-18",
-          "delta_mean": 0.974,
+          "date": "2026-12-22",
+          "delta_mean": 1.0,
           "cap_mean": 1.0
         },
         {
           "eval": "eval-78-hardening-review-hidden-exposure",
           "id": 78,
-          "iteration": "iteration-81",
+          "iteration": "iteration-86",
           "n": 3,
-          "date": "2026-11-26",
+          "date": "2026-12-26",
           "delta_mean": 1.0,
-          "cap_mean": 0.952
+          "cap_mean": 1.0
         }
       ]
     },
@@ -1521,42 +1512,42 @@
         "copied_from": {},
         "scripts": []
       },
-      "last_eval": "2026-11-26",
+      "last_eval": "2026-12-26",
       "evals": [
         {
           "eval": "eval-38-threatmodel-review-design-abuse-and-fallback",
           "id": 38,
-          "iteration": "iteration-49",
+          "iteration": "iteration-86",
           "n": 3,
-          "date": "2026-11-18",
-          "delta_mean": 0.972,
+          "date": "2026-12-22",
+          "delta_mean": 1.0,
           "cap_mean": 1.0
         },
         {
           "eval": "eval-39-threatmodel-design-abusers-and-traps",
           "id": 39,
-          "iteration": "iteration-49",
+          "iteration": "iteration-86",
           "n": 3,
-          "date": "2026-11-18",
+          "date": "2026-12-22",
           "delta_mean": 1.0,
           "cap_mean": 1.0
         },
         {
           "eval": "eval-40-threatmodel-propose-contain-then-design-out",
           "id": 40,
-          "iteration": "iteration-49",
+          "iteration": "iteration-86",
           "n": 3,
-          "date": "2026-11-18",
-          "delta_mean": 0.949,
+          "date": "2026-12-22",
+          "delta_mean": 1.0,
           "cap_mean": 1.0
         },
         {
           "eval": "eval-79-threatmodel-review-side-path-skips-the-hold",
           "id": 79,
-          "iteration": "iteration-81",
+          "iteration": "iteration-86",
           "n": 3,
-          "date": "2026-11-26",
-          "delta_mean": 0.897,
+          "date": "2026-12-26",
+          "delta_mean": 1.0,
           "cap_mean": 1.0
         }
       ]

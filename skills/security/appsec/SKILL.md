@@ -42,7 +42,8 @@ Reference docs, all in this folder:
 
 - [theory.md](theory.md) — the principles every finding cites (A1–A43)
 - [review-rubric.md](review-rubric.md) — per domain: 🟢 well done, 🔴 anti-patterns (what, why,
-  detect, severity), checklist criteria
+  detect, severity); which domain owns a defect that touches two
+- [checklists.md](checklists.md) — the criteria the score counts, one list per domain
 - [detection-signals.md](detection-signals.md) — grep/semgrep-style signals per anti-pattern, per
   stack, with confidence tags
 - [design-patterns.md](design-patterns.md) — the control patterns per domain and the default for each
@@ -98,7 +99,10 @@ runtime evidence you don't have is a 🔬 flag.
 
 - [ ] **Redact first.** Config files, `.env`, test fixtures and CI files carry credentials. Never copy
   a secret value into an output — record the *kind* and the location
-  (`config/prod.yml:12, database password`). A committed secret is a Critical finding on its own.
+  (`config/prod.yml:12, database password`). Don't print one either: a command's output lands in the
+  transcript, so never `cat` or plain-`grep` an env or credentials file. Key names only:
+  `sed -nE 's/^[[:space:]]*(export[[:space:]]+)?"?([A-Za-z_][A-Za-z0-9_.-]*)"?[[:space:]]*[:=][[:space:]]*[^=[:space:]].*/\2=<redacted>/p' <file>`.
+  A committed secret is a Critical finding on its own.
 - [ ] **The endpoint inventory** — the review's spine. One row per route/handler/RPC/message
   consumer: method and path · who may call it (anonymous, user, role, service) · **where
   authentication is checked** · **where authorisation is checked** (none, controller, policy layer,
@@ -130,15 +134,19 @@ runtime evidence you don't have is a 🔬 flag.
 Semgrep (with the stack's rulesets), CodeQL, `bandit`, `gosec`, `brakeman`, SpotBugs + find-sec-bugs,
 `eslint-plugin-security`; `npm audit` / `pip-audit` / `osv-scanner` / `trivy fs` / `dotnet list
 package --vulnerable` / `bundler-audit`; `gitleaks` / `trufflehog` for secrets; `syft` + `grype` for an
-SBOM and its vulnerabilities; ScanCode or `licensee` for licences. **Their output is evidence, not the
-review** — a scanner finds sinks and versions; it doesn't see that a handler never checks ownership,
-that a reset token never expires, or that a vulnerable function is unreachable. Record which tools
-ran and which didn't.
+SBOM and its vulnerabilities; ScanCode or `licensee` for licences. Run the secret scanners exactly as
+[detection-signals.md](detection-signals.md) gives them: redacted, with locations, never testing a
+credential. Code scanners quote the matching line, which may hold a secret: keep rule, file and line
+(`bandit -r . -f json 2>/dev/null | jq -c '.results[]|{test_id,filename,line_number,issue_severity}'`).
+**Their output is evidence, not the review** — a scanner finds sinks and versions; it doesn't see that
+a handler never checks ownership, that a reset token never expires, or that a vulnerable function is
+unreachable. Record which tools ran and which didn't.
 
 ### R3 — Evaluate each domain
 
 One domain, one section of [review-rubric.md](review-rubric.md): **input**, **authentication**,
-**access**, **crypto**, **configuration**, **dependencies**, **logging**, **browser**, **api**.
+**access**, **crypto**, **configuration**, **dependencies**, **logging**, **browser**, **api**. Its
+ownership table settles a defect that fits two: one finding, one severity.
 
 How to read code for security, not just for correctness (TAOSSA):
 
@@ -170,7 +178,8 @@ How to read code for security, not just for correctness (TAOSSA):
   sink, and the missing check). A finding missing any of them is incomplete.
 - [ ] **Record the 🟢 too.** A central authorisation layer, an autoescaping template engine, a
   parameterised query builder — Propose keeps and extends them.
-- [ ] **Count per criterion** how many in-scope objects satisfy it. The score is computed from counts.
+- [ ] **Count per criterion** in [checklists.md](checklists.md) how many in-scope objects satisfy it.
+  The score is computed from counts.
 
 ### R4 — Score and summarize
 
@@ -199,7 +208,7 @@ traces to one.
 |---|---|---|
 | **New service** | Users and roles, data classes, clients (browser, mobile, service), integrations, compliance | `controls.md` |
 | **Revision** | A review | `controls.md` where every changed control traces to a finding ID or a stated requirement |
-| **Design review** | An existing auth/security design or ADR | Findings against the rubric's checklists; rewrite only when asked |
+| **Design review** | An existing auth/security design or ADR | Findings against the checklists; rewrite only when asked |
 
 Method:
 

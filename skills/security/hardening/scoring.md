@@ -1,6 +1,6 @@
 # Scoring — Severity, Confidence, the 0–10 Formula, Templates
 
-> How a hardening review is graded and written down. **Rubric version: `v1.0`.** Every output
+> How a hardening review is graded and written down. **Rubric version: `v1.1`.** Every output
 > records the rubric version it was graded against and the date and source of the evidence it read.
 > Each finding names the principle it violates from [`theory.md`](theory.md) (H-N). A finding that
 > asserts a gap without naming the principle is incomplete — a gap without a principle is taste.
@@ -32,8 +32,8 @@ Not everything can be proven from a config file. Every anti-pattern carries one 
 
 | Tag | Meaning | Counts toward score? |
 |---|---|---|
-| ✅ **decidable** | Provable from the evidence in hand: `PasswordAuthentication yes` in the effective `sshd -T` output, an NSG rule with source `*` to port 22, `find / -perm -4000` listing an unexpected binary, a bucket policy with `"Principal": "*"`, a role assignment of Owner to a guest | Yes. A confirmed gap. |
-| ⚠️ **proxy** | A signal that approximates a concern and needs judgement: package count as a proxy for attack surface, last-patch date as a proxy for patch compliance, presence of a backup policy as a proxy for recoverability, a group with no recent sign-ins as a proxy for a stale account | Yes, at reduced weight (below) |
+| ✅ **decidable** | Provable from the evidence in hand: `PasswordAuthentication yes` in the effective `sshd -T` output (with `-C` where a `Match` block applies), an NSG rule with source `*` to port 22, `find / -perm -4000` listing an unexpected binary, a bucket policy with `"Principal": "*"`, a role assignment of Owner to a guest | Yes. A confirmed gap. |
+| ⚠️ **proxy** | A signal that approximates a concern and needs judgement: package count as a proxy for attack surface, last-patch date as a proxy for patch compliance, presence of a backup policy as a proxy for recoverability, a group with no recent sign-ins as a proxy for a stale account | Yes, up to 🟡 (step 4 below) |
 | 🔬 **needs-data** | Needs runtime or account access you don't have: whether a backup actually restores, whether alerts reach a human, who can assume a role from outside, whether MFA is enforced by a policy defined in another tenant, effective permissions through inherited scopes | **No.** Recorded as a flag, never scored. |
 
 Output from a command the user ran (or let you run read-only) is evidence: a finding read from
@@ -59,6 +59,21 @@ One evaluation per **domain** per unit (host, host role, or account), graded wit
 | governance | containers and resources: accounts/subscriptions/projects, resource groups, and the resources tag and lock criteria apply to |
 | service | service instances by role — each web, mail, DNS, database, file-transfer/NFS and VPN/bastion instance; empty when a host runs none of them |
 
+**Counting objects.** One object is one row of the R1 inventory, counted once per domain and listed
+in the evaluation, so another reviewer gets the same weight:
+
+- identity: each account, group or role with members, service identity, and key or credential. A
+  privileged assignment is a row of its own only at a second scope.
+- network: each listener (address family aside) per host, each inbound rule (its IPv4 and IPv6
+  ranges are one), each public IP or endpoint, each peering or VPN edge.
+- data: each store, and each secret or certificate by location.
+- governance: each account, resource group and taggable resource.
+- The other domains: exactly what the table names.
+
+An object that serves two domains counts in both. One you know about but couldn't read (🔬) stays in
+the weight and leaves `p` for the criteria it can't answer; a criterion left with no object is `n/a`
+and leaves the criteria count; a domain with no objects is `n/a` and leaves the mean.
+
 ### Per-domain score
 
 1. **Grade each criterion proportionally.** `p` = fraction of in-scope objects that satisfy it.
@@ -70,7 +85,7 @@ One evaluation per **domain** per unit (host, host role, or account), graded wit
    apply to a stateless load-balancer rule; MFA doesn't apply to a workload identity.
 2. **Checklist base.** `base = (Σ points / (2 × criteria)) × 10`.
 3. **Severity caps**, applied after the base (lowest wins): any open **Critical** caps at **2.0**; any
-   open **High** caps at **6.0**.
+   open **High** caps at **6.0**, whether ✅ or ⚠️.
 4. **Confidence rule.** Only ✅ and ⚠️ findings affect the grade. ⚠️ alone may grade a criterion 🟡,
    never 🔴. 🔬 never moves the score.
 
@@ -80,7 +95,8 @@ One evaluation per **domain** per unit (host, host role, or account), graded wit
 
 The **unit score** is the mean of its domain scores, weighted by in-scope object count, with the
 Critical/High caps re-applied. The **estate score** is the mean of unit scores, weighted by total
-objects, caps re-applied. Report the uncapped mean beside the capped one.
+objects, caps re-applied. Report the uncapped mean beside the capped one: the same weights over the
+domain **bases**, no cap at any step.
 
 ### Bands
 
@@ -107,7 +123,8 @@ A unit is **hardened enough** — no remediation proposal is owed — only when 
 - 🔬 flags number at most 10% of objects.
 
 State the score-based result and each gate condition separately. A 9.4 whose database port answers
-on the internet is not hardened.
+on the internet is not hardened. A **spot check** has no score: mark that condition `n/a` and state
+the others for what was checked; it can fail the gate, never pass a whole host.
 
 ## Triage for large estates
 
@@ -143,7 +160,7 @@ unlisted internet-facing host is the finding that matters most.
 
 ```markdown
 # <Unit> — <Domain> evaluation
-> Evaluated against hardening/review-rubric.md §<domain> (rubric v1.0).
+> Evaluated against hardening/review-rubric.md §<domain> (rubric v1.1).
 > Evidence: <commands / files / exports> — collected <date> from <host/account>. Platform: <distro version, init, firewall; cloud>.
 > Tier: <prod / non-prod / sandbox>; data class: <…>. Coverage: <N of M deep-read; signals cover all M>.
 
@@ -169,7 +186,7 @@ unlisted internet-facing host is the finding that matters most.
 
 ```markdown
 # <Unit> — Hardening review summary
-> Hosts: <n> · accounts: <n> · data stores: <n> · tiers: <list>. Evidence as of <date>; rubric v1.0.
+> Hosts: <n> · accounts: <n> · data stores: <n> · tiers: <list>. Evidence as of <date>; rubric v1.1.
 
 ## Scores
 | identity | network | data | host | continuity | monitoring | governance | service | **Unit** |

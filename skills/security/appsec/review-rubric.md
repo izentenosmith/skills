@@ -1,14 +1,35 @@
 # Review Rubric — Nine Domains
 
-> The criteria Review mode grades against. Each domain has 🟢 what good looks like, 🔴 the
-> anti-patterns (**What / Why / Detect / Severity**), and the **Checklist** whose criteria are scored
-> proportionally per [`scoring.md`](scoring.md). Every 🔴 names its principle in
+> What Review mode grades against. Each domain has 🟢 what good looks like and 🔴 the anti-patterns
+> (**What / Why / Detect / Severity**); the criteria the score counts are in
+> [`checklists.md`](checklists.md). Every 🔴 names its principle in
 > [`theory.md`](theory.md). Find candidates with [`detection-signals.md`](detection-signals.md), then
 > **trace each from source to sink** — a match is a candidate, not a finding.
 >
 > Severity below assumes the endpoint is reachable by an ordinary user or anonymously and touches
 > internal or higher data. Lower one step for admin-only or internal-service reachability, and say
 > you did.
+
+## One defect, one finding
+
+Record a defect once, in the domain that owns it, at that section's severity. If the owner is N/A for
+this service, the domain in brackets takes it.
+
+| Defect | Owner |
+|---|---|
+| Extra writable properties (mass assignment), form or API | access |
+| CORS policy | browser (access) |
+| Missing CSRF defence · CSRF token not bound to the session | access · browser |
+| Body, upload, expansion and timeout limits | browser (input) |
+| Throttling of login, OTP and reset · other rate or page limits | authentication · api (access) |
+| Where an upload is stored · how it is served back | input · browser |
+| Redirect target · any other URL check (links, `href`) | input · browser |
+| Token validation · what a payload or URL carries | authentication · api |
+| A live secret, wherever it ships | crypto |
+| Accounts enumerable · other objects enumerable | authentication · api |
+| API docs, introspection · other management surfaces | api · configuration |
+| Cookie flags · cookie `Domain` and `__Host-` | authentication · browser |
+| A header missing service-wide · a response class it makes exploitable | configuration · browser |
 
 ---
 
@@ -52,8 +73,7 @@ sink it fails to protect.
 
 #### Unsafe parser or deserialiser
 **What:** XML with DTD/external entities enabled; native deserialisation (`BinaryFormatter`,
-`ObjectInputStream`, `pickle`, unsafe YAML, `unserialize`, `Marshal.load`) of request data; unbounded
-body sizes. **Why:** A4. **Detect:** parser construction and deserialiser calls. ✅. **Severity:**
+`ObjectInputStream`, `pickle`, unsafe YAML, `unserialize`, `Marshal.load`) of request data. **Why:** A4. **Detect:** parser construction and deserialiser calls. ✅. **Severity:**
 Critical for native deserialisation of input; High for XXE.
 
 #### Server-side request forgery
@@ -70,19 +90,9 @@ API calls with request data; upload handlers; static-serving roots (`express.sta
 
 #### Open redirect
 **What:** Redirect or forward targets taken from a parameter (`next`, `returnUrl`, `url`, `redirect`,
-`continue`) without an allow-list or a local-URL check. **Why:** A5. **Detect:** redirect calls with
-request data. ✅. **Severity:** Medium; High on login/logout and OAuth flows.
-
-### Checklist
-1. Query and command sinks that use parameters or argument arrays (no concatenation).
-2. Identifiers that parameters can't carry (table, column, sort) resolved from an allow-list.
-3. Output sinks encoded for their context by default.
-4. Raw-HTML outputs sanitised by a vetted library.
-5. Boundaries with a server-side schema (type, length, format).
-6. Parsers configured safely; no native deserialisation of untrusted data.
-7. Outbound requests restricted to allow-listed destinations.
-8. File paths canonicalised and confined; uploads stored outside the web root with generated names.
-9. Redirect targets allow-listed or local-only.
+`continue`) without an allow-list or a local-URL check, or checked by prefix or substring. **Why:**
+A5, A28. **Detect:** redirect calls with request data. ✅. **Severity:** Medium; High on login/logout
+and OAuth flows.
 
 ---
 
@@ -122,14 +132,15 @@ refresh tokens without revocation. **Why:** A7. **Detect:** session and token li
 **Severity:** Medium; High for privileged apps.
 
 #### Broken token validation
-**What:** JWT `alg: none` or algorithm taken from the token; HS/RS confusion; no `exp`/`aud`/`iss`
-checks; weak or shared HMAC secret; sensitive data in the payload; access tokens used as identity.
+**What:** JWT `alg: none`, algorithm taken from the token or not pinned; HS/RS confusion; no
+`exp`/`aud`/`iss` checks; weak, literal or shared HMAC secret; access tokens used as identity.
 **Why:** A7. **Detect:** JWT library calls and options; verification code. ✅. **Severity:** Critical
-for signature bypass; High otherwise.
+for a forgeable token; High otherwise.
 
 #### Weak recovery
 **What:** Security questions as the only factor; reset tokens that don't expire or can be reused;
-passwords e-mailed; auto-login after reset; responses that reveal whether the account exists.
+passwords e-mailed; auto-login after reset; login, reset or signup responses that reveal whether the
+account exists.
 **Why:** A8, A16. **Detect:** reset flow handlers and templates. ✅. **Severity:** High.
 
 #### Guessing unthrottled — or hard lockout
@@ -142,18 +153,6 @@ gateway may throttle — 🔬 if unknown). **Severity:** Medium; High with accou
 (SE §4.6 — SMS second factors fall to SIM swap). **Detect:** auth configuration, IdP policy. ✅/🔬.
 **Severity:** High for admin; Medium otherwise.
 
-### Checklist
-1. Authentication mechanisms provided by the framework or an IdP.
-2. Credential stores using a slow salted KDF at current cost.
-3. New passwords screened against a breached list; long passphrases allowed.
-4. Sessions in cookies only, rotated at login, invalidated at logout.
-5. Session cookies `Secure; HttpOnly; SameSite`.
-6. Idle and absolute timeouts set.
-7. Token validators pinning algorithm, issuer, audience and expiry.
-8. Recovery by single-use expiring token with uniform responses.
-9. Authentication endpoints throttled without enabling denial of service.
-10. MFA required for privileged roles.
-
 ---
 
 ## 3. access — what the caller may do
@@ -165,8 +164,8 @@ routes.
 - One authorisation layer every endpoint passes through, deny by default; new routes inherit it (A9).
 - Ownership and tenant predicates inside the data query; zero rows → not found (A10).
 - No decision depends on hidden fields, headers, IP or obscurity (A11).
-- Every cookie-authenticated state change carries a CSRF defence; CORS allow-listed; request binding
-  restricted to allowed fields (A12).
+- Every cookie-authenticated state change carries a CSRF defence; request binding restricted to
+  allowed fields (A12, A41).
 - Multi-step flows verify earlier steps; invariants enforced server-side, atomically (A13).
 
 ### 🔴 Not well done
@@ -192,15 +191,12 @@ branch. ✅. **Severity:** High; Critical when it gates data access.
 protection; state changes on GET. **Why:** A12. **Detect:** CSRF middleware disabled or exempted;
 forms and fetches without tokens; GET routes that write. ✅. **Severity:** High.
 
-#### Over-broad CORS
-**What:** Reflected `Origin` or `*` with credentials; wildcard subdomain matching; `null` origin
-allowed. **Why:** A12. **Detect:** CORS configuration. ✅. **Severity:** High with credentials;
-Medium without.
-
 #### Mass assignment
-**What:** Whole request bodies bound to models, letting callers set `role`, `isAdmin`, `ownerId`,
-`price`. **Why:** A12. **Detect:** model binding without allow-listed fields/DTOs. ✅. **Severity:**
-High.
+**What:** Request bodies bound to models, or create/update operations accepting properties the caller
+may not set (`role`, `isAdmin`, `ownerId`, `balance`, `price`), or unvalidated values for them.
+**Why:** A12, A41. **Detect:** model binding without allow-listed fields/DTOs; schemas; send one extra
+privileged property as a test user and re-read. ✅. **Severity:** Critical when it grants privilege or
+ownership; High otherwise.
 
 #### Confused deputy
 **What:** A service uses its own broad credentials to act on a resource the caller names. **Why:**
@@ -212,16 +208,6 @@ High.
 directly; client-supplied prices and quantities trusted. **Why:** A13. **Detect:** read-modify-write
 without transaction/conditional update; step endpoints that don't verify prior state. ⚠️ usually.
 **Severity:** High where money or entitlements are involved.
-
-### Checklist
-1. Endpoints behind the central authorisation layer, deny by default.
-2. Object accesses scoped by owner/tenant in the query.
-3. No authorisation decision on client-controlled signals.
-4. Cookie-authenticated state changes with a CSRF/same-site defence; no state change on GET.
-5. CORS restricted to named origins; no credentials with wildcards.
-6. Request binding restricted to allowed fields.
-7. Privileged calls made with the caller's authority, not the service's.
-8. State changes atomic; workflow steps verify prior state; prices and quantities server-derived.
 
 ---
 
@@ -252,14 +238,16 @@ protection. **Why:** A14. **Detect:** crypto helpers in the codebase not wrappin
 A15. **Detect:** RNG calls in security paths; IV construction. ✅. **Severity:** High.
 
 #### Distinguishable failures
-**What:** `==` on secrets/MACs; different errors for padding vs MAC; enumeration via login or reset
-responses. **Why:** A16. **Detect:** comparisons and error branches in crypto and auth paths. ✅.
-**Severity:** Medium; High for padding oracles.
+**What:** `==` on secrets/MACs; different errors for padding vs MAC. **Why:** A16. **Detect:**
+comparisons and error branches in crypto and auth paths. ✅. **Severity:** Medium; High for padding
+oracles.
 
 #### Secret in code or artefact
 **What:** Keys, passwords, tokens, connection strings in source, config committed to VCS, Dockerfiles,
 CI YAML, mobile/front-end bundles, test fixtures pointing at real systems. **Why:** A17. **Detect:**
-secret scanners over the tree and history; grep. ✅ — record kind and location, never the value.
+the *Secrets* commands in detection-signals, over the tree, the history and built bundles; they print
+locations only. ✅ — record kind and location, never the value, and never test whether it works: treat it
+as live unless the owner shows it was revoked.
 **Severity:** Critical when live; High when revoked but unrotated elsewhere.
 
 #### TLS verification disabled
@@ -270,15 +258,6 @@ secret scanners over the tree and history; grep. ✅ — record kind and locatio
 **What:** One key for all environments; no rotation; keys stored beside the data they protect;
 decryption available to every admin. **Why:** A17. **Detect:** key loading code, config per env. ✅/⚠️.
 **Severity:** Medium; High for signing keys.
-
-### Checklist
-1. Crypto uses through vetted libraries with authenticated modes and current algorithms.
-2. Tokens, salts, IVs and nonces from a CSPRNG; nonces unique per key.
-3. Keys separated by purpose and environment.
-4. Secret comparisons constant-time; crypto errors uniform.
-5. Secrets read at runtime from a store; none in VCS or artefacts.
-6. TLS clients verifying certificates and hostnames.
-7. Keys with an owner and a rotation path.
 
 ---
 
@@ -306,9 +285,8 @@ debuggers.
 configuration; exception-to-response mappings. ✅. **Severity:** Medium.
 
 #### Exposed management surface
-**What:** Actuator `*`, admin consoles, GraphQL introspection and playgrounds, Swagger UI with live
-credentials, `phpinfo()`, directory listing in production. **Why:** A18. **Detect:** config and
-route grep. ✅. **Severity:** High when unauthenticated.
+**What:** Actuator `*`, admin consoles, `phpinfo()`, directory listing in production. **Why:** A18.
+**Detect:** config and route grep. ✅. **Severity:** High when unauthenticated.
 
 #### Missing browser protections
 **What:** No CSP (or `unsafe-inline` everywhere), no `nosniff`, no framing control, no HSTS, no
@@ -328,16 +306,6 @@ the check. **Why:** A18. **Detect:** `catch` blocks in security paths. ✅. **Se
 **What:** Security settings differ across environments by hand; prod config not in VCS; secrets
 per environment managed inconsistently. **Why:** A18, A17. **Detect:** config diff. ⚠️.
 **Severity:** Medium.
-
-### Checklist
-1. Production configurations with debug/trace/dev tooling off.
-2. Generic error responses; diagnostics only in logs.
-3. Management endpoints disabled or authenticated and network-restricted.
-4. HTTPS enforced with HSTS on authenticated apps.
-5. Baseline headers (CSP, `nosniff`, framing, `Referrer-Policy`) set.
-6. No default or sample credentials.
-7. Security checks failing closed.
-8. Configuration per environment versioned and reviewed.
 
 ---
 
@@ -365,7 +333,8 @@ reachable; High for critical CVEs; Medium when unreachable.
 
 #### End-of-life runtime or library
 **What:** Language runtime, framework or library past its support window. **Why:** A21. **Detect:**
-versions vs vendor lifecycle. ✅. **Severity:** High for runtimes and frameworks; Medium for libraries.
+versions vs vendor lifecycle. ✅. **Severity:** Medium; once a vulnerability is known, grade it as a
+known-vulnerable component.
 
 #### Unvetted or abandoned dependency
 **What:** Single-maintainer packages unchanged for years on critical paths; typo-similar names to
@@ -388,22 +357,11 @@ decision; incompatible combinations; notices missing from releases; unlicensed p
 A22. **Detect:** ScanCode/licensee/SBOM; manifest licence fields; NOTICE presence. ✅. **Severity:**
 High for triggered strong copyleft without a decision; Medium otherwise.
 
-### Checklist
-1. Dependencies locked and pinned.
-2. Dependencies free of known-exploited or critical reachable vulnerabilities.
-3. SCA running in CI with a blocking threshold.
-4. Runtime and frameworks inside support.
-5. Dependencies maintained and from trusted registries.
-6. External assets integrity-checked.
-7. SBOM produced per release.
-8. Licences inventoried, compatible with the shipping model, notices included.
-
 ---
 
 ## 7. logging — what happened, and who knows
 
-In scope: security-relevant events — login success and failure, access denied, privilege and role
-change, admin action, credential and MFA change, validation failure.
+In scope: the security-relevant events listed in scoring.
 
 ### 🟢 Well done
 - Every security event logged with actor, action, target, time, source and outcome (A23).
@@ -438,21 +396,12 @@ Medium.
 **What:** Events logged but nobody alerted. **Why:** A23. **Detect:** alert rules; 🔬 if they live
 outside the repo. **Severity:** Medium.
 
-### Checklist
-1. Security events logged with actor, action, target, time, source and outcome.
-2. No secrets, tokens, passwords or unnecessary personal data in logs.
-3. Logged input encoded against forging.
-4. Logs shipped off-host, tamper-resistant, with retention.
-5. Alerts on security event patterns routed to an owned channel.
-
 ---
 
 ## 8. browser — what the browser does with what you send
 
-In scope: HTTP response classes (route classes × content type — HTML pages, JSON APIs, user files,
-static assets) plus cross-origin channels (CORS policies, `postMessage` handlers, frames, embedded
-third-party resources). Applies where a browser is a client; mark it N/A for a service-to-service API
-with no browser.
+In scope: HTTP response classes (route classes × content type) plus cross-origin channels. Applies
+where a browser is a client; mark it N/A for a service-to-service API with no browser.
 
 ### 🟢 Well done
 - Every response class has an explicit type and charset, `nosniff`, a framing policy and the right
@@ -482,9 +431,10 @@ cookie domain vs file host. ✅. **Severity:** High.
 **Why:** A27. **Detect:** header-setting calls with request-derived values. ✅. **Severity:** High.
 
 #### Ad-hoc URL checks
-**What:** Redirect, fetch or link decisions by regex, prefix or substring; scheme blacklists; separate
-parsers for check and use. **Why:** A28 (and A5). **Detect:** string methods over URLs feeding
-redirects, fetches or `href`. ✅. **Severity:** High on login and redirect flows; Medium elsewhere.
+**What:** Link, embed or callback decisions by regex, prefix or substring; scheme blacklists; separate
+parsers for check and use. **Why:** A28 (and A5). **Detect:** string methods over URLs feeding `href`,
+`src` or a comparison. ✅. **Severity:** High when `javascript:` or another origin gets through on a
+page with a session; Medium elsewhere.
 
 #### Unpinned cross-origin messaging
 **What:** `postMessage(…, "*")`; listeners without exact `event.origin` checks; `document.domain`
@@ -493,8 +443,9 @@ set; `window.name`/`location.hash` as a channel. **Why:** A29. **Detect:** liste
 
 #### CORS as protection, or CORS wide open
 **What:** Reflected `Origin` or `null` allowed; credentials with wildcards; suffix matching; no
-`Vary: Origin`; CORS relied on to stop CSRF. **Why:** A30. **Detect:** CORS configuration and
-middleware. ✅. **Severity:** Critical with credentials on user data; High otherwise.
+`Vary: Origin`; CORS relied on to stop CSRF. **Why:** A30, A12. **Detect:** CORS configuration and
+middleware. ✅. **Severity:** Critical when any origin can read user data with credentials; High for
+other credentialed cases; Medium without credentials.
 
 #### Cookies scoped to the whole domain
 **What:** Session cookies with `Domain=`; no `__Host-` prefix; double-submit CSRF tokens; wildcard or
@@ -534,23 +485,9 @@ users.
 High.
 
 #### Unbounded requests
-**What:** No body, header, upload, archive-expansion or timeout limits; unbounded pagination; regexes
-with nested quantifiers on input. **Why:** A39. **Detect:** server and parser configuration;
+**What:** No body, header, upload, archive-expansion or timeout limits; regexes with nested
+quantifiers on input. **Why:** A39. **Detect:** server and parser configuration;
 extraction code. ✅. **Severity:** Medium; High for archive and XML expansion.
-
-### Checklist
-1. Response classes with explicit type and charset plus `nosniff`.
-2. User files served as attachments from outside the app origin.
-3. Header and cookie values free of unencoded request data.
-4. URL decisions made on parsed, allow-listed scheme and host.
-5. Cross-origin messaging pinned to exact origins; no `document.domain`.
-6. CORS allow-listed exactly, no credentials with wildcards, `Vary: Origin`.
-7. Session cookies host-only (`__Host-`), CSRF tokens bound to the session.
-8. Sensitive pages deny framing; destructive actions need a second step.
-9. No cross-site-includable user data; no free-form JSONP.
-10. Third-party code SRI-pinned or self-hosted; ads sandboxed.
-11. Authenticated responses `no-store`; links built from configured hosts.
-12. Request size, time and expansion bounded.
 
 ---
 
@@ -558,13 +495,13 @@ extraction code. ✅. **Severity:** Medium; High for archive and XML expansion.
 
 In scope: API operations in the reconciled inventory — one object per route × method × version
 (REST operations, GraphQL queries/mutations/subscriptions, RPCs). Applies where the service exposes
-an API; mark it N/A otherwise. Object- and function-level authorisation stay graded in **access**;
+an API; mark it N/A otherwise. Object- and function-level authorisation and writable properties are
+graded in **access**;
 this domain grades what's specific to APIs.
 
 ### 🟢 Well done
 - The inventory reconciles code, spec, gateway and DNS; retired versions answer `410` (A40).
-- Responses are built from per-role shapes; requests bind allow-listed writable fields; the schema
-  says which is which (A41).
+- Responses are built from per-role shapes, and the schema says so (A41).
 - Rate, size and cost limits keyed on the principal and normalised route, across versions (A42).
 - Documentation and introspection are off in production or behind authentication (A43).
 
@@ -583,18 +520,13 @@ fields (hashes, MFA state, e-mail, internal IDs) returned to roles that shouldn'
 A41. **Detect:** serialisation of entities; serialiser field lists; per-role response diff in an
 owned environment. ✅. **Severity:** High; Critical for credentials or other users' personal data.
 
-#### Writable properties not controlled
-**What:** Create/update operations accepting properties the caller may not set (`role`, `isAdmin`,
-`balance`, `price`, `ownerId`), or unvalidated values for them. **Why:** A41 (with A12). **Detect:**
-request binding and schemas; send one extra privileged property as a test user and re-read. ✅.
-**Severity:** Critical when it grants privilege; High otherwise.
 
 #### Unmetered consumption
-**What:** No limits on login, OTP, reset, search or expensive operations; limiters keyed on
+**What:** No limits on search, export or other expensive operations; limiters keyed on
 spoofable headers or raw paths; unbounded page sizes, batch counts, GraphQL depth or complexity.
 **Why:** A42. **Detect:** limiter middleware and keys; schema maxima; small-burst check on a
-throwaway account in an owned environment. ✅/⚠️. **Severity:** High for credential and OTP
-endpoints; Medium otherwise.
+throwaway account in an owned environment. ✅/⚠️. **Severity:** Medium; High when one caller can
+exhaust the service or run up cost.
 
 #### Discovery artefacts exposed
 **What:** Swagger UI, `openapi.json`, GraphQL introspection or playgrounds reachable in production
@@ -605,8 +537,7 @@ enforce. **Why:** A43. **Detect:** doc and introspection configuration per envir
 #### Existence oracles
 **What:** Different status, body or timing for "exists but not yours" vs "doesn't exist"; timing
 headers on by default. **Why:** A16, A10. **Detect:** handler branches; compare responses for
-another user's ID and a missing ID in an owned environment. ✅. **Severity:** Medium; High where it
-enumerates accounts.
+another user's ID and a missing ID in an owned environment. ✅. **Severity:** Medium.
 
 #### Gateway as the only check
 **What:** Services that rely on a gateway, WAF or backend-for-frontend for authorisation or
@@ -615,19 +546,6 @@ assuming upstream validation; path-rewrite rules built from request data; intern
 authorisation of their own. ✅/⚠️. **Severity:** High.
 
 #### Tokens and keys in the open
-**What:** JWT payloads carrying secrets or whole user records; weak or literal signing secrets;
-verification without an algorithm pin; API keys in front-end bundles, mobile apps or URLs. **Why:**
-A7, A17. **Detect:** signing and verify calls; bundles and configs; secret scanners. ✅.
-**Severity:** Critical for a forgeable token or a live secret key; High otherwise.
-
-### Checklist
-1. Operations present in the reconciled inventory, with no shadow or zombie surface.
-2. Retired versions answering `410` and covered by a CI check.
-3. Responses built from per-role shapes; no stored object serialised whole.
-4. Writable properties allow-listed and validated server-side.
-5. Consumption limits keyed on the principal and normalised route, across versions.
-6. Page size, batch, depth and complexity bounded.
-7. Documentation and introspection off in production or authenticated.
-8. Refusals indistinguishable for "not yours" and "doesn't exist".
-9. Every service enforces its own authorisation behind any gateway.
-10. Tokens carry no secrets, verify with a pinned algorithm and a strong key; no keys shipped to clients.
+**What:** JWT payloads carrying secrets or whole user records; tokens or keys in URLs and query
+strings. **Why:** A7, A17. **Detect:** signing calls and their claims; client code building URLs. ✅.
+**Severity:** High.

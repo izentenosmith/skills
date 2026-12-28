@@ -98,7 +98,7 @@ mandatory and expiry an outage risk; CGS §4, §12).
 **Why:** A credential that never expires outlives the reason it was issued — and the person who knew
 about it.
 **Violation:** client secrets or SAS tokens with multi-year expiry; access keys older than a year;
-`chage -l` showing `never`; accounts of people who left; a certificate renewed by hand from a
+`chage -l` showing no account expiry for a temporary user; accounts of people who left; a certificate renewed by hand from a
 calendar reminder. (LSE's "rotate every year or so" for human passwords, p.268, is dated: forced periodic
 change produces predictable passwords and NIST withdrew it in 2017 — SE §3.4.4, pp.145–147. Prefer
 length, a breached-password blocklist, MFA and rotation on compromise.)

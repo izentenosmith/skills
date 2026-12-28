@@ -87,3 +87,31 @@ first rebalance is needed.
 
 A snapshot used to start a new derived store is taken at a known log position and then replayed from
 there, so no change is missed between the copy and the stream.
+
+## 7. Cache-aside
+
+The application reads the cache, and on a miss reads the source and fills the key. It is the usual reason to
+add Redis or Memcached, and it needs a stated read load first (A1): an index, a materialized view or a
+replica may be enough.
+
+1. **Read:** get the key; on a miss, read the source and set the key **with a TTL**.
+2. **Write:** commit to the source, **then delete the key**. Never write the new value to the cache: two
+   writers can set it in the opposite order to their commits. Never delete before the commit: a reader
+   refills the old value.
+3. **The TTL is the staleness bound,** not a tuning knob: set it no longer than the staleness the readers of
+   that key accept.
+4. **Never decide from the cache.** Balances, stock, seats, permissions being changed: check the source,
+   inside the transaction.
+
+**The race that remains:** a reader misses and reads the old row; a writer commits and deletes the key; the
+reader then stores the old value. The delete can also fail after the commit. Both heal only at the TTL, so
+a key without one can stay wrong forever. If the bound is too long, drive the deletes from CDC or an outbox
+(retried until they succeed), or store a row version and refuse to overwrite a newer one. A flow that can't
+accept any staleness reads the source.
+
+**Stampede:** when a hot key expires, every request misses at once and hits the source. Let one caller
+refill while the others wait or serve the stale value, add random jitter to TTLs, and load-test the source
+with the cache empty: a cache restart is that case for every key.
+
+**Erasure:** deleting the row must delete its keys, including lists and pages that embed it; the TTL bounds
+what is missed.

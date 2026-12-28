@@ -26,17 +26,17 @@ package, not a judgement call for the reader.
 The IaC skill reads `topology.json` and `network-design.md`, and nothing else from this family. To be
 implementable, the package guarantees:
 
-- **Every network** has `id`, `cidr`, `parent`, `purpose`, and a platform hint in
-  `attrs.platform`: `azure`, `aws`, `gcp`, `onprem` or `k8s`.
+- **Every network** has `id`, `cidr`, `purpose`, a `parent` unless it is a top-level allocation, and a
+  platform hint in `attrs.platform`: `azure`, `aws`, `gcp`, `onprem` or `k8s`.
 - **Every node** has `kind`, `zone`, `site`, and the decided product class in `attrs.product`, when
   the design chose one (`azure-firewall-premium`, `vpn-gateway-vpngw2az`, `fortigate-ha`), with
   `attrs.zones` (availability zones) where relevant.
 - **Every edge** has its `kind`, and `attrs` that carry what implementation needs: protocol and ASNs
-  for adjacencies, transit flags for peerings, crypto profile name for VPNs, prefix and next hop for
-  routes.
+  for adjacencies, transit flags for peerings, crypto profile name for VPNs
+  (`attrs.crypto_profile`), prefix for routes (the next hop is the edge's `b`).
 - **Every flow** is implementable as written: zones resolvable to networks, `proto`, `ports`,
   `action`, `priority`, and a description in `attrs.reason`.
-- **Every zone** has a `trust` level and an explicit default-deny flow.
+- **Every zone** has a `trust` level and, except `internet`, an explicit default-deny flow.
 - **Secrets are referenced, never included.** `attrs.secret_ref` names the vault entry for PSKs and
   passwords.
 - **Nothing is implicit.** If the IaC skill would have to guess, the package is incomplete. List the
@@ -98,7 +98,7 @@ constraints from the proposal's cut-over plan.
 ## 4. Consistency checks before handing over
 
 - [ ] `topology.json` validates, and `scripts/netgraph.py analyze` reports no Critical/High finding and κ ≥ 2 for every
-  critical pair. Any accepted exception is listed in §3 with its acceptance.
+  critical pair, except where the acceptance names an exception. Each one is listed in §3 with its acceptance.
 - [ ] Every network, zone, flow and node in the document exists in `topology.json` with identical
   values.
 - [ ] Every diagram passes the [diagram-conventions.md](diagram-conventions.md) checklist, and its

@@ -146,7 +146,7 @@ legitimacy conditions — named source, one-way, rebuildable. Static signals:
   path are 🔬 / ask.
 - **Copied parent attributes** — a non-key column on a child matching a non-key column of the
   FK-referenced parent by name and type (`pedido.nombre_cliente` vs `cliente.nombre`). ⚠️: a
-  **point-in-time fact** (legitimate) or a drifting copy (2NF/SSOT)?
+  **point-in-time fact** (legitimate) or a drifting copy (a transitive dependency — 3NF/SSOT)?
 - **Sync-state columns** — `sincronizado`, `enviado`, `procesado`, `fecha_sync`, `pendiente_*`: an
   integration whose ordering and retry behaviour live outside the DDL. 🔬 — record as a dataflow
   question (who consumes, what happens on failure, can it be replayed).

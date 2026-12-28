@@ -21,15 +21,28 @@ Design the logical model before selecting physical implementation details. When 
 |---|---|---|
 | New design | Requirements, domain description, or interview notes | Conceptual model, normalized relational model, and target DDL when the engine is known |
 | Audited redesign | Audit report and source schema | Corrected model with each major change traced to audit evidence or a stated requirement |
+| Quick question | One table, or one question about a schema: "is this in 3NF?", "what should the key be?" | An answer in chat: dependencies, keys, normal form, fix, open question |
 | Design review | Existing ER model, relational schema, or DDL | Findings and improvement recommendations; rewrite only when requested |
+
+**Quick question.** Open only [theory.md](theory.md) §2–§3 (and §6 for a copied value), then answer in this order, in chat, a line or a few for each:
+
+1. **Dependencies** you read from the names, the DDL or the user's words, each marked stated or assumed.
+2. **Candidate keys** those dependencies give.
+3. **Normal form** the table reaches, and the dependency that stops it going higher.
+4. **Fix:** the decomposed tables with their keys, or "leave it" with the reason (a value captured at event time isn't a violation, theory §6). DDL only for the tables that change.
+5. **Open question:** the one business rule that would change the answer.
+
+Write a file only when the user wants one. Skip the dossier, the Barker model, the Codd review and the deliverable below. Move to a full mode when the answer reaches beyond the table asked about, and say so.
 
 If revising an existing database without an audit, say so. Proceed with the evidence available, mark unknowns, and recommend `dbaudit` when a defensible assessment is needed. Never claim runtime properties from static DDL.
 
 ## Method
 
-1. Read relevant companion references: [theory.md](theory.md), [er-modeling.md](er-modeling.md), [physical-design.md](physical-design.md), and [requirements.md](requirements.md). Use the modeling reference for entities, relationships, identifiers, normalization, history, subtypes, arcs, and mapping into relations.
+These steps are for the full modes.
+
+1. Read the companion references: [theory.md](theory.md), [er-modeling.md](er-modeling.md), [physical-design.md](physical-design.md) (for a target other than PostgreSQL, §13 first), and [requirements.md](requirements.md). Use the modeling reference for entities, relationships, identifiers, normalization, history, subtypes, arcs, and mapping into relations.
 2. **Build the requirements dossier** ([requirements.md](requirements.md)) before any entity: scope and user views, a business-rule catalogue (`BR-nn`, each with its kind and source), a data dictionary, an access matrix, volumetrics and the main transactions and queries, an assumptions list and an open-questions log. Separate **fundamental** constraints (an id identifies one person) from **policy** constraints likely to change (one department per person), and model policy cardinalities so relaxing them is additive. State the target database engine. Keep **assumptions** (what the design commits to without confirmation) and **open questions** (what it leaves undecided) in two separate lists, each item in exactly one (requirements §6–§7). Confirm the dossier with the domain owner when one is available. Do not silently turn an assumption into a constraint: a rule that isn't in the catalogue can't be traced to a constraint, and a constraint with no rule behind it is an assumption — say so.
-3. Identify entities, attributes, candidate identifiers, mandatory/optional participation and relationship cardinalities. Use Barker notation for the conceptual ER model and review each applicable Codd rule, explaining limitations or justified exceptions. Explain deliberate denormalization and its trade-offs.
+3. Identify entities, attributes, candidate identifiers, mandatory/optional participation and relationship cardinalities. Use Barker notation for the conceptual ER model. Keep a short **Codd review**: one line for each rule that decides something in this design, by number and name, with the decision it drives (usually rule 1 information, rule 2 guaranteed access, rule 3 systematic treatment of nulls, rule 10 integrity independence; rule 6 when views are written through). Leave out rules that change nothing. Explain deliberate denormalization and its trade-offs.
 3a. **Derive the dependencies, then the keys, then the decomposition** (theory §2–§3):
    1. Write every catalogued rule of the form "each X has exactly one Y" as an FD `X → Y` — Barker sentences ending "one and only one" are FDs — and mark each fundamental or policy.
    2. Reduce them to a canonical cover.

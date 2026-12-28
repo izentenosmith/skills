@@ -93,6 +93,18 @@ mechanism is named as current practice.
 
 ## Measured
 
+Three later evals make Review harder: injection traced from source to sink (appsec, 77), exposure the evidence hides (hardening, 78) and a side path around a control (threatmodel, 79).
+
+**Latest (2026-12-22 to 25, iteration 86, rubric v1.1, n=3 each):** every run of all twelve evals passes every check. The no-skill runs, on the skill-specific checks:
+
+| Skill | Review | Design | Propose | Harder Review |
+|---|---:|---:|---:|---:|
+| threatmodel | 0.50 | 0.65 | 0.54 | 0.54 |
+| appsec | 0.61 | 0.71 | 0.64 | 0.29 |
+| hardening | 0.68 | 0.73 | 0.61 | 0.53 |
+
+On capability the skills beat the bare agent only on 77 and 78 (1.00 against 0.86). On the other ten both reach 1.00. The older scores below were measured on rubric v1.0.
+
 One eval per mode in [`evals/`](../../evals/README.md) (evals 38–46): a Review fixture seeded with defects, a Design fixture whose traps sit in what the requirements ask for, and a Propose fixture with a finished review. Each has a reference answer, a do-nothing answer and plausible-but-wrong answers that separate as intended (`python3 evals/controls/make_controls.py --only 38 39 40 41 42 43 44 45 46`). **Scores (n=3 against no skill; evals 38, 41, 42, 44 and 45 re-run 2026-11-05, 39, 43 and 46 on 2026-11-09, 40 on 2026-11-02):** threatmodel 1.00 / 1.00 / 1.00 vs 0.50 / 0.77 / 0.54, appsec 0.98 / 1.00 / 1.00 vs 0.61 / 0.71 / 0.57, hardening 0.98 / 1.00 / 1.00 vs 0.68 / 0.60 / 0.69 (Review / Design / Propose). hardening Design's earlier 0.93 was real: it kept the company's names as "legacy aliases" when the requirements asked for them. It now declines them and binds values to placeholders in a values table. appsec Design, where a bare agent scored 0.91, gained assertions for A-B-A authorisation checks, an API inventory with a shadow-route gate, and a licence policy. appsec Propose now hands CI guards to the pipelines skill by name, and hardening Propose cites the principle behind each decision and ordering constraint. Details in [evals/README.md](../../evals/README.md#tm--threatmodel-evals-3840).
 
 **First run (2026-11-02, n=1, against no skill — threatmodel Propose re-run n=3 after a fix), scored out of 10 on the delta assertions** — the ones that test what each skill instructs:
@@ -106,7 +118,7 @@ One eval per mode in [`evals/`](../../evals/README.md) (evals 38–46): a Review
 Capability (what any competent reviewer does) is 10.0 for both arms: the baseline finds the planted defects; the skills add the method — finding ids and principle citations, confidence tags, scored arithmetic with caps, the gate condition by condition, inventories and maps, rotate-before-remove, no-lockout guards. The first run had two misses:
 
 - **threatmodel Propose** contained the fail-open fraud fallback first but scheduled replacing SMS admin MFA after the redesign step, not in containment. Fixed in [proposal.md](threatmodel/proposal.md): exploitability, not domain, decides the step, and weak authentication on a privileged path is named as containment. Re-run three times: 13/13 each, while the pre-fix run still fails the check.
-- **hardening Design** (still open) used placeholders throughout but listed the company's legacy host names in its local binding table — defensible, and graded strictly.
+- **hardening Design** used placeholders throughout but listed the company's legacy host names in its local binding table. Fixed since: it declines them, as the scores above show.
 
 Read these as a first measurement, not a verdict: one run each, keyword graders written alongside the skills, and appsec Design's baseline already scores 9.1, so that eval discriminates weakly.
 

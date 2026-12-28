@@ -85,9 +85,14 @@ Oracle do **not** index FKs automatically; MySQL/InnoDB does.
 that is the second column of a composite index is **not** covered; one that leads the composite PK of an
 intersection table **is**. A database with dozens of tables and an empty `indexes.sql` is an
 index-starvation hotspot.
-**Severity:** **High** when the parent is transactional — deletes or key updates on it appear in
-`procedures.sql`/`triggers.sql`, or the FK is `ON DELETE CASCADE`/`SET NULL`; **Medium** when the parent
-is a static lookup table. *How much* it hurts is 🔬.
+**Severity:** decided by what the supplied DDL and code show, never by a guess about the application:
+- **High** — a delete or key update on the parent appears in the supplied code (`procedures.sql`,
+  `triggers.sql`, migrations), or the FK is `ON DELETE CASCADE`/`SET NULL`.
+- **Medium** — anything else: a static lookup parent, or a transactional parent (orders, customers) with
+  no visible delete or key update. For the transactional one, add a 🔬 flag: "does the application delete
+  or re-key `<parent>` rows?" — a yes makes it High.
+
+*How much* it hurts is 🔬 in both cases.
 
 ### Non-sargable predicates
 **What:** A predicate in a view or procedure body that hides an indexed column, so the index cannot

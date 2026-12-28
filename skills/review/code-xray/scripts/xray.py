@@ -10,6 +10,10 @@
 
 Every command prints markdown; `--json PATH` also writes the full result. Stdlib only, Python 3.10+,
 read-only: it runs `git log`, `git diff`, `git ls-tree` and `git cat-file`, and never writes to the repo.
+Its one temporary file, a gitattributes list that names functions better, lives outside the repo and is
+removed at exit.
+
+`pr` reads HEAD plus uncommitted edits to tracked files; give `--head` to read a commit alone.
 
 Windows count back from a fixed commit (the merge-base in `pr`, `--rev` elsewhere), not from today, so a
 re-run on the same commits gives the same answer. Merge commits, mass commits (more than --max-files
@@ -24,14 +28,18 @@ Exit: 0 done · 2 usage (not a repo, unknown ref, missing file).
 from __future__ import annotations
 
 import argparse
+import atexit
 import collections
 import fnmatch
+import functools
 import json
 import math
+import os
 import pathlib
 import re
 import subprocess
 import sys
+import tempfile
 
 DAY = 86400
 MONTH = 30.44 * DAY
@@ -48,14 +56,33 @@ CODE = {".py", ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".java", ".kt", ".k
         ".ex", ".exs", ".erl", ".clj", ".lua", ".pl", ".sh", ".bash", ".sql", ".tf", ".vue", ".svelte"}
 
 
+# git's built-in diff drivers, by extension: with one set, a hunk header names the method, not its class.
+DRIVERS = {"python": ["py"], "java": ["java"], "golang": ["go"], "ruby": ["rb"], "rust": ["rs"], "csharp": ["cs"],
+           "php": ["php"], "kotlin": ["kt", "kts"], "cpp": ["c", "h", "cc", "cpp", "hpp"], "objc": ["m", "mm"],
+           "elixir": ["ex", "exs"], "perl": ["pl"], "bash": ["sh", "bash"]}
+
+
 class Usage(Exception):
     pass
 
 
 # ------------------------------------------------------------------ git
 
+@functools.cache
+def attributes_file():
+    """A temporary gitattributes file that turns DRIVERS on for this process, removed at exit. Nothing is written
+    to the repo, so it works in a worktree too; the repo's own .gitattributes still wins over it."""
+    fd, path = tempfile.mkstemp(prefix="xray-", suffix=".gitattributes")
+    atexit.register(pathlib.Path(path).unlink, missing_ok=True)
+    with os.fdopen(fd, "w") as f:
+        f.writelines(f"*.{ext} diff={driver}\n" for driver, exts in DRIVERS.items() for ext in exts)
+    return path
+
+
 def git(repo, *args, check=True):
-    r = subprocess.run(["git", "-C", str(repo), "-c", "core.quotepath=off", *args],
+    # The user's colour settings would put escape codes in the output this script parses.
+    r = subprocess.run(["git", "-C", str(repo), "-c", "core.quotepath=off", "-c", "color.ui=false",
+                        "-c", "color.diff=false", "-c", f"core.attributesFile={attributes_file()}", *args],
                        capture_output=True, text=True, errors="replace")
     if check and r.returncode:
         raise Usage(f"git {' '.join(args[:2])}: {r.stderr.strip()[:300]}")
@@ -67,6 +94,12 @@ def rev_parse(repo, ref):
     if not out:
         raise Usage(f"{ref!r} is not a commit in {repo}")
     return out
+
+
+def locate(path):
+    """(repository root, the prefix of `path` inside it). git names files from the root, so every command runs there."""
+    out = git(pathlib.Path(path).resolve(), "rev-parse", "--show-toplevel", "--show-prefix").split("\n")
+    return pathlib.Path(out[0]), out[1]
 
 
 def commit_time(repo, rev):
@@ -241,7 +274,7 @@ def is_code(path):
 
 def function_counts(repo, rev, path, allowed):
     """{function context: commits in the window that touched it}, from git's hunk headers (approximate:
-    git names the enclosing context with its funcname rules — set a `diff=<lang>` gitattribute for better).
+    git names the enclosing context with its funcname rules; DRIVERS turns on the language ones).
     `allowed` is the set of commit shas the window kept, so mass commits don't count here either."""
     out = git(repo, "log", "--no-merges", "--full-history", "-p", "-U0", "--format=tformat:@@%H %at", rev, "--", path)
     counts, sha, seen = collections.Counter(), None, set()
@@ -256,8 +289,8 @@ def function_counts(repo, rev, path, allowed):
     return counts
 
 
-def touched_functions(repo, base, head, path):
-    out = git(repo, "diff", "-U0", "--no-renames", base, head, "--", path)
+def touched_functions(repo, revs, path):
+    out = git(repo, "diff", "-U0", "--no-ext-diff", "--no-renames", *revs, "--", path)
     return sorted({ln.split("@@", 2)[2].strip() for ln in out.splitlines()
                    if ln.startswith("@@ ") and ln.count("@@") >= 2 and ln.split("@@", 2)[2].strip()})
 
@@ -275,20 +308,36 @@ class Names:
 # ------------------------------------------------------------------ pr
 
 def analyse_pr(a):
-    repo = pathlib.Path(a.repo).resolve()
-    head = rev_parse(repo, a.head)
+    repo, _ = locate(a.repo)
+    head = rev_parse(repo, a.head or "HEAD")
     base = git(repo, "merge-base", rev_parse(repo, a.base), head).strip()
     patterns = EXCLUDE + (a.exclude or [])
     names = Names(not a.no_names)
     h = History(repo, base, a.months, patterns, a.max_files, a.active_days)
 
     status = {}
-    for line in git(repo, "diff", "--name-status", "--no-renames", base, head).splitlines():
+    revs = [base, head] if a.head else [base]       # without --head the change includes uncommitted edits
+    for line in git(repo, "diff", "--name-status", "--no-renames", *revs).splitlines():
         st, path = line.split("\t", 1)
         status[path] = st[0]
     skipped = sorted(p for p in status if excluded(p, patterns))
     changed = {p: s for p, s in status.items() if p not in skipped}
     head_files = files_at(repo, head, patterns)
+    if not a.head:
+        head_files = (head_files | {p for p, s in changed.items() if s != "D"}) - {p for p, s in changed.items() if s == "D"}
+
+    def now(paths):
+        """{path: text or None} as the change leaves them: from the work tree, or from --head when it is given."""
+        if a.head:
+            got = blobs(repo, [f"{head}:{p}" for p in paths])
+            return {p: got[f"{head}:{p}"] for p in paths}
+        res = {}
+        for p in paths:
+            f = repo / p
+            data = f.read_bytes() if f.is_file() and not f.is_symlink() else b"\0"
+            res[p] = None if b"\0" in data[:8000] else data.decode(errors="replace")
+        return res
+
     author = a.author or git(repo, "log", "-1", "--format=%aN", head).strip()
 
     texts = blobs(repo, [f"{base}:{f}" for f in h.revs if f in h.files])
@@ -315,11 +364,12 @@ def analyse_pr(a):
                                           f"{'#' + str(r['rank_two_months_ago']) if r['rank_two_months_ago'] else 'unranked'}"
                                           " two months ago")
         if st != "D":
-            specs = [f"{head}:{f}", f"{base}:{f}"] + [f"{c}:{f}" for c in branch]
+            mine = now([f])[f]
+            specs = [f"{base}:{f}"] + [f"{c}:{f}" for c in branch if not a.head or c != head]
             got = blobs(repo, specs)
-            head_m = measure(got[specs[0]]) if got[specs[0]] is not None else None
-            base_m = measure(got[specs[1]]) if got[specs[1]] is not None else None
-            history = [measure(t)[1] for s, t in got.items() if t is not None and s != specs[0]]
+            head_m = measure(mine) if mine is not None else None
+            base_m = measure(got[specs[0]]) if got[specs[0]] is not None else None
+            history = [measure(t)[1] for t in got.values() if t is not None]
             row["loc"], row["complexity"] = (head_m[0], head_m[1]) if head_m else (None, None)
             row["complexity_base"] = base_m[1] if base_m else None
             floor = min(history) if history else None
@@ -356,7 +406,7 @@ def analyse_pr(a):
 
         if st == "M" and row["revisions"] >= 3 and is_code(f):
             counts = function_counts(repo, base, f, window_shas)
-            fns = [{"function": fn, "commits": counts.get(fn, 0)} for fn in touched_functions(repo, base, head, f)]
+            fns = [{"function": fn, "commits": counts.get(fn, 0)} for fn in touched_functions(repo, revs, f)]
             row["functions"] = sorted(fns, key=lambda x: -x["commits"])[:5]
             for fn in row["functions"]:
                 if fn["commits"] >= 3 and fn["commits"] >= 0.25 * row["revisions"]:
@@ -373,11 +423,10 @@ def analyse_pr(a):
             stem = f.rsplit("/", 1)[-1]
             candidates = {g for g, n, deg in partners if n >= 3 and deg >= 0.5}
             candidates |= {g for g in head_files if g != f and g.rsplit("/", 1)[-1] == stem}
-            specs = [f"{head}:{f}"] + [f"{head}:{g}" for g in sorted(candidates)]
-            got = blobs(repo, specs)
-            mine = got[specs[0]]
+            got = now([f, *sorted(candidates)])
+            mine = got[f]
             for g in sorted(candidates):
-                other = got.get(f"{head}:{g}")
+                other = got[g]
                 if mine is None or other is None:
                     continue
                 sim = similarity(mine, other)
@@ -450,7 +499,7 @@ def pr_markdown(x):
 # ------------------------------------------------------------------ codebase commands
 
 def history_for(a):
-    repo = pathlib.Path(a.repo).resolve()
+    repo, _ = locate(a.repo)
     rev = rev_parse(repo, a.rev)
     return repo, rev, History(repo, rev, a.months, EXCLUDE + (a.exclude or []), a.max_files, a.active_days)
 
@@ -504,8 +553,16 @@ def cmd_knowledge(a):
     return {"meta": {"rev": rev, "names": not a.no_names}, "files": rows}, md
 
 
+def from_root(a, rev):
+    """Make a.file relative to the repository root: a name given from a subfolder gets the folder's prefix."""
+    repo, prefix = locate(a.repo)
+    if prefix and git(repo, "ls-tree", "--name-only", rev, "--", prefix + a.file).strip():
+        a.file = prefix + a.file
+
+
 def cmd_xray(a):
     repo, rev, h = history_for(a)
+    from_root(a, rev)
     if a.file not in h.files:
         raise Usage(f"{a.file} is not a tracked, analysed file at {rev[:8]}")
     counts = function_counts(repo, rev, a.file, {c["sha"] for c in h.window})
@@ -517,8 +574,9 @@ def cmd_xray(a):
 
 
 def cmd_trend(a):
-    repo = pathlib.Path(a.repo).resolve()
+    repo, _ = locate(a.repo)
     rev = rev_parse(repo, a.rev)
+    from_root(a, rev)
     log = git(repo, "log", "--no-merges", "--full-history", "--format=%H %ct", rev, "--", a.file).split("\n")
     shas = [ln.split() for ln in log if ln.strip()][::-1]
     if not shas:
@@ -560,7 +618,7 @@ def main(argv=None):
 
     p = sub.add_parser("pr", parents=[common], help="history signals for one change")
     p.add_argument("--base", required=True)
-    p.add_argument("--head", default="HEAD")
+    p.add_argument("--head", help="a commit to read instead of HEAD plus uncommitted edits")
     p.add_argument("--author", help="the change's author (default: the head commit's)")
     p.add_argument("--min-shared", type=int, default=20)
     p.add_argument("--warn-degree", type=float, default=0.8)
