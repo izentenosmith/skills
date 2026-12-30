@@ -101,7 +101,10 @@ can confirm is 🔬.
 ### R1 — Inventory (reconstruct the model)
 
 - [ ] **Redact first.** Design docs and IaC carry endpoints, keys and credentials. Never copy a
-  secret into an output — record the *kind* and the location.
+  secret into an output — record the *kind* and the location. Don't print one either: a command's
+  output lands in the transcript, so never `cat` or plain-`grep` an env or credentials file. Key
+  names only:
+  `sed -nE 's/^[[:space:]]*(export[[:space:]]+)?"?([A-Za-z_][A-Za-z0-9_.-]*)"?[[:space:]]*[:=][[:space:]]*[^=[:space:]].*/\2=<redacted>/p' <file>`.
 - [ ] **System definition**: components, *and* the people around them — operators, admins, support
   staff, customers, partners, recovery and onboarding flows (S2). A model that lists only software
   has already missed the help desk.
@@ -220,8 +223,8 @@ network to `netdesign`.
 
 **Review** stops when: the DFD and boundary-crossing table cover every in-scope component and
 crossing; every in-scope domain has an evaluation with coverage stated; every finding has its six
-fields; every score shows `p`, base and cap; every 🔬 flag is listed by name; the gate is stated
-condition by condition.
+fields; every score shows `p`, base and cap (a change review has none: say so, and which cap its worst
+finding would set); every 🔬 flag is listed by name; the gate is stated condition by condition.
 
 **Design** stops when: every asset has an owner; every boundary crossing names its authentication
 and authorisation decision; every serious hazard has two independent mechanisms or an accepted risk

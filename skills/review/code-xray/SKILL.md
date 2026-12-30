@@ -41,6 +41,8 @@ Reference docs, all in this folder:
 - [analyses.md](analyses.md): each analysis — what it measures, how the script computes it, the
   thresholds, how to read it, and its false readings, plus the data-cleaning pitfalls (squash
   merges, aliases, mass commits, renames, generated code)
+- [pr-json.md](pr-json.md): every key of the `pr --json` file, when each signal fires, and how to weigh
+  them
 - [report.md](report.md): the data-quality line, the PR-signals block and what each signal
   becomes, the codebase report template, the ranked target table, and the leave-alone list
 
@@ -166,9 +168,7 @@ them is in [analyses.md](analyses.md#9-component-level-coupling-and-hotspots-cod
 
 - [ ] **1. Hotspots.** Run `hotspots`. Compute the share of window commits the top 10 take (X2).
   Note the hotspots, the rising ones, and the tiny-but-hot magnets that aren't debt (X5, X8).
-- [ ] **2. X-ray the top hotspots** (Deep). Set a local diff driver first
-  ([analyses.md](analyses.md#3-x-ray-the-functions-inside-a-hotspot-xray-file-and-hot-function-in-pr)).
-  For each of the top 3–5 files, find the two or three functions that take the changes. Those are
+- [ ] **2. X-ray the top hotspots** (Deep). For each of the top 3–5 files, find the two or three functions that take the changes. Those are
   the targets, not the file (X6).
 - [ ] **3. Trends** (Deep). Run `trend` on each X-rayed file. Is complexity rising faster than
   size? Did a past refactoring hold (X7, X22)?
@@ -221,80 +221,10 @@ summary in the main thread. They need every file in view at once.
 
 ---
 
-## The `pr` JSON
-
-`pr --json <path>` writes the analysis below, for a tool or a later review step to read without a
-model. A nonzero exit means no signals.
-
-**What the JSON holds.** These keys are the contract. They match `analyse_pr` in the script.
-
-**`meta`**, one object:
-
-- `tool` (`"code-xray"`), `version` (1), `repo`, `base` (the merge-base sha), `head`.
-- `window_months`, `commits_in_window`, `commits_total` (all history after cleaning),
-  `mass_commits_dropped`, `max_files`, `authors_in_window`.
-- `excluded_from_diff`: changed paths left out as lockfile, vendored or generated.
-- `names`: true when real names are shown, false under `--no-names`.
-- `author`: the change's author, pseudonymised under `--no-names`.
-- `thresholds`: `{min_shared, warn_degree, active_days}`.
-- `caveats`: strings. `thin history: …` when the window has under 150 commits; `one author in the
-  window …`.
-- `note`: the people rule.
-
-**`changed[]`**, one per changed file not excluded:
-
-- `file`, `status` (`A`, `M`, `D`, or `T` for a type change; renames show as `D` + `A`).
-- `revisions` (window commits at the merge-base), `hotspot_rank` (int or null), `hotspot`, `rising`.
-- `loc`, `complexity`, `complexity_base`, `complexity_branch_min`, `complexity_growth` (a fraction,
-  or null). These five are absent for a deleted file, and `loc`/`complexity` are null for a binary
-  one.
-- `age_days`: days since the last change before the merge-base, null for a new file.
-- `knowledge`: `{main_developer, main_share, main_active, authors, fragmentation}`, or null for a
-  new file or one with no history. When it is present, `author_familiar` (bool) is too.
-- `functions`: only for a modified code file with 3 or more window commits. Up to 5
-  `{function, commits}` for the functions the diff touches, by git hunk context.
-
-**`missing_cochanges[]`**: `{file, partner, shared, degree}`. The partner exists at the head, is
-absent from the change, and has ≥ `min_shared` shared window commits and degree ≥ `warn_degree`.
-
-**`clone_twins[]`**: `{file, twin, similarity, twin_changed}`. Line-set Jaccard ≥ 0.5 against a
-coupling partner or a same-named file. A pair where both changed appears once from each side.
-
-**`reviewers[]`**: `{name, files, weight}`. Active authors other than the change's author who know
-the touched files. `weight` is the summed added-line share and only orders the list. Never show it
-as a score.
-
-**`signals[]`**: `{file, kind, weight, detail}`, where `detail` is a ready-to-quote sentence.
-
-| `kind` | `weight` | Fires when |
-|---|---|---|
-| `hotspot` | high | the file is in the top 10% of ranked files (1–10) with ≥ 3 window commits |
-| `rising` | medium | ≥ 3 commits and ≥ 10 places up on two months earlier (or newly in the top 10) |
-| `complexity-growth` | high on a hotspot, else medium | head complexity > 10% and ≥ 4 above the branch minimum; merge-base version ≥ 20 lines; code file |
-| `stable-code` | medium | a modified file unchanged for ≥ 365 days before the merge-base |
-| `knowledge-loss` | high | the main developer (≥ 50% of added lines) has no commit within `active_days` |
-| `unfamiliar` | medium | the author never committed to the file, which has ≥ 3 authors |
-| `hot-function` | medium | a touched function changed in ≥ 3 and ≥ 25% of the file's window commits |
-| `missing-cochange` | high | one per `missing_cochanges` entry |
-| `clone-twin` | high when the twin is absent, low when both changed | one per `clone_twins` entry |
-
-**How a reader weighs them.**
-
-- `high` can change a decision: a question, a finding candidate, or Deep depth.
-- `medium` changes where to read slowly and whom to ask.
-- `low` is context.
-- Any `thin history` caveat lowers every signal one step. Nothing from history alone becomes a
-  finding then. A `one author` caveat voids `knowledge-loss`, `unfamiliar` and `reviewers`.
-- Every signal is a pointer for the verifier to settle from the code (X4). Where each kind goes is
-  in [report.md](report.md#what-each-signal-becomes).
-
----
-
 ## Rules of engagement
 
-1. **Read-only.** The script never writes to the repo. Snippets run from a scratch directory with
-   `python3 -I`. The only local setting worth adding is a diff driver in `.git/info/attributes`,
-   which is untracked. Ask before adding it.
+1. **Read-only.** The script never writes to the repo or its `.git`. Snippets run from a scratch
+   directory with `python3 -I`.
 2. **Data quality first.** No table before the data-quality line. Thin or biased data is said
    plainly, never smoothed over (X19, X20).
 3. **Counts, not scores.** Report what the script counted. Don't invent a composite risk number.
@@ -315,7 +245,7 @@ only, because relative paths mean nothing in a printed report.
 
 > **PR mode:** <n> history signals on <m> files (<h> high). The block goes into
 > **[peer-review](../peer-review/SKILL.md)**'s risk map. The missing co-changes and clone twins
-> are lens-J questions for its verifier.
+> are lens-J questions for its verify step.
 
 > **Codebase mode:** <n> refactoring targets (<k> now). Work each target in small steps behind a
 > pinning test, through **`tdd`** for the safety net and

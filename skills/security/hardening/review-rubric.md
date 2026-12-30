@@ -73,8 +73,9 @@ inactivity alone; ✅ for a confirmed leaver. **Severity:** Medium; High for a l
 *(IDN-03)*
 
 #### Weak OS / database password policy
-**What:** No minimum length (≥ 14 for generated, ≥ 12 for human-chosen), no lockout, no aging where
-passwords are the only factor, `$1$` (MD5) hashes. **Why:** H5, H6. **Detect:** `pwquality.conf`,
+**What:** No minimum length (≥ 14 for generated, ≥ 12 for human-chosen), no lockout, no
+breached-password screening, passwords not changed after a compromise or a leaver, `$1$` (MD5) hashes.
+The absence of calendar rotation is not a finding (H6). **Why:** H5, H6. **Detect:** `pwquality.conf`,
 `faillock.conf`, `login.defs`, `/etc/shadow` hash prefixes, DB password policy. ✅. **Severity:**
 Medium; High on internet-reachable password auth. *(IDN-10)*
 
@@ -160,7 +161,9 @@ allowing `0.0.0.0/0` on all ports. ✅. **Severity:** Medium; High for restricte
 #### Weak SSH configuration
 **What:** `PermitRootLogin yes`, `PasswordAuthentication yes`, `PermitEmptyPasswords yes`, high
 `MaxAuthTries`, legacy ciphers/MACs/KEX, no `AllowUsers`/`AllowGroups`. **Why:** H5, H9. **Detect:**
-`sshd -T` (effective config, not the file). ✅. **Severity:** High; Critical when port 22 is public
+`sshd -T` for the global values, then `sshd -T -C user=…,host=…,addr=…` per `Match` block, which can
+turn passwords or root back on. ✅ with both; ⚠️ from plain `-T` while a `Match` block exists.
+**Severity:** High; Critical when port 22 is public
 and passwords are on. *(NET-13)*
 
 #### No host firewall
@@ -232,9 +235,9 @@ link". **Why:** H13. **Detect:** public-access settings, bucket policies with `"
 with non-public data; Low for genuinely public content with integrity controls. *(DAT-05)*
 
 #### Secret in plain text
-**What:** Passwords, keys, connection strings in config files, env files, user data, images,
-scripts, VCS, or readable by users other than the service. **Why:** H12. **Detect:** secret scanners
-(gitleaks, trufflehog), `grep` patterns, file modes. ✅ — never copy the value. **Severity:**
+**What:** Passwords, keys, connection strings in config files, env files, user data, images, scripts,
+VCS, or readable by users other than the service. **Why:** H12. **Detect:** the DAT-04 commands in
+detection-signals, which print locations only; file modes. ✅ — never copy the value. **Severity:**
 Critical when readable beyond the service or committed; High otherwise. *(DAT-04)*
 
 #### Unencrypted at rest
@@ -588,7 +591,8 @@ evidence repository contents. ✅. **Severity:** Medium. *(GOV-09)*
 
 #### Configuration names drift across environments
 **What:** The same setting named differently per environment, so deploys need per-env edits. **Why:**
-H14, H22. **Detect:** app settings / env var keys per environment. ✅. **Severity:** Low; Medium when
+H14, H22. **Detect:** app settings / env var names per environment, never the values
+(`az webapp config appsettings list … --query "[].name" -o tsv`). ✅. **Severity:** Low; Medium when
 it has caused a misdeploy. *(GOV-10)*
 
 #### Active testing without scope

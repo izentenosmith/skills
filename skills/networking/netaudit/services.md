@@ -49,7 +49,9 @@ on-prem resolvers that don't forward the zone.
 **What:** VMs or nodes with their own public IPs for outbound traffic.
 **Why:** Every host is directly exposed and directly egressing, so egress filtering and stable allow
 listing are impossible (§4, §11).
-**Detect:** `public_ip_address_id` on NICs; `associate_public_ip_address`. ✅.
+**Detect:** `public_ip_address_id` on NICs; `associate_public_ip_address`. ✅. An Azure subnet with no
+outbound method at all is the same gap: it uses default outbound access, whose address is not yours, or has
+no egress where the subnet is private. Which one it is depends on the VNet's age and API version: 🔬.
 **Severity:** Medium; High when the NIC's NSG is permissive.
 
 ### Load balancer without meaningful health probes
@@ -61,7 +63,7 @@ zone only.
 
 ### Gateway or NAT as an undeclared single point of failure
 **What:** A non-redundant VPN gateway SKU, a single circuit, one NVA doing all NAT, or a NAT gateway
-in one zone serving zone-redundant workloads.
+in one zone serving zone-redundant workloads (Azure's Standard SKU is never zone-redundant; StandardV2 is).
 **Why:** It is the articulation point on every on-prem or egress path (G4).
 **Detect:** SKU and zone fields; one gateway node on the critical pair. ✅.
 **Severity:** High when it sits on a critical pair.
@@ -80,6 +82,7 @@ Criteria graded across in-scope service nodes:
 1. Redundant across failure domains (or stated as accepted risk).
 2. Reached privately where a private path exists; public access disabled.
 3. Name resolution works for every consuming network (zone links, forwarders).
-4. Health-checked in a way that tests the service (LBs, gateways).
+4. Health-checked in a way that tests the service (LBs, gateways). A lone appliance with nothing to fail
+   over to is graded under 1, not here.
 5. Egress goes through a controlled, stable set of addresses.
 6. Sized for its load (SKU, SNAT ports, throughput). Configuration ⚠️, load 🔬.

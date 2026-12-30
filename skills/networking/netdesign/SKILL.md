@@ -32,10 +32,10 @@ runtime properties (throughput, latency, failover time) from static evidence.
 
 ## Method
 
-1. **Read the companion references**: [theory.md](theory.md) and [graph-theory.md](graph-theory.md)
-   for the principles, [topology-modeling.md](topology-modeling.md) for the model contract, and
-   [design-patterns.md](design-patterns.md) for the patterns and the addressing method.
-   `scripts/netgraph.py` in this folder checks the model and computes the graph lens.
+1. **Read** [design-patterns.md](design-patterns.md) for the patterns and the addressing method, and
+   [topology-modeling.md](topology-modeling.md) M1–M2 for the model contract. Open
+   [theory.md](theory.md) (§N) and [graph-theory.md](graph-theory.md) (G-N) at the section a step below
+   cites, when a decision turns on it. `scripts/netgraph.py` in this folder checks the model and computes the graph lens.
 2. **State requirements, assumptions and open questions.** Cover sites and regions, workloads and
    their tiers, users and partners, compliance zones, growth horizon, availability objectives per
    service, and the target platform(s). Never silently turn an assumption into a constraint.
@@ -59,7 +59,8 @@ runtime properties (throughput, latency, failover time) from static evidence.
    run `python3 <this skill's folder>/scripts/netgraph.py analyze topology.json` on the target model
    (standard-library Python; exit 1 lists the schema errors to fix first). Include its critical-pair
    table, articulation points and any finding in the design, and revise until no critical pair is
-   below 2 or the exception is stated. Without Python, show each pair's disjoint paths by hand
+   below 2 or the exception is stated. The script follows peerings, so it counts spoke–hub–spoke as a
+   path even where nothing in the hub routes it: report such a pair as unreachable, whatever it prints. Without Python, show each pair's disjoint paths by hand
    (G4–G9).
 9. **For an audited redesign**, map each material change to its audit finding ID, and separate
    preserved behaviour from intentional behaviour change.
@@ -68,7 +69,8 @@ runtime properties (throughput, latency, failover time) from static evidence.
 
 ## Deliverable
 
-A reviewable `design.md` with:
+A reviewable `design.md`, in the folder the user names or else in `design/` beside the audit's folder, never
+over the audit's own `topology.json`, with:
 - scope, requirements and assumptions;
 - critical pairs;
 - zones and the flow matrix;
@@ -81,7 +83,10 @@ A reviewable `design.md` with:
 
 Also deliver a target **`topology.json`** following [topology-modeling.md](topology-modeling.md),
 with `meta.stage = "design"` and `meta.status = "proposed"`. Keep the IDs of surviving elements from
-the audit's model. Keep the logical design separate from product and SKU choices, which come last and
+the audit's model. Fill in what the IaC stage will need and must not guess: `attrs.platform` on every
+network, `attrs.product` (and `attrs.zones`) on every node whose product you chose, `attrs.prefix` on
+routes, `attrs.crypto_profile` and `attrs.secret_ref` on tunnels, and `attrs.reason` on allowed flows.
+The script doesn't check these, so go through them by hand. List any you leave open under open questions. Keep the logical design separate from product and SKU choices, which come last and
 are labelled as such.
 
 When diagrams are requested or the workflow continues, hand the design to

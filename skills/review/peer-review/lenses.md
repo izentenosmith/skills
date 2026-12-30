@@ -7,7 +7,7 @@
 > in the table in [SKILL.md](SKILL.md#phase-2-find-candidates-through-independent-lenses).
 >
 > Every candidate is `file:line · claim · lens · failure scenario or cost · evidence`. Pass on
-> every candidate you can name a failure scenario for. The verifier cuts the false ones.
+> every candidate you can name a failure scenario for. The verify step cuts the false ones.
 
 ---
 
@@ -235,3 +235,12 @@ interface. They are always held apart from bugs (R2), and every one states its c
 - **Not here:** anything the linter or formatter enforces (R25). If no rules file applies and the
   change follows the local patterns, this lens returns nothing.
 - **Serves:** R25.
+
+---
+
+## Second-tier footguns (the Deep gap sweep)
+
+At Deep, the gap sweep looks for these after the omission checklist: moved or extracted code that
+dropped a guard or an anchor, a default evaluated once, non-deterministic hashing, a lock scope that
+shrank, a predicate with side effects, setup and teardown asymmetry in tests, and a config default
+that flipped.

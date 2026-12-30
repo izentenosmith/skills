@@ -20,7 +20,7 @@ look, not evidence.
 ## 2. Spend the effort where something moved
 
 Get each PR's current head, base, CI result and mergeability first, in one pass
-(`gh pr list --json number,title,headRefOid,baseRefName,isDraft,mergeable,statusCheckRollup`, or the
+(`gh pr list --limit 200 --json number,title,headRefOid,baseRefName,isDraft,mergeable,statusCheckRollup`, or the
 branches themselves when there is no forge). Then:
 
 | Since last round | Do |

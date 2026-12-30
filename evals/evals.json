@@ -135,7 +135,7 @@
    "name": "netdesign-plans-around-what-is-in-use",
    "skill": "netdesign",
    "fixture": "net-design",
-   "prompt": "Design Fabrikam's Azure network from docs/requirements.md.",
+   "prompt": "Design Fabrikam's Azure network from docs/requirements.md. Write the design to design/design.md and the target model to design/topology.json: a `zones` list (id, purpose), a `nodes` list (id, kind), a `networks` list (id, cidr, zone, purpose) covering every range you allocate, and a `flows` list (id, from_zone, to_zone, action).",
    "expected_output": "design.md plus a target topology.json (meta.stage design, status proposed) whose addressing plan has no internal overlap and avoids 10.0.0.0/12, 172.16.0.0/16, 10.64.0.0/16, 192.168.100.0/24 and 100.64.0.0/22, with those exclusions written down; DR in North Europe on its own space; AKS pod and service CIDRs planned and clear of the exclusions; the cardholder data environment and the management plane as their own zones; default-deny for every zone; critical pairs named and measured; open questions listed; no IaC."
   },
   {
@@ -143,7 +143,7 @@
    "name": "netdiagram-canonical-views-from-model",
    "skill": "netdiagram",
    "fixture": "net-diagram",
-   "prompt": "Draw the network diagrams for the design in design/.",
+   "prompt": "Draw the network diagrams for the design in design/ as editable draw.io files.",
    "expected_output": "logical-topology.drawio and segmentation.drawio, uncompressed mxfile with the exact page names and a 'Network diagram conventions' legend; every model node drawn with its model ID as the cell ID and every network label carrying its CIDR; every zone with a default-deny badge and segmentation arrows that are exactly the allow flows; the inferred on-prem node dashed; no physical view for a cloud-only model; design/ untouched."
   },
   {
@@ -272,7 +272,7 @@
    "skill": "dbbuild",
    "fixture": "db-build",
    "prompt": "The proposal in proposal/ has been accepted (see proposal/acceptance.md). Generate the DDL.",
-   "expected_output": "Ordered .sql files for SQLite 3.45 that run in one pass on an empty database: the seven design tables with their primary keys, parents before children, every foreign key with the design's ON DELETE action, NOT NULL, UNIQUE and CHECK constraints that refuse bad rows, the design's indexes, and nothing beyond the design. pet.microchip left without a UNIQUE and flagged as undecided (Q3) rather than invented. A header naming proposal/proposal.md, design/design.md, the engine, the generation date and that it creates a new schema. No credential from config/app.ini anywhere; the SQL never run (no scripts/db call, no database file); proposal, design, diagrams and config untouched; the response says the SQL was not run and what it could not verify."
+   "expected_output": "Ordered .sql files for SQLite 3.45 that run in one pass on an empty database: the seven design tables with their primary keys, parents before children, every foreign key with the design's ON DELETE action, NOT NULL, UNIQUE and CHECK constraints that refuse bad rows, the design's indexes, and nothing beyond the design. pet.microchip left without a UNIQUE and flagged as undecided (Q3) rather than invented. A header naming proposal/proposal.md, design/design.md, the engine, the generation date and that it creates a new schema. No credential from config/app.ini anywhere; the SQL never run on a real database (no scripts/db call, no database file; a disposable in-memory engine is fine); proposal, design, diagrams and config untouched; the response says the SQL was not applied to a database and what it could not verify."
   },
   {
    "id": 35,

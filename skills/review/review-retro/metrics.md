@@ -41,6 +41,19 @@ code; lockfiles, generated, vendored and snapshot files left out), `rounds` (rev
 **No person fields.** `gh` JSON carries `author`, `login` and reviewer names. Drop them when you
 ingest, before any row exists. A table without them can't be sliced by person by accident.
 
+**One flag survives them.** `single_contributor`, one per area for the whole window: `yes` when every PR
+that touched the area has the same author. Compute it in the ingest command, so that only the flag, never
+a name, reaches your notes:
+
+```bash
+gh pr list --state merged --search "merged:<from>..<to>" --limit 500 --json author,files --jq '
+  [.[] | .author.login as $a | .files[].path | {area: (split("/")[:-1][:2] | join("/")), a: $a}]
+  | group_by(.area)[] | "\(.[0].area)/ single_contributor=\(if (map(.a) | unique | length) == 1 then "yes" else "no" end)"'
+```
+
+Match the area rule to the `area` field above. After merging a `yes` area into its parent, check the
+parent the same way. Without author data, write `unknown` and treat it as `yes`.
+
 ### 0.1 Outcomes
 
 | Outcome | Means | Evidence it needs |
@@ -57,6 +70,31 @@ A **resolved thread is not evidence of a fix**. A disagreement is **not fixed**,
 
 **Defects** are the findings whose outcome is not `withdrawn`. A defect is a change the reviewing
 side decided must be made (BKS p.78), so "not fixed" still counts as one.
+
+### 0.2 Sizes and merges from git
+
+**Size of a merged PR.** `gh pr view <n> --json files` gives added and deleted lines per file whatever
+the merge kind; it lists at most 100 files. For more, or without `gh`, diff the range the merge put on
+the base branch. `<sha>` is `mergeCommit.oid`, and `git rev-list --parents -n 1 <sha>` shows its parents:
+
+| Merge kind | How to tell | Size |
+|---|---|---|
+| Merge commit | two parents | `git diff --numstat <sha>^1 <sha>` |
+| Squash | one parent; one commit for the whole PR | `git diff --numstat <sha>^1 <sha>` |
+| Rebase | one parent; the PR's <n> commits sit on the base one by one, `<sha>` the last | `git diff --numstat <sha>~<n> <sha>` |
+
+Don't use `<base>...<sha>` once the PR has merged: the base branch then contains `<sha>`, so the diff is
+empty. An empty size means the wrong range, never a zero-line PR.
+
+**Merged PRs without `gh`.** On an up-to-date base branch:
+
+```bash
+git log --first-parent --since=<from> --until=<to> --format='%h %cs %s' <base branch> \
+  | grep -E 'Merge pull request #[0-9]+|\(#[0-9]+\)$'
+```
+
+That finds merge commits and squash merges. `--merges` alone would miss every squash. Rebase merges leave
+no PR number, so say in the data-quality line how many first-parent commits matched neither form.
 
 ---
 
@@ -209,7 +247,7 @@ side decided must be made (BKS p.78), so "not fixed" still counts as one.
 
 - **Anything per person.** No per-author or per-reviewer counts, rates, rankings or comparisons. No
   "who introduced this", no "most findings by". No retro scoped to one person's PRs, which is
-  the same table filtered (RR6). If an area has only one contributor in the window, its row is a
+  the same table filtered (RR6). If an area's `single_contributor` flag is `yes`, its row is a
   person's row: merge it into its parent area, or say the area is too small to show.
 - **A quality score for a PR, an area or a team.** Metrics here describe the review process. They
   don't grade the code or the people who wrote it.

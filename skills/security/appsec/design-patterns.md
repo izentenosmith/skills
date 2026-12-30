@@ -52,7 +52,7 @@
 |---|---|
 | Who authenticates | The framework's identity component or an external IdP (OIDC); never a custom scheme |
 | Password hash | **Argon2id** (memory ≥ 19 MiB, iterations ≥ 2, parallelism 1) · or scrypt (N=2^17, r=8, p=1) · or bcrypt (cost ≥ 10, mind the 72-byte limit) · or PBKDF2-HMAC-SHA256 (≥ 600,000 iterations) — per-user random salt; re-hash on login when parameters rise |
-| Password policy | Minimum 12 (8 with MFA), maximum ≥ 64, breached-password screening, paste allowed, no composition rules, no periodic expiry — change on compromise (SE §3.4.4, pp.145–147) |
+| Password policy | Minimum 15 (8 with MFA), maximum ≥ 64, breached-password screening, paste allowed, no composition rules, no periodic expiry — change on compromise (SE §3.4.4, pp.145–147) |
 | MFA | TOTP or WebAuthn/passkeys; WebAuthn required for admins; SMS only as a fallback for low-risk accounts |
 | Guessing | Per-account and per-IP progressive delay and rate limits; CAPTCHA or step-up after a threshold; no hard lockout an attacker can trigger (SE §3.4.6, p.152) |
 | Responses | The same message and timing for "no such user" and "wrong password" (A16) |

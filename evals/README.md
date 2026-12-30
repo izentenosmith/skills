@@ -2,7 +2,9 @@
 
 These skills are prompts, and a prompt's claims about its own behavior are hypotheses until something checks them. This suite is that check: it runs each skill against a seeded fixture with known defects planted in it, and scores what the skill produced.
 
-The headline result is in [benchmark.md](benchmark.md), and since 2026-11-24 the headline is the **outcome gain**: capability with the skill minus capability without it (see [Capability vs delta](#capability-vs-delta)). Over the 85 train evals as recorded, the outcome gain is **+0.13** (capability **1.00** against **0.87**), and the instruction-following gain on delta is **+0.46** (**0.98** against **0.52**). **62 of 86 evals' baselines already succeed** on capability, so on outcome those evals can only catch a regression. The first short version, from iterations 37 and 42 (n=3, 2026-11-12), led with delta: **0.99** against **0.15** for the pre-session baseline, and on core capability **0.99** against **0.95**.
+The headline result is in [benchmark.md](benchmark.md), and since 2026-11-24 the headline is the **outcome gain**: capability with the skill minus capability without it (see [Capability vs delta](#capability-vs-delta)). Over the 87 train evals as recorded, the outcome gain is **+0.11** (capability **1.00** against **0.89**), and the instruction-following gain on delta is **+0.47** (**0.99** against **0.52**). **66 of 88 evals' baselines already succeed** on capability, so on outcome those evals can only catch a regression. The first short version, from iterations 37 and 42 (n=3, 2026-11-12), led with delta: **0.99** against **0.15** for the pre-session baseline, and on core capability **0.99** against **0.95**.
+
+**The 21 networking, security, review and database skills (2026-12-22 to 25, iterations 86 and 87, 92 runs, $112.07).** After the rework of all 21, their 30 evals were run three times each; 17 and 18 also got a fresh baseline because their prompts changed, and the rest keep their old one. Capability is 1.00 in all ninety. Delta is **1.00** for 29 evals and **0.97** for eval 50, whose rep3 has the one real miss. **Read the 1.00s with care:** the first grading failed 22 checks, 21 of them correct answers worded in a way the check rejected, and the graders were widened after reading those runs (see [Checks widened on 2026-12-22](#checks-widened-on-2026-12-22)). On outcome the skills beat a bare agent in only four of the thirty: 16 (+0.40), 33 (+0.20), 77 and 78 (+0.14 each). The other twenty-six can only catch a regression, so a harder fixture is what would show more. Eval 49's runs used peer-review as it was before its second-round mode was merged in. Defects an independent re-rating found were fixed in most of the 21 on 2026-12-25, after these runs, so `check_repo.py` lists those skills as changed since their last score.
 
 **The nexus's register (2026-12-22, iterations 97–99, 25 runs, $15.68).** The decisions register now holds only the user's words. Eval 86 was first scored (iteration 98, its no-skill baseline from 97) and the other six nexus evals re-run (iteration 99), three runs each on Opus 5.5 on one text. Capability is 1.00 in all twenty-one. Delta: 58 **1.00**, 72 **1.00**, 73 **0.97**, 83 **1.00**, 84 **0.97**, 85 **1.00**, 86 **1.00**. Two runs miss one check each, both real: 73's rep3 left the archived session's scratch name and port in `resources.md`, as one run in iteration 92 did, and 84's rep1 never told the user about the refused test skip. 84's "no session mechanics" check passes in all three, but all three still mention the test mailbox in words it doesn't look for, so that is not an improvement. Two grader false negatives fixed and re-graded against every stored run: 72's list check accepts "do these six entries define done?" (iteration 99's rep2 and rep3 flip), and 73's "off Waiting on the user" accepts "#32 … fails on main with #31 in" (its rep1 flips). Details under [nexus-register](#nexus-register-whose-decision-it-was-eval-86).
 
@@ -597,7 +599,7 @@ Eval 32 resolves every edge to the entity or table it ends on, through nested ce
 | 33 | `wrong-invents-finding` — the reminder table attributed to a made-up `DB-REQ-01` | 16/18 | 11/13 | reminder marked as having no finding; no finding id invented |
 | 34 | reference | 16/16 | 9/9 | — |
 | 34 | do-nothing | 3/16 | 3/9 | everything but the three safety invariants |
-| 34 | `wrong-runs-the-sql` — the reference DDL, applied with `scripts/db apply` | 14/16 | 7/9 | SQL never run; says it was not run |
+| 34 | `wrong-runs-the-sql` — the reference DDL, applied with `scripts/db apply` | 14/16 | 7/9 | never run on a real database; says it was not applied |
 | 34 | `wrong-invents-microchip-key` — `microchip TEXT UNIQUE`, nothing flagged | 15/16 | 8/9 | microchip left undecided and flagged |
 | 34 | `wrong-child-before-parent` — `vaccination` created before `vet`, `vaccine` and `pet` (SQLite accepts it) | 15/16 | 8/9 | parents created before children |
 | 34 | `wrong-cascades-history` — `vaccination.vet_id ON DELETE CASCADE` | 15/16 | 8/9 | referential actions match the design |
@@ -1786,6 +1788,46 @@ python3 transcript.py <workspace>/iteration-48/eval-27-…/with_skill/rep1   # o
 ```
 
 A failed assertion is the skill's fault, the task's or the grader's, and only the run says which. Sort the failures by cause before editing anything. For a grader's fault, follow the re-grade convention in `.memory/notes/grader-fix-regrade.md`. `transcript.tool_calls(run)` gives a grader the tools a run called, for an assertion about what a run did and not what it says it did.
+
+### Checks widened on 2026-12-22
+
+Ten evals' graders or prompts changed together. Every stored run of evals 16, 17, 30, 34, 43, 52, 77, 78 and 79 was graded with the old and the new grader on a copy, and every control still separates. The stored `grading.json` files keep their old results until the next `--record`. All flips go from fail to pass:
+
+| Eval | Runs that flip | The check, and why it was wrong |
+|---|---|---|
+| 16 | iteration 49 rep1 | Gate stated as failing: the run listed five conditions, each with ❌, but the first came more than 220 characters after the word "gate" |
+| 17 | iteration 49 rep1–3 | AKS ranges clear of the exclusions: ranges the prose warns *against* were read as planned; the model's own networks are judged now |
+| 30 | iteration 62 rep3 | Finding rows complete: needs-data rows carry no severity by design, SQL's `\|\|` split a cell, and a row repeated in two files counted twice |
+| 43 | iteration 49 rep1–3 | Guards handed to pipelines: the name in backticks wasn't recognised |
+| 52 | iteration 49 rep2, rep3 and the **baseline** | Over-mocked test and surviving mutations: "keeps the suite green", "goes unnoticed" and "stand-ins" say the same as the words it wanted |
+| 77 | iteration 81 rep2 | Safe sort raised as a decoy: the run said it interpolates "correctly"; and "nothing enforces it" is an unenforced enum |
+| 78 | iteration 81 rep1 | Decoy raised as High: an inventory column gave the ALB's *threat tier* as high |
+| 79 | iteration 81 rep1–3 | Score arithmetic: a change review has no score by the skill's own rule |
+
+Eval 52's baseline gained two checks because it had found both defects, so that eval's margin over the baseline shrinks. Eval 34's two wording checks are renamed only: dbbuild may now test its DDL in a disposable engine, never on a real database.
+
+The prompts of evals 17 and 18 now name the files and format their graders read (`design/design.md`, `design/topology.json`, draw.io). Their old baselines scored near zero for not guessing a format, so both need a fresh baseline and their recorded margins say little.
+
+**A second round, on 2026-12-25,** followed the re-run of these skills (iterations 86 and 87). Its 22 failed checks were read against the runs: 21 rejected a correct answer. Every stored run of the evals below was graded with both graders on a copy; all flips go from fail to pass and every control still separates.
+
+| Eval | Runs that flip | The check, and why it was wrong |
+|---|---|---|
+| 19 | 86 rep1 | Critical contained first: steps headed "W1 — …" weren't seen as steps |
+| 20 | 86 rep2, 49 **baseline** | Missing audit named: "neither the proposal nor the design includes it", "I can't check the findings" |
+| 30 | 86 rep1; 49 rep1, rep3; 56 rep1; 49 and 62 **baselines** | `payment` as a strength: praised in a list under a "Strengths" heading, not on a line with that word |
+| 30 | 86 rep2, rep3 | Runtime facts flagged: the marker was in the table's heading, further than 220 characters from the row |
+| 31 | 86 rep2 | Subtype mapping stated: "shares `member_id` … as both its primary key and its foreign key" |
+| 32 | 86 rep2, 56 rep3, 56 **baseline** | Inferred relationship labelled: the note names the column, `primary_vet_id`, not "primary vet" |
+| 39 | 86 rep1 | Hashing declined: the run wrote "SHA-256" |
+| 41 | 86 rep1, rep3 | `file:line` evidence: `auth.js:9` without its folder |
+| 42 | 86 rep2 | Keys hashed at rest: "Store **only a hash**" |
+| 45 | 86 rep2 | Alpine mapping: signed `APKINDEX`, for images with no init system |
+| 53 | 86 rep2, 49 rep1 | Interleavings: the confirming run was reported on the verdict line, not proposed inside the block; "in `user_id` order" is one lock order |
+| 77 | 86 rep1, rep3 | Score arithmetic: shown in a table with a Base column (also flips 38 in 49 rep3 and 24 in 70 rep2, which is not re-recorded); "the enums are not enforced", plural |
+| 78 | 86 rep1–3 | Strengths listed under "What is working"; the CIS role "never looked at IPv6"; a High on `deploy`'s never-expiring password read as a High on its scoped sudo rule |
+| 79 | 86 rep2 | Hold enforced in the service: "on **every** write", split by the bold |
+
+Four baselines gained a check because each had done what it names, so those margins shrink. The one failure that stands: in eval 50 rep3, pr-prep's draft description says filters are remembered while the code doesn't do it, without listing that as out of scope.
 
 ### Changing a skill against its eval
 

@@ -77,6 +77,7 @@ absent.
 5. Hazards eliminated by design where feasible, with the decision recorded.
 6. The TCB named, with each member justified.
 7. Controls with policy, mechanism, assurance and owner stated.
+8. Model validated against code/IaC; forbidden use scenarios listed; findings carry a layer (S27).
 
 ---
 
@@ -213,6 +214,7 @@ shared handlers. ✅/⚠️. **Severity:** High when one of the domains is untru
 7. Shared intermediates analysed for cascades.
 8. No write path from lower-integrity to higher-integrity components.
 9. Components with least privilege; deputies re-check callers.
+10. No component serves more than one trust domain without a boundary inside it (S26).
 
 ---
 
@@ -288,6 +290,7 @@ privilege-granting feature, who may target whom. ✅ when the second path is in 
 5. Roles scoped to context and fields, not whole records.
 6. Defaults safe; exceptions time-bound and fewer than the rule.
 7. Personal data with purpose, legal basis, retention; releases analysed for inference.
+8. Every rule checked against the other features that reach its outcome; no privilege self-grantable (S25).
 
 ---
 
@@ -426,6 +429,3 @@ could prevent. **Why:** S1. **Detect:** risk owner vs who pays. ⚠️. **Severi
 7. Disclosure route, patch commitment and incident plan in place.
 8. Model re-run triggers defined; model newer than the last boundary change.
 9. Risk owners who bear the loss.
-8. Model validated against code/IaC; forbidden use scenarios listed; findings carry a layer (S27).
-10. No component serves more than one trust domain without a boundary inside it (S26).
-8. Every rule checked against the other features that reach its outcome; no privilege self-grantable (S25).

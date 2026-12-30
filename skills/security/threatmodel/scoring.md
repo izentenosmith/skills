@@ -1,6 +1,6 @@
 # Scoring — Severity, Confidence, the 0–10 Formula, Templates
 
-> How a threat-model review is graded and written down. **Rubric version: `v1.0`.** Every output
+> How a threat-model review is graded and written down. **Rubric version: `v1.1`.** Every output
 > records the rubric version it was graded against and the version of the design evidence it read
 > (commit, document revision, diagram date). Each finding names the principle it violates from
 > [`theory.md`](theory.md) (S-N). A finding that asserts a gap without naming the principle is
@@ -36,7 +36,7 @@ carries one of three tags.
 | Tag | Meaning | Counts toward score? |
 |---|---|---|
 | ✅ **decidable** | Provable from the evidence in hand: the diagram shows a flow from the internet to the database with no auth annotation; the doc states "SMS OTP" for wire approval; the OpenAPI spec has `security: []` on a state-changing operation; the code reconstructing the design shows a single approver for deletion | Yes. A confirmed gap. |
-| ⚠️ **proxy** | A signal that needs judgement: the doc is **silent** about revocation, rate limiting or insiders; "should"/"will" language without a mechanism; a role name suggesting broad access; a model's date older than the architecture's | Yes, at reduced weight (below) |
+| ⚠️ **proxy** | A signal that needs judgement: the doc is **silent** about revocation, rate limiting or insiders; "should"/"will" language without a mechanism; a role name suggesting broad access; a model's date older than the architecture's | Yes, up to 🟡 (step 4 below) |
 | 🔬 **needs-data** | Needs runtime or organisational evidence you don't have: whether the implementation matches the design, whether the dual-control procedure is followed, whether alerts reach anyone, who actually holds key shares | **No.** Recorded as a flag, never scored. |
 
 Code read to reconstruct the design is evidence: a missing authorisation call found in the handler
@@ -58,6 +58,21 @@ One evaluation per **domain** per system, graded with its section of
 | protocols | authentication, authorisation, key-management and other protocol exchanges |
 | resilience | serious hazards — the undesired outcomes the owners can't tolerate |
 
+**Counting objects.** Count from the R1 inventory and list what you counted, so another reviewer gets
+the same weight:
+
+- scope: each asset-register row; one data class held in two stores is one asset.
+- adversaries: each named class that applies, including the ones the document forgot.
+- boundaries: each row of the boundary-crossing table (one flow, one direction of request). The
+  boundary itself isn't a second object.
+- policy: each protected operation, once, whatever the number of roles.
+- protocols: each exchange or key, once, however many flows use it.
+- resilience: each serious hazard, by outcome, not by cause.
+
+An object that serves two domains counts in both. One you know about but can't determine (🔬) stays in
+the weight and leaves `p` for the criteria it can't answer; a criterion left with no object is N/A and
+leaves the criteria count; a domain with no objects is N/A and leaves the mean.
+
 A **system** is the unit the user names. Several systems sharing identity, keys or networks make a
 portfolio.
 
@@ -72,7 +87,7 @@ portfolio.
    doesn't apply to a read-only query; dual control doesn't apply to a reversible low-value action.
 2. **Checklist base.** `base = (Σ points / (2 × criteria)) × 10`.
 3. **Severity caps**, applied after the base (lowest wins): any open **Critical** caps at **2.0**; any
-   open **High** caps at **6.0**.
+   open **High** caps at **6.0**, whether ✅ or ⚠️.
 4. **Confidence rule.** Only ✅ and ⚠️ findings affect the grade. ⚠️ alone may grade a criterion 🟡,
    never 🔴. 🔬 never moves the score.
 
@@ -82,7 +97,8 @@ portfolio.
 
 The **system score** is the mean of its domain scores, weighted by in-scope object count, with the
 Critical/High caps re-applied. The **portfolio score** is the mean of system scores, weighted by
-total objects, caps re-applied. Report the uncapped mean beside the capped one.
+total objects, caps re-applied. Report the uncapped mean beside the capped one: the same weights over
+the domain **bases**, no cap at any step.
 
 ### Bands
 
@@ -104,11 +120,13 @@ A design is **good enough** — no treatment proposal is owed — only when all 
   (S22);
 - every trust-boundary crossing names its **authentication** and its **authorisation decision**
   (S9, S11);
-- every risk in the register has an **owner** and a **treatment** (S1, S24);
+- every risk in the register has an **owner** and a **treatment** (S1, S24); with no register, this fails;
 - 🔬 flags number at most 10% of objects.
 
 State the score-based result and each gate condition separately. A 9.2 whose wire approval rests on
-one password is not good enough.
+one password is not good enough. A **change review** has no score: mark that condition `n/a (change
+review)` and state the others for the boundaries, hazards and risks the change touches. Any that fails
+fails the gate; all passing clears the change, not the system.
 
 ## Triage for large systems
 
@@ -140,7 +158,7 @@ flow into the core is the finding that matters most.
 
 ```markdown
 # <System> — <Domain> evaluation
-> Evaluated against threatmodel/review-rubric.md §<domain> (rubric v1.0).
+> Evaluated against threatmodel/review-rubric.md §<domain> (rubric v1.1).
 > Evidence: <docs, diagrams, ADRs, specs, code paths> — as of <commit / revision / date>.
 > Tier: <lightweight / standard / high-assurance>. Coverage: <N of M deep-modelled; STRIDE over all M>.
 
@@ -166,7 +184,7 @@ flow into the core is the finding that matters most.
 
 ```markdown
 # <System> — Threat-model review summary
-> Components: <n> · trust boundaries: <n> · crossings: <n> · assets: <n> · serious hazards: <n>. Evidence as of <version>; rubric v1.0.
+> Components: <n> · trust boundaries: <n> · crossings: <n> · assets: <n> · serious hazards: <n>. Evidence as of <version>; rubric v1.1.
 
 ## Scores
 | scope | adversaries | boundaries | policy | protocols | resilience | **System** |

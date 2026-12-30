@@ -19,7 +19,7 @@ family before acceptance.
 ## Inputs
 
 Use what is available:
-- the audit: evaluations, summary, `scores.json`, `gate.md`, the recovered `topology.json`;
+- the audit: per-domain evaluations, `summary.md` (scores and gate conditions), the recovered `topology.json`;
 - the design (`design.md` and the target `topology.json`);
 - the diagrams (`logical-topology.drawio`, `segmentation.drawio`, and `physical-topology.drawio` when
   applicable);
@@ -35,7 +35,8 @@ Read [proposal.md](proposal.md) for the decision rules and output structure, and
 [design-patterns.md](design-patterns.md) for the patterns the design draws on. Cover:
 
 - the recommendation and its rationale: what is already good, what needs attention, and the expected
-  improvement in score, gate conditions and critical-pair connectivity;
+  improvement in gate conditions and critical-pair connectivity. Quote the audit's score; name the findings
+  each step closes instead of inventing an "after" score, which only a new audit can give;
 - a prioritized decision register per domain (addressing, segmentation, routing, services,
   resilience, security), with each decision for an existing network tied to an audit finding;
 - the target design, `topology.json` and diagram paths, with what each view communicates;
@@ -55,6 +56,9 @@ python3 <this skill's folder>/scripts/netgraph.py diagrams diagrams/ --topology 
 python3 <this skill's folder>/scripts/netgraph.py analyze design/topology.json    # target κ per critical pair
 python3 <this skill's folder>/scripts/netgraph.py analyze audit/topology.json     # today's, for before → after
 ```
+
+The paths are examples: use the ones you were given. netaudit writes its model to
+`<network>/analysis/topology.json` by default.
 
 Quote the connectivity before and after from these runs, not from memory. Without Python, compare
 the IDs, CIDRs and flows by hand and say the check was manual. Describe any mismatch and route it back to

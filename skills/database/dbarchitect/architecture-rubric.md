@@ -29,9 +29,10 @@ running both ways.
 **Rule:** caches, search indexes, read models, warehouses and replicas each name their source, are
 written only by their derivation, and can be dropped and rebuilt (theory §6).
 **Evidence:** the dataflow map; a documented rebuild path (a full re-sync from the source, a replay from
-a log position).
-**Ask:** how would you rebuild this store from scratch, and how long would it take?
-**🔴 when:** users or services write directly to a derived store, or there is no rebuild path.
+a log position); how a delete or an erasure request reaches the store.
+**Ask:** if a customer is erased at the source, when are they gone from here? How would you rebuild this store from scratch, and how long would it take?
+**🔴 when:** users or services write directly to a derived store, there is no rebuild path, or
+deleted rows stay in the store with no path or time limit to remove them.
 
 ### A4. Derived stores are fed by the database, CDC or an outbox — never dual writes
 **Rule:** the source's change stream (or an outbox table written in the source's own transaction)
@@ -39,8 +40,13 @@ drives every derived store.
 **Why:** two independent writes from application code race (copies end in different final states with
 no error) and fail partially (one write lands, the other doesn't).
 **Evidence:** integration code; the order of writes; failure handling between them.
-**🔴 when:** application code writes the source and a derived store in two separate operations. High
-(Critical when the "derived" store is read as authoritative anywhere).
+**Exempt: a cache-aside cache** that meets all four conditions of store-selection §7 — filled from the source
+on a miss, the key *deleted* after the source commits, a TTL no longer than the stated staleness, never
+read as authoritative. A failed or raced delete then heals when the TTL expires, so the divergence is
+bounded, not permanent. Miss any one (no TTL, a new value *written* to the cache, a decision taken from
+it) and it is a dual write.
+**🔴 when:** application code writes the source and a derived store in two separate operations, outside that
+exemption. High (Critical when the "derived" store is read as authoritative anywhere).
 
 ### A5. Each read path states its freshness and consistency need
 **Rule:** for every read served by a replica, cache or derived store, the acceptable staleness

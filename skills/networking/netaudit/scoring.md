@@ -16,7 +16,7 @@
 |---|---|---|
 | **Critical** | Exposure that an outsider can use now, or silent loss of traffic or isolation | SSH/RDP/Telnet/SNMP/SMB reachable from the internet; `allow any → any` into a zone holding data; a management plane reachable from a user or internet zone with no authentication boundary; cleartext secrets with a working default credential |
 | **High** | A broad integrity, availability or isolation gap | A single device or link on the path of a critical pair (articulation point or bridge, G4) with connectivity < 2; overlapping CIDRs between reachable networks; a zone with no default-deny; Telnet/HTTP/SNMPv1-v2c management; a routing adjacency without authentication across a trust boundary; an asymmetric path through a stateful firewall |
-| **Medium** | Maintainability cost, controlled risk, or debt that will become High as the network grows | An unsummarizable or fragmented address plan; static-route sprawl where a protocol fits; rules with no description or owner; an oversized flat L2 domain; NAT used to paper over overlap; a hub with high betweenness and a shared-fate pair (G6) |
+| **Medium** | Maintainability cost, controlled risk, or debt that will become High as the network grows | An unsummarizable or fragmented address plan; static-route sprawl where a protocol fits; rules with no description or owner; an oversized flat L2 domain; NAT used to paper over overlap; a redundant pair on a critical path that takes one synchronized configuration (G5) |
 | **Low** | Naming, documentation, cosmetic | Inconsistent naming; missing interface descriptions; unused objects in rule sets |
 
 ## Quality scale (per criterion)
@@ -48,9 +48,9 @@ One evaluation per **domain** per network, each graded with its rubric:
 |---|---|---|
 | addressing | [addressing.md](addressing.md) | `networks[]` entries |
 | segmentation | [segmentation.md](segmentation.md) | `flows[]` entries, plus zones |
-| routing | [routing.md](routing.md) | routing adjacencies, `route` edges, static routes |
+| routing | [routing.md](routing.md) | routing adjacencies, `route` edges, static routes, peerings, tunnels that carry routes |
 | services | [services.md](services.md) | DNS, DHCP, NAT, LB, gateway, proxy and private-endpoint nodes |
-| resilience | [resilience.md](resilience.md) | critical pairs, plus forwarding nodes |
+| resilience | [resilience.md](resilience.md) | critical pairs, plus the forwarding nodes on them |
 | security | [security.md](security.md) | devices and endpoints with a management or control plane, plus tunnels |
 
 A **network** is the unit the user names: an estate, a site, a subscription, a cluster. Several
@@ -64,7 +64,19 @@ networks make an estate.
    - `p < 0.50` → 🔴 (0 pts)
 
    "In-scope" excludes objects the criterion cannot apply to. The ports criterion does not apply to
-   ICMP flows.
+   ICMP flows. A criterion with nothing in scope is n/a and leaves the count of criteria. Count the same
+   objects every time:
+   - **Flows:** every `flows[]` entry weighs in the domain, inferred ones included. Criteria about what a
+     rule permits count the `allow` entries; default-deny and egress criteria count zones.
+   - **Critical pairs:** every declared or inferred pair, except one whose path is missing from the evidence
+     (🔬). An uncuttable pair passes connectivity. Independent fate counts only pairs with two paths before
+     contraction.
+   - **Forwarding nodes:** the `router`, `firewall`, `gateway`, `lb` and `vnet` nodes on a critical
+     pair's path. A `managed_ha` one passes.
+   - **Provider-managed gateways** have no device login: leave them out of the management-protocol,
+     credential and management-access criteria.
+   - **A tunnel's key** is graded in security, not as a routing adjacency. Its strength counts under
+     credentials, its presence in clear text under secrets in the evidence.
 2. **Checklist base.** `base = (Σ points / (2 × criteria)) × 10`.
 3. **Severity caps**, applied after the base (lowest wins): any open **Critical** caps at **2.0**;
    any open **High** caps at **6.0**.
@@ -78,7 +90,7 @@ networks make an estate.
 The **network score** is the mean of its domain scores, weighted by in-scope object count, with the
 Critical/High caps re-applied at network level. The **estate score** is the mean of the network
 scores, weighted by total objects, with the caps re-applied. Report the uncapped mean beside the
-capped one.
+capped one: the same weights over the domain **bases**, before any cap.
 
 ### Bands
 

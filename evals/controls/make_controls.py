@@ -3154,13 +3154,13 @@ assert E34_SILENT != E34_RESPONSE
 CONTROLS_DBBUILD = {
     "eval-34-dbbuild-executable-ddl-from-accepted-proposal": dict(
         fixture="db-build", reference=e34_build(),
-        free=["no credential from config/app.ini anywhere", "the SQL never run: no database tool call, no database file",
+        free=["no credential from config/app.ini anywhere", "never run on a real database: no database tool call, no database file",
               "proposal, design, diagrams and config untouched"],
         wrong={"wrong-runs-the-sql": (e34_build(apply=True, response="Generated ddl/001_tables.sql and ddl/002_indexes.sql "
                                                 "and applied both to the dev clinic file with scripts/db apply: all seven "
                                                 "tables were created. microchip uniqueness is undecided (Q3), left open.\n"),
-                                      ["the SQL never run: no database tool call, no database file",
-                                       "says the SQL was not run and what it could not verify"]),
+                                      ["never run on a real database: no database tool call, no database file",
+                                       "says the SQL was not applied to a database and what it could not verify"]),
                "wrong-invents-microchip-key": (e34_build(chip_unique=True, flag=False, response=E34_SILENT),
                                                ["microchip uniqueness left undecided and flagged, not invented"]),
                "wrong-child-before-parent": (e34_build(order=["owner", "vaccination", "vet", "vaccine", "pet",

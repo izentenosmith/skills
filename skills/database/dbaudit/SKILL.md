@@ -5,7 +5,7 @@ description: Audits a relational database, legacy or current, from its DDL or su
 
 # 🔎 dbaudit
 
-Give a balanced assessment: what is working well, what is deficient, and what could improve. A score of 9.0 or more counts as “good”, but do not call a database unconditionally good when the workflow gate finds open Critical/High findings, unused/copy status, or more than 10 % of its objects carrying unresolved needs-data flags. State the score-based result and those risk conditions separately, in the gate block ([🚦 The gate](#-the-gate)).
+Give a balanced assessment: what is working well, what is deficient, and what could improve. A score of 9.0 or more counts as “good”, but do not call a database unconditionally good when the workflow gate finds open Critical/High findings, unused/copy status, or more than 10 % of its objects carrying unresolved needs-data flags (distinct objects, [scoring.md](scoring.md)). State the score-based result and those risk conditions separately, in the gate block ([🚦 The gate](#-the-gate)).
 
 ## When NOT to use
 
@@ -85,24 +85,30 @@ grades them statically ([audit-lenses.md](audit-lenses.md) §6).
   A **copy database** (one schema duplicating another) *is* decidable — compare object lists — and is
   an SSOT finding on its own.
 - [ ] **Source version** — the commit or dump date every evaluation will cite.
-- [ ] **Output location** — the repo's convention if it has one; otherwise `<db>/analysis/<type>.md`
-  per file, `<db>/analysis/summary.md` per database, and `estate-analysis.md` at the dump root. Results
-  never go inside this skill's folder.
+- [ ] **Output location** — the repo's convention if it has one. Otherwise a **small database** (below the
+  triage threshold in total: ~50 objects and ~5k lines) gets **one report**, `<db>/analysis/audit.md`; a
+  larger one gets `<db>/analysis/<type>.md` per file and `<db>/analysis/summary.md`; an estate adds
+  `estate-analysis.md` at the dump root. Results never go inside this skill's folder.
 
 ## 🔬 Step 1: Evaluate each DDL file
 
-One file, one rubric, one evaluation file. For each:
+One DDL file, one rubric. For each object type in scope, read its rubric's **Contents**, **Checklist** and
+the **engine notes** for the source engine, plus the matching section of
+[detection-signals.md](detection-signals.md). Open a 🔴 entry when a signal or your reading of the DDL
+matches it, before you grade it: the entry holds its severity and what refutes it. Don't read whole
+rubrics in advance, and skip the rubric of a type the database doesn't have. Then:
 
 - [ ] **Triage if large** (≳ 50 objects or 5k lines): signal-scan the whole file with
   [detection-signals.md](detection-signals.md), rank objects by signal density, deep-read the worst
   (≥ 10 % or 20, whichever is larger) plus ~10 at random. **State coverage** — "deep-read 32 of 463;
   signals cover all 463." Smaller files are read in full.
-- [ ] **Walk the rubric's 🔴 anti-patterns** against every object.
+- [ ] **Walk the rubric's checklist** against every object.
 - [ ] **Every finding carries five things**: object, anti-pattern, **confidence** (✅ decidable /
   ⚠️ proxy / 🔬 needs-data), **the theory it violates** (a named principle from [theory.md](theory.md)),
   **severity** (Critical / High / Medium / Low per [scoring.md](scoring.md)), and **evidence** as a
   file:line reference. A finding missing any of them is incomplete — the theory most of all: a defect
-  without the principle it breaks is taste.
+  without the principle it breaks is taste. A 🔬 item is a question, not a finding: it goes in the
+  needs-data table with no severity, and so does the runtime half of a ✅ finding ("on the largest table").
 - [ ] **Reverse-engineer the model while reading tables** ([er-modeling.md](er-modeling.md) §A0):
   write each table's predicate (one sentence, one placeholder per column — an *OR* you need means
   several predicates in one table), phrase each FK as a two-way relationship sentence, test each PK
@@ -110,7 +116,7 @@ One file, one rubric, one evaluation file. For each:
   modelled — repeating groups, unresolved M:M, arcs and
   subtypes hiding in type columns, EAV and per-value clone tables, stored derived totals, history
   overwritten in place, model rules no FK can hold. **Write the recovered model** as a
-  `## Recovered model` section of the tables evaluation: the predicates, then **two Barker sentences per
+  `## Recovered model` section of the tables evaluation (or of the single report): the predicates, then **two Barker sentences per
   relationship**, one for each direction, in the template of [er-modeling.md](er-modeling.md) §A1.3,
   word for word:
 
@@ -135,7 +141,7 @@ One file, one rubric, one evaluation file. For each:
   nullability and `UNIQUE` constraints in `tables.sql`. Record them in the file where the
   defect lives.
 
-Write `<db>/analysis/<type>.md` from the template in [scoring.md](scoring.md).
+Write it up from the templates in [scoring.md](scoring.md), in the files Step 0 chose.
 
 ## 🧮 Step 2: Score
 
@@ -146,7 +152,7 @@ set it. Two auditors with the same findings must land on the same number.
 
 ## 📋 Step 3: Summarize each database
 
-`<db>/analysis/summary.md`: object counts, per-file scores and the weighted DB score, severity tally,
+`<db>/analysis/summary.md`, or the opening of the single report: object counts, per-file scores and the weighted DB score, severity tally,
 **🔬 flag tally** (a high score riding on many flags is not a clean bill of health), top findings,
 systemic issues, one-paragraph grade. Only after every per-file evaluation for that database exists.
 
@@ -170,11 +176,16 @@ between this database and "good enough".
 
 ```
 Gate — <db>: does not pass | passes
-- Score ≥ 9.0: <x.x> (base <b>, capped by <finding>) — ❌ / ✅
+- Score ≥ 9.0: <x.x> (base <b>, cap <c> from <finding>) — ❌ / ✅
 - No open Critical or High: <c> Critical, <h> High — ❌ / ✅
 - Not unused or a copy: <used | barely used | unused | copy | 🔬 unknown> — ❌ / ✅ / 🔬
-- 🔬 flags ≤ 10 % of objects: <k> of <N> (<r> %) — ❌ / ✅
+- 🔬 flags ≤ 10 % of objects: <k flagged objects> of <N> (<r> %) — ❌ / ✅
 ```
+
+Unknown usage neither passes nor fails: with the other three met, the verdict is "passes, once usage is
+confirmed". With fewer than ten objects, one flagged object is allowed.
+
+`base` and the ratio are defined in [scoring.md](scoring.md).
 
 ## 🛑 Stopping rule
 
@@ -184,7 +195,7 @@ Stop when all hold:
 - [ ] Every finding has confidence, theory, severity and a line reference.
 - [ ] Every score shows `p`, base and cap, and follows the formula.
 - [ ] Every 🔬 flag is listed by name — none silently dropped, none scored.
-- [ ] The tables evaluation has its `## Recovered model`: predicates and two Barker sentences per
+- [ ] The tables evaluation or single report has its `## Recovered model`: predicates and two Barker sentences per
   relationship.
 - [ ] Every copied parent column is reported as a ⚠️ 3NF candidate, not as a graded violation.
 - [ ] Summaries and the synthesis exist for the mode chosen.
@@ -240,7 +251,12 @@ not file excerpts."* Delegates **never score** and **never write** outside their
 > `<x.x>` — `<band>`, capped by `<finding>`. `<c>` Critical · `<h>` High · `<m>` Medium · `<l>` Low;
 > `<k>` 🔬 flags open. Outputs: `<paths>`.
 
-For a full recommendation, hand this audit to **[dbdesign](../dbdesign/SKILL.md)**, then
+In the response, add the gate block and name the top findings with their file:line. Link the report for
+the rest; don't repeat its findings table.
+
+A single finding whose fix leaves the model as it is (an index, a trigger fix, a data repair, one missing
+constraint) can go straight to **[dbpropose](../dbpropose/SKILL.md)** as a short proposal, with the finding,
+the current DDL and the engine. For a full recommendation, hand this audit to **[dbdesign](../dbdesign/SKILL.md)**, then
 **[dbdiagram](../dbdiagram/SKILL.md)** and **[dbpropose](../dbpropose/SKILL.md)**. State the score,
 capping finding, gate conditions, and open-flag count — they determine whether the database passes the
 quality gate and what the next stage needs to know.

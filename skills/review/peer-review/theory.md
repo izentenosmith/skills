@@ -142,14 +142,14 @@ never a defect") is different from fixed (BKS p.156). **Ignoring it:** Assuming 
 fixed.
 
 ### R15 — Independent readers find different defects
-**Says:** Run lenses as separate readers, and don't let one lens's conclusion suppress another's.
+**Says:** Run each lens as its own pass, with its own question, and don't let one lens's conclusion suppress another's.
 **Why:** Checklist, systematic and use-case reading found partly different defects, so combining
 them covers more (BKS p.49). A pair-programming partner loses fresh eyes (BKS p.37). CCR runs its
-angles independently for the same reason, and an agent that watched the code being written owes it
-nothing. **Ignoring it:** One reader with one frame, finding one kind of defect.
+angles independently for the same reason. A fresh agent matters most when this session wrote the
+code: one that never watched it being written owes it nothing. **Ignoring it:** One reader with one frame, finding one kind of defect.
 
 ### R16 — Verify before you report
-**Says:** Every candidate passes a fresh verifier and becomes CONFIRMED, PLAUSIBLE or REFUTED, with
+**Says:** Every candidate passes a verify step, separate from finding it, and becomes CONFIRMED, PLAUSIBLE or REFUTED, with
 the line quoted. **Why:** A fabricated vulnerability produces an invalid patch, and the human ends up
 untangling AI noise (ACR p.23–24). A finding is a claim, its evidence and a confidence level, and
 low confidence stays visible instead of being smoothed over (ACR p.19). CCR's verify pass exists

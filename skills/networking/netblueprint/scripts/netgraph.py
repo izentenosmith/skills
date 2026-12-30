@@ -24,7 +24,10 @@ The contract is topology-modeling.md, next to the skill that ships this. Compute
   `attrs.shared_fate` group contracted to one node: an HA pair that fails together counts once. A pair
   below --min-connectivity names the nodes and edges whose loss alone disconnects it. An element with
   `attrs.managed_ha: true` (a VNet's implicit router, a subnet attachment, a zone-redundant managed
-  gateway) is platform-redundant: never cut, never a finding — unless its evidence is `inferred:`;
+  gateway) is platform-redundant: never cut, never a finding — unless its evidence is `inferred:`.
+  A pair is measured on the paths its packets take: where a subnet's `route` edge covers the far end, the
+  subnet's way around the next hop is dropped for that pair (steering()). Units that only share a
+  configuration (`attrs.shared_config`) stay separate nodes, and the shared risk is a finding of its own;
 - **betweenness** (Brandes, G6), the degree distribution and hub concentration, and **robustness curves**
   (G9): the largest-component fraction as 0–50% of nodes are removed at random (seeded, averaged over
   --runs) or by attack (highest degree / highest betweenness first, ranked once on the intact graph);
@@ -33,7 +36,8 @@ The contract is topology-modeling.md, next to the skill that ships this. Compute
 - **flows** (§11, §14): management ports allowed from the internet and not shadowed by an earlier deny
   (strictly lower priority), any-source allows, and zone pairs that allow traffic with no deny behind it;
 - **diagrams** (diagram-conventions.md §7): the canonical file and page names, the legend, every non-`deco-`
-  cell ID a model ID, every network labelled with its CIDR, every critical-pair endpoint and zone drawn.
+  cell ID a model ID, every node and zone drawn, every network labelled with its CIDR, every line and arrow
+  joining the ends the model gives it, every allow flow an arrow, every zone's default-deny badge.
 
 A finding that rests only on elements whose evidence is `inferred: …` is never ✅ decidable: it is ⚠️ proxy.
 Stdlib only, no model calls. Exit status: 0 done · 1 schema errors or diagram problems · 2 usage.
@@ -103,6 +107,14 @@ def _missing(el, field):
     return el.get(field) is None or el.get(field) == ""
 
 
+def _net(cidr):
+    """The CIDR parsed, or None when it isn't one (a service tag, junk)."""
+    try:
+        return ipaddress.ip_network(cidr, strict=False) if isinstance(cidr, str) else None
+    except ValueError:
+        return None
+
+
 def parse_ports(spec):
     """'443' | '1024-65535' | '22,3389' | '*' → [(lo, hi), …]. ValueError on anything else."""
     spec = str(spec).strip()
@@ -170,6 +182,13 @@ def validate(t):
         errs += [f"{where}: {end} names unknown node '{e[end]}'" for end in ("a", "b") if e[end] not in node_ids]
         if e["kind"] not in EDGE_KINDS:
             errs.append(f"{where}: unknown kind '{e['kind']}' (one of {', '.join(EDGE_KINDS)})")
+        if e["kind"] == "route":
+            attrs = e.get("attrs") or {}
+            prefix, direct = attrs.get("prefix"), attrs.get("direct") or []
+            if prefix and (not isinstance(prefix, str) or "/" in prefix and not _net(prefix)):
+                errs.append(f"{where}: unparseable attrs.prefix '{prefix}'")
+            if not isinstance(direct, list) or not all(_net(d) for d in direct):
+                errs.append(f"{where}: attrs.direct must be a list of CIDRs")
     for where, n in ok["networks"]:
         try:
             ipaddress.ip_network(str(n["cidr"]), strict=False)
@@ -553,12 +572,89 @@ def finding(fid, obj, severity, theory, elements, summary, confidence=None):
             "evidence": "; ".join(evidence), "summary": summary}
 
 
+def unsteered_routes(t):
+    """`route` edges out of a network with no attrs.prefix: they say nothing about what they steer, so their
+    pairs are measured with every path open and the next hop can be a single point nobody sees."""
+    networks = {n["id"] for n in _items(t, "networks")}
+    return [e["id"] for e in t["edges"] if e["kind"] == "route" and e["a"] in networks
+            and not (e.get("attrs") or {}).get("prefix")]
+
+
+def steering(t, nodes, S, T):
+    """What a critical pair S–T loses to its route tables: (edges to drop, route edges it takes, next hops).
+
+    A `route` edge a → b replaces, for the destinations in attrs.prefix, the way out of network `a` that the
+    platform gives it: a subnet's attachment to its VNet, or a VNet's peerings. It applies when the prefix
+    covers the whole far end and no more specific route wins: the VNet's own range, a directly peered VNet's,
+    or a prefix in attrs.direct. The longest matching prefix decides; equal ones are parallel next hops.
+    Traffic arriving from the internet is answered to whatever published it, so only pairs that start inside
+    are steered by a default route."""
+    cidr = {n["id"]: _net(n["cidr"]) for n in _items(t, "networks")}
+    around, attached, peers = (collections.defaultdict(list) for _ in range(3))
+    for e in t["edges"]:
+        for v, w in ((e["a"], e["b"]), (e["b"], e["a"])):
+            vnet, to_vnet = nodes[v]["kind"] == "vnet", nodes[w]["kind"] == "vnet"
+            if e["kind"] == "peering":
+                peers[v].append(w)
+            if e["kind"] == "l3-adjacency" and w in cidr:
+                attached[v].append(w)
+            if e["kind"] == ("peering" if vnet else "l3-adjacency") and (vnet or to_vnet):
+                around[v].append(e["id"])
+    routes = collections.defaultdict(list)
+    for e in t["edges"]:
+        prefix = _net((e.get("attrs") or {}).get("prefix"))
+        if e["kind"] == "route" and e["a"] in cidr and prefix:
+            routes[e["a"]].append((prefix, e))
+
+    def ranges(v):
+        """A node's address range: its own, else its subnet's, else its VNet's; None when it has none."""
+        if v in cidr or nodes[v]["kind"] == "internet":
+            return [cidr.get(v)]
+        near = [w for w in attached[v] if nodes[w]["kind"] != "vnet"] or attached[v]
+        return [cidr[w] for w in near] or [None]
+
+    def covers(prefix, r):
+        return prefix.prefixlen == 0 if r is None else r.version == prefix.version and r.subnet_of(prefix)
+
+    drop, taken, hops = set(), set(), set()
+    # the networks whose next hops are worth naming: the ends' own, and a gateway's when the pair needs one
+    gateways = {v for v, n in nodes.items() if n["kind"] == "gateway"}
+    without = [(e["id"], e["a"], e["b"]) for e in t["edges"] if not gateways & {e["a"], e["b"]}]
+    via = S | T | (set() if _reaches(_adjacency(nodes, without), S, T) else gateways)
+    on_path = via | {w for v in via if nodes[v]["kind"] != "vnet" for w in attached[v]}
+    for a, rs in routes.items():
+        vnets = [a] if nodes[a]["kind"] == "vnet" else [w for w in attached[a] if nodes[w]["kind"] == "vnet"]
+        system = [cidr[v] for vn in vnets for v in [vn, *peers[vn]] if cidr.get(v)]
+        kept = set()
+        for far in (S, T):
+            to = [r for v in far for r in ranges(v)]
+            match = [(p, e) for p, e in rs if all(covers(p, r) for r in to)
+                     and (nodes[e["b"]]["kind"] != "internet" or to == [None])]
+            if a in far or not match or far is S and all(nodes[v]["kind"] == "internet" for v in far):
+                continue
+            best = max(p.prefixlen for p, _ in match)
+            won = [(p, e) for p, e in match if p.prefixlen == best]
+            direct = [_net(d) for _, e in won for d in (e.get("attrs") or {}).get("direct") or []]
+            if any(p.prefixlen > best and r is not None and covers(p, r) for p in system + direct for r in to):
+                continue
+            kept |= {e["id"] for _, e in won}
+        if kept:
+            taken |= kept
+            drop |= set(around[a]) | {e["id"] for _, e in rs if e["id"] not in kept}
+            hops |= {e["b"] for _, e in rs if e["id"] in kept and a in on_path}
+    return drop, taken, sorted(hops)
+
+
 def resilience(t, nodes, edges, min_k):
     """Connectivity per critical pair on the shared-fate-contracted graph, and the SPOF / bridge findings."""
     rep, groups = shared_fate_reps(nodes.values()), collections.defaultdict(list)
     for v, g in rep.items():
         groups[g].append(v)
-    cnodes, cedges = contract(list(nodes), edges, rep)
+    config = {n["id"]: f"shared-config:{n['attrs']['shared_config']}" for n in nodes.values()
+              if isinstance(n.get("attrs"), dict) and n["attrs"].get("shared_config") and n["id"] not in rep}
+    config_groups = collections.defaultdict(list)
+    for v, g in config.items():
+        config_groups[g].append(v)
     # a shared-fate group is managed only when every member is
     managed_nodes = {v for v in nodes if v not in rep and managed_ha(nodes[v])} | \
         {g for g, members in groups.items() if all(managed_ha(nodes[m]) for m in members)}
@@ -573,25 +669,32 @@ def resilience(t, nodes, edges, min_k):
         return {rep.get(v, v) for v in ([x] if x in nodes else in_zone[x])}
 
     pairs, spof, cut_edges, out = [], collections.defaultdict(list), collections.defaultdict(list), []
+    steered, config_risk = [], collections.defaultdict(list)
     for cp in _items(t, "critical_pairs"):
         S, T = resolve(cp["from"]), resolve(cp["to"])
         label = f"{cp['from']} → {cp['to']}"
-        k_node, k_edge = connectivity(cnodes, cedges, S, T, managed_nodes, managed_edges)
+        ends = [set([x] if x in nodes else in_zone[x]) for x in (cp["from"], cp["to"])]
+        drop, route_edges, hops = steering(t, nodes, *ends)
+        fixed = managed_edges | route_edges          # a route entry is not a link that fails; its next hop is
+        if hops:
+            steered.append({"from": cp["from"], "to": cp["to"], "through": hops})
+        taken = [e for e in edges if e[0] not in drop]
+        cnodes, cedges = contract(list(nodes), taken, rep)
+        k_node, k_edge = connectivity(cnodes, cedges, S, T, managed_nodes, fixed)
         uncuttable = k_node >= INF
         k_node, k_edge = (floor if k >= INF else k for k in (k_node, k_edge))
         # with managed-HA elements uncuttable, edge connectivity can fall below node connectivity
-        sep_nodes, sep_edges = separators(cnodes, cedges, S, T, managed_nodes, managed_edges) \
+        sep_nodes, sep_edges = separators(cnodes, cedges, S, T, managed_nodes, fixed) \
             if 1 in (k_node, k_edge) else ([], [])
         sep_nodes, sep_edges = (sep_nodes if k_node == 1 else []), (sep_edges if k_edge == 1 else [])
         pairs.append({"from": cp["from"], "to": cp["to"], "why": cp.get("why", ""), "node_connectivity": k_node,
                       "edge_connectivity": k_edge, "uncuttable": uncuttable,
-                      "cut_set": min_cut(cnodes, cedges, S, T, managed_nodes, managed_edges),
+                      "cut_set": min_cut(cnodes, cedges, S, T, managed_nodes, fixed),
                       "single_points": sep_nodes, "bridges": sep_edges})
-        ends = [nodes[v] for v in sorted({v for x in (cp["from"], cp["to"])
-                                           for v in ([x] if x in nodes else in_zone[x])})]
+        end_nodes = [nodes[v] for v in sorted(ends[0] | ends[1])]
         if k_node == 0:
             out.append(finding(f"NG-CUT-{_slug(cp['from'])}-{_slug(cp['to'])}", f"critical pair {label}", "High",
-                               "cut", ends, f"No path joins {label} in the model ({cp.get('why') or 'critical pair'}): "
+                               "cut", end_nodes, f"No path joins {label} in the model ({cp.get('why') or 'critical pair'}): "
                                "either the evidence is missing a link or the service has none.", confidence="proxy"))
         elif 1 in (k_node, k_edge):
             for v in sep_nodes if min_k > 1 else []:
@@ -600,8 +703,20 @@ def resilience(t, nodes, edges, min_k):
                 cut_edges[e].append(label)
         elif min(k_node, k_edge) < min_k:
             out.append(finding(f"NG-CONN-{_slug(cp['from'])}-{_slug(cp['to'])}", f"critical pair {label}", "Medium",
-                               "conn", ends, f"{label} has node connectivity {k_node} and edge connectivity "
+                               "conn", end_nodes, f"{label} has node connectivity {k_node} and edge connectivity "
                                f"{k_edge}, below the target of {min_k}."))
+        S2, T2 = ({config.get(v, rep.get(v, v)) for v in end} for end in ends)
+        if config and k_node > 1 and not S2 & T2:
+            g_nodes, g_edges = contract(list(nodes), taken, {**rep, **config})
+            for v in separators(g_nodes, g_edges, S2, T2, managed_nodes, fixed)[0]:
+                if v in config_groups:
+                    config_risk[v].append(label)
+    for g, labels in sorted(config_risk.items()):
+        name, members = g.split(":", 1)[1], config_groups[g]
+        out.append(finding(f"NG-CONFIG-{_slug(name)}", f"shared-config group {name} ({', '.join(members)})", "Medium",
+                           "cut", [nodes[m] for m in members], f"{', '.join(members)} survive a unit failure, but "
+                           f"take one configuration: a bad change or a sync fault on all of them disconnects "
+                           f"{', '.join(labels)}."))
     for v, labels in sorted(spof.items()):
         members = groups.get(v, [v])
         if v in groups:
@@ -618,7 +733,8 @@ def resilience(t, nodes, edges, min_k):
         out.append(finding(f"NG-BRIDGE-{_slug(e)}", f"{e} ({el['a']} — {el['b']}, {el['kind']})", "High", "bridge",
                            [el], f"{e} is a bridge: losing it disconnects {', '.join(labels)} "
                            f"(edge connectivity 1 < {min_k}); no parallel link backs it up."))
-    return pairs, {g.split(":", 1)[1]: m for g, m in groups.items()}, out
+    named = lambda gs: {g.split(":", 1)[1]: m for g, m in gs.items()}
+    return pairs, steered, named(groups), named(config_groups), out
 
 
 def classify(net):
@@ -762,9 +878,10 @@ def analyze(topology, *, seed=0, runs=20, min_connectivity=2):
                                  managed_nodes={v for v, n in nodes.items() if managed_ha(n)},
                                  managed_edges={e["id"] for e in t["edges"] if managed_ha(e)}))
     component_of = {v: i for i, comp in enumerate(components(ids, edges)) for v in comp}
-    pairs, shared_fate, findings = resilience(t, nodes, edges, min_connectivity)
-    metrics["shared_fate"] = shared_fate
+    pairs, metrics["steered"], metrics["shared_fate"], metrics["shared_config"], findings = \
+        resilience(t, nodes, edges, min_connectivity)
     metrics["critical_pairs"] = pairs
+    metrics["unsteered_routes"] = unsteered_routes(t)
     metrics["addresses"], more = address_checks(t, nodes, component_of)
     findings += more
     metrics["flows"], more = flow_checks(t, nodes)
@@ -796,7 +913,14 @@ def render_md(result):
            f"- **Highest betweenness (G6):** " + (", ".join(f"{v} {b}" for v, b in list(m['betweenness'].items())[:5])
                                                   or "none"),
            f"- **Shared-fate groups:** " + ("; ".join(f"{g} ({', '.join(ms)})" for g, ms in m["shared_fate"].items())
-                                            or "none"), "", "## Critical pairs (G5)", ""]
+                                            or "none"),
+           f"- **Shared-config groups:** " + ("; ".join(f"{g} ({', '.join(ms)})" for g, ms in m["shared_config"].items())
+                                              or "none"),
+           f"- **Steered by route tables (paths around the next hop not counted):** " +
+           ("; ".join(f"{p['from']} → {p['to']} through {', '.join(p['through'])}" for p in m["steered"]) or "none"),
+           f"- **Routes without `attrs.prefix` (steering unknown; connectivity may be overstated):** " +
+           (", ".join(m["unsteered_routes"]) or "none"),
+           "", "## Critical pairs (G5)", ""]
     if m["critical_pairs"]:
         out += ["| Pair | Why | Node conn. | Edge conn. | Minimum cut | Single points | Bridges |",
                 "|---|---|---|---|---|---|---|"]
@@ -850,7 +974,8 @@ def check_diagrams(paths, topology=None):
     """Problems with a set of .drawio views, in the order a reader would fix them; [] when they pass.
 
     Without a model, only the files, pages and legend are checked. With one, every non-decorative cell ID
-    must be a model ID, every network labelled with its CIDR, every critical-pair endpoint and zone drawn."""
+    must be a model ID, every node and zone drawn, every network labelled with its CIDR, every line and arrow
+    joined to the ends the model gives it, every allow flow an arrow and every zone but the internet badged."""
     problems, by_name = [], {}
     for p in map(pathlib.Path, paths):
         name = p.name.casefold()
@@ -861,7 +986,8 @@ def check_diagrams(paths, topology=None):
         else:
             by_name[name] = p
     required = ["logical-topology.drawio", "segmentation.drawio"]
-    if topology and any(e.get("kind") == "l2-link" for e in topology.get("edges") or []):
+    if topology and any(e.get("kind") == "l2-link" and not _inferred(e.get("evidence"))
+                        for e in topology.get("edges") or []):
         required.append("physical-topology.drawio")      # on-prem L2 evidence exists, so the physical view is owed
     missing = [r for r in required if r not in by_name]
     if missing:
@@ -869,7 +995,8 @@ def check_diagrams(paths, topology=None):
 
     ids = model_ids(topology) if topology else None
     cidrs = {n["id"]: n["cidr"] for n in (topology or {}).get("networks") or []}
-    node_ids = {n["id"] for n in (topology or {}).get("nodes") or []}
+    model_edges = {e["id"]: e for e in (topology or {}).get("edges") or []}
+    drawn = {}
     for name in (n for n in VIEWS if n in by_name):
         path = by_name[name]
         try:
@@ -894,6 +1021,7 @@ def check_diagrams(paths, topology=None):
             problems.append(f"{path.name}: page {VIEWS[name]!r} needs a visible legend naming 'Network diagram conventions'")
         if ids is None:
             continue
+        drawn[name] = set(labels)
         edge_ids = {c.attrib.get("id") for c in cells if c.attrib.get("edge") == "1"}
         for c in cells:
             cid, parent = c.attrib.get("id", ""), c.attrib.get("parent")
@@ -901,20 +1029,61 @@ def check_diagrams(paths, topology=None):
                 continue
             if cid not in ids:
                 problems.append(f"{path.name}: cell {cid!r} is not a topology.json id (prefix decorative cells 'deco-')")
+        lines = {c.attrib["id"]: c for c in cells if c.attrib.get("edge") == "1" and c.attrib.get("id")
+                 and not c.attrib["id"].startswith("deco-") and c.attrib.get("parent") not in edge_ids}
+        above = {c.attrib.get("id"): c.attrib.get("parent") for c in cells}
+
+        def inside(cid, target):
+            seen = set()
+            while cid and cid not in seen:
+                if cid == target:
+                    return True
+                seen.add(cid)
+                cid = above.get(cid)
+            return False
+
+        def joins(c, a, b):
+            return all(v == ANY or inside(c.attrib.get(end), v) for end, v in (("source", a), ("target", b)))
+
+        if name != "segmentation.drawio":
+            for cid, c in lines.items():
+                e = model_edges.get(cid)
+                if e and not (joins(c, e["a"], e["b"]) or joins(c, e["b"], e["a"])):
+                    problems.append(f"{path.name}: line {cid!r} must join {e['a']!r} and {e['b']!r}")
         if name == "logical-topology.drawio":
             for nid, cidr in cidrs.items():
                 if nid not in labels:
                     problems.append(f"{path.name}: network {nid!r} is not drawn")
                 elif not any(_same_net(f, cidr) for f in re.findall(r"[0-9A-Fa-f:.]+/\d{1,3}", labels[nid])):
                     problems.append(f"{path.name}: network {nid!r} must be labelled with its CIDR {cidr}")
-            for pair in topology.get("critical_pairs") or []:
-                for end in (pair.get("from"), pair.get("to")):
-                    if end in node_ids and end not in labels:
-                        problems.append(f"{path.name}: critical-pair endpoint {end!r} is not drawn")
         if name == "segmentation.drawio":
             for z in topology.get("zones") or []:
                 if z["id"] not in labels:
                     problems.append(f"{path.name}: zone {z['id']!r} is not drawn")
+                elif z["id"] != INTERNET and not any("deny" in v.casefold() and i not in edge_ids and inside(i, z["id"])
+                                                     for i, v in labels.items()):
+                    problems.append(f"{path.name}: zone {z['id']!r} has no default-deny badge "
+                                    f"('deco-deny-{z['id']}', inside the zone)")
+            allows = [f for f in topology.get("flows") or [] if f["action"] == "allow"]
+            arrows = {f["id"]: f for f in allows}
+            groups = {f"flowgrp-{f['from_zone']}-{f['to_zone']}".replace(ANY, "any"): f for f in allows}
+            for cid, c in lines.items():
+                f = arrows.get(cid) or groups.get(cid.replace(ANY, "any"))
+                if f is None:
+                    problems.append(f"{path.name}: arrow {cid!r} is not an allow flow (a default deny is a badge; "
+                                    "prefix any other line 'deco-')")
+                elif not joins(c, f["from_zone"], f["to_zone"]):
+                    problems.append(f"{path.name}: arrow {cid!r} must go from zone {f['from_zone']!r} to {f['to_zone']!r}")
+            have = {cid.replace(ANY, "any") for cid in lines}
+            for f in allows:
+                if f["id"] not in lines and f"flowgrp-{f['from_zone']}-{f['to_zone']}".replace(ANY, "any") not in have:
+                    problems.append(f"{path.name}: allow flow {f['id']!r} has no arrow")
+    if topology and "logical-topology.drawio" in drawn:
+        for n in topology["nodes"]:
+            on = drawn["logical-topology.drawio"] | (drawn.get("physical-topology.drawio", set())
+                                                     if n["kind"] == "switch" else set())
+            if n["id"] not in on and n["id"] not in cidrs:
+                problems.append(f"logical-topology.drawio: node {n['id']!r} is not drawn")
     return problems
 
 

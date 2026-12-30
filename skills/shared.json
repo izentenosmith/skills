@@ -1,10 +1,10 @@
 {
  "_why": {
   "_": "Why each source is copied rather than pointed at. A pointer into another skill folder would resolve in this repo and in the plugin install, which ships all of skills/, but `npx skills add izentenosmith/skills --skill <name>` and a hand copy install one skill folder alone, and the installer drops any symlink that leaves it. Every copy is read by its own skill (its SKILL.md, a script, or another copy beside it) and every consuming skill installs on its own, so every copy stays. Reviewed 2026-11-24: none could become a pointer.",
-  "skills/database/dbaudit/detection-signals.md": "dbquery's SKILL.md and scoring.md read it, and dbquery installs without dbaudit.",
-  "skills/database/dbaudit/er-modeling.md": "Six database skills read it from SKILL.md and from their theory.md copy; each installs alone.",
+  "skills/database/dbaudit/detection-signals.md": "dbquery greps SQL text with it (Step 3) and installs without dbaudit.",
+  "skills/database/dbaudit/er-modeling.md": "dbdesign models with it and dbdiagram recovers and translates models with it; each installs without dbaudit.",
   "skills/database/dbaudit/scoring.md": "dbquery scores on the same rubric and installs without dbaudit.",
-  "skills/database/dbaudit/theory.md": "The relational-theory reference six database skills cite; each installs alone.",
+  "skills/database/dbaudit/theory.md": "dbarchitect, dbdesign and dbquery cite its sections; each installs without dbaudit.",
   "skills/database/dbdesign/physical-design.md": "dbbuild and dbpropose read it and install without dbdesign.",
   "skills/networking/netaudit/graph-theory.md": "netdesign reads it, and the theory.md and topology-modeling.md copies link it in netblueprint and netpropose; each installs alone.",
   "skills/networking/netaudit/scripts/netgraph.py": "A script each networking skill runs from its own scripts/ folder; a single-skill install has no sibling folder to run it from.",
@@ -24,22 +24,15 @@
   "skills/database/dbquery/detection-signals.md"
  ],
  "skills/database/dbaudit/er-modeling.md": [
-  "skills/database/dbarchitect/er-modeling.md",
-  "skills/database/dbbuild/er-modeling.md",
   "skills/database/dbdesign/er-modeling.md",
-  "skills/database/dbdiagram/er-modeling.md",
-  "skills/database/dbpropose/er-modeling.md",
-  "skills/database/dbquery/er-modeling.md"
+  "skills/database/dbdiagram/er-modeling.md"
  ],
  "skills/database/dbaudit/scoring.md": [
   "skills/database/dbquery/scoring.md"
  ],
  "skills/database/dbaudit/theory.md": [
   "skills/database/dbarchitect/theory.md",
-  "skills/database/dbbuild/theory.md",
   "skills/database/dbdesign/theory.md",
-  "skills/database/dbdiagram/theory.md",
-  "skills/database/dbpropose/theory.md",
   "skills/database/dbquery/theory.md"
  ],
  "skills/database/dbdesign/physical-design.md": [

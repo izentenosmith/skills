@@ -235,6 +235,114 @@ class ManagedHA(unittest.TestCase):
         self.assertIn("managed_ha must be true or false", "\n".join(NG.validate(t)))
 
 
+def steered(nvas=("nva-a",), prefix="0.0.0.0/0", to="onprem", start="snet-app", **attrs):
+    """snet-app — vnet-spoke — vnet-hub — (snet-nva with the NVAs, snet-gw with vgw — onprem). Everything but
+    the NVAs is platform-managed, so only they can be cut. snet-app has one route to each NVA."""
+    nodes = [node("internet", "internet"), node("onprem", "onprem"), node("agw", "lb", managed_ha=True),
+             node("vgw", "gateway", managed_ha=True), node("vnet-hub", "vnet", managed_ha=True),
+             node("vnet-spoke", "vnet", managed_ha=True), node("snet-app", "subnet"),
+             node("snet-nva", "subnet", managed_ha=True), node("snet-gw", "subnet", managed_ha=True),
+             node("snet-tools", "subnet")] + [node(n, "firewall", **attrs) for n in nvas]
+    links = [("snet-app", "vnet-spoke", "l3-adjacency"), ("snet-nva", "vnet-hub", "l3-adjacency"),
+             ("snet-gw", "vnet-hub", "l3-adjacency"), ("snet-tools", "vnet-hub", "l3-adjacency"),
+             ("vgw", "snet-gw", "l3-adjacency"), ("vnet-hub", "vnet-spoke", "peering"), ("vgw", "onprem", "vpn"),
+             ("internet", "agw", "l3-adjacency"), ("agw", "vnet-spoke", "l3-adjacency")]
+    edges = [edge(f"{a}--{b}", a, b, k) for a, b, k in links + [(n, "snet-nva", "l3-adjacency") for n in nvas]]
+    for e in edges:
+        e["attrs"]["managed_ha"] = True
+    for n in nvas if prefix else ():
+        edges.append(edge(f"rt-{n}", "snet-app", n, "route") | {"attrs": {"prefix": prefix}})
+    nets = [{"id": i, "cidr": c, "evidence": "net.tf:1"} for i, c in (
+        ("vnet-hub", "10.0.0.0/16"), ("vnet-spoke", "10.1.0.0/16"))]
+    nets += [{"id": i, "cidr": c, "parent": p, "evidence": "net.tf:1"} for i, c, p in (
+        ("snet-app", "10.1.1.0/24", "vnet-spoke"), ("snet-nva", "10.0.1.0/24", "vnet-hub"),
+        ("snet-gw", "10.0.2.0/24", "vnet-hub"), ("snet-tools", "10.0.3.0/24", "vnet-hub"))]
+    return topo(nodes, edges, networks=nets, critical_pairs=[{"from": start, "to": to, "why": "orders"}])
+
+
+class Steering(unittest.TestCase):
+    def pair(self, t):
+        r = NG.analyze(t)
+        self.assertEqual(r["errors"], [])
+        p = r["metrics"]["critical_pairs"][0]
+        return p["node_connectivity"], ids(r), r["metrics"]["steered"]
+
+    def test_without_a_route_the_peering_path_counts(self):
+        self.assertEqual(self.pair(steered(prefix=None)), (2, [], []))
+
+    def test_a_single_nva_is_a_spof_although_the_peering_goes_around_it(self):
+        self.assertEqual(self.pair(steered()),
+                         (1, ["NG-SPOF-nva-a"], [{"from": "snet-app", "to": "onprem", "through": ["nva-a"]}]))
+
+    def test_the_pair_reads_the_same_from_the_other_end(self):
+        self.assertEqual(self.pair(steered(start="onprem", to="snet-app"))[:2], (1, ["NG-SPOF-nva-a"]))
+
+    def test_two_nvas_on_one_prefix_are_two_paths(self):
+        t = steered(("nva-a", "nva-b"))
+        self.assertEqual(self.pair(t)[:2], (2, []))
+        self.assertEqual(NG.analyze(t)["metrics"]["critical_pairs"][0]["cut_set"], ["nva-a", "nva-b"])
+
+    def test_the_longest_prefix_takes_all_the_traffic(self):
+        t = steered(("nva-a", "nva-b"))
+        next(n for n in t["nodes"] if n["id"] == "onprem")["kind"] = "lan"
+        t["networks"].append({"id": "onprem", "cidr": "192.168.0.0/16", "evidence": "x:1"})
+        t["edges"][-1]["attrs"]["prefix"] = "192.168.0.0/16"
+        self.assertEqual(self.pair(t)[:2], (1, ["NG-SPOF-nva-b"]))
+
+    def test_a_default_route_leaves_a_peered_vnet_direct_and_its_own_prefix_does_not(self):
+        self.assertEqual(self.pair(steered(to="snet-tools")), (2, [], []))
+        self.assertEqual(self.pair(steered(to="snet-tools", prefix="10.0.0.0/16"))[:2], (1, ["NG-SPOF-nva-a"]))
+
+    def test_a_propagated_route_listed_as_direct_beats_the_default(self):
+        t = steered()
+        next(n for n in t["nodes"] if n["id"] == "onprem")["kind"] = "lan"
+        t["networks"].append({"id": "onprem", "cidr": "192.168.0.0/16", "evidence": "x:1"})
+        self.assertEqual(self.pair(t)[0], 1)
+        t["edges"][-1]["attrs"]["direct"] = ["192.168.0.0/16"]
+        self.assertEqual(self.pair(t), (2, [], []))
+
+    def test_a_gateway_subnet_route_steers_what_arrives_from_on_prem(self):
+        t = steered(start="onprem", to="snet-app", prefix="10.1.0.0/16")
+        t["edges"][-1]["a"] = "snet-gw"
+        self.assertEqual(self.pair(t)[:2], (1, ["NG-SPOF-nva-a"]))
+
+    def test_a_default_route_does_not_steer_what_a_proxy_publishes(self):
+        self.assertEqual(self.pair(steered(start="internet", to="snet-app")), (2, [], []))
+        self.assertEqual(self.pair(steered(to="internet"))[:2], (1, ["NG-SPOF-nva-a"]))
+
+    def test_a_route_without_a_prefix_is_listed_not_refused(self):
+        t = steered()
+        t["edges"][-1]["attrs"] = {}
+        self.assertEqual(NG.validate(t), [])
+        result = NG.analyze(t)
+        self.assertEqual(result["metrics"]["unsteered_routes"], ["rt-nva-a"])
+        self.assertIn("connectivity may be overstated):** rt-nva-a", NG.render_md(result))
+
+    def test_a_route_prefix_must_parse(self):
+        t = steered()
+        t["edges"][-1]["attrs"] = {"prefix": "10.0.0.0/99", "direct": "10.0.0.0/8"}
+        errs = "\n".join(NG.validate(t))
+        self.assertIn("unparseable attrs.prefix", errs)
+        self.assertIn("attrs.direct must be a list", errs)
+
+
+class SharedConfig(unittest.TestCase):
+    def test_an_ha_pair_survives_a_unit_but_shows_its_shared_configuration(self):
+        r = NG.analyze(steered(("nva-a", "nva-b"), shared_config="fw"))
+        self.assertEqual([(f["id"], f["severity"]) for f in r["findings"]], [("NG-CONFIG-fw", "Medium")])
+        self.assertEqual(r["metrics"]["critical_pairs"][0]["node_connectivity"], 2)
+        self.assertEqual(r["metrics"]["shared_config"], {"fw": ["nva-a", "nva-b"]})
+
+    def test_a_single_box_and_a_shared_host_stay_spofs(self):
+        self.assertEqual(ids(NG.analyze(steered(shared_config="fw"))), ["NG-SPOF-nva-a"])
+        self.assertEqual(ids(NG.analyze(steered(("nva-a", "nva-b"), shared_fate="host-1", shared_config="fw"))),
+                         ["NG-SPOF-host-1"])
+
+    def test_a_pair_that_nothing_depends_on_is_not_reported(self):
+        t = steered(("nva-a", "nva-b"), prefix=None, shared_config="fw")
+        self.assertEqual(NG.analyze(t)["findings"], [])
+
+
 def two_spokes(peered):
     nodes = [node("hub", "vnet"), node("spoke-a", "vnet"), node("spoke-b", "vnet")]
     edges = [edge("p-a", "hub", "spoke-a", "peering")] + ([edge("p-b", "hub", "spoke-b", "peering")] if peered else [])
@@ -410,6 +518,69 @@ class Validate(unittest.TestCase):
                     self.assertEqual((r["metrics"], r["findings"]), ({}, []))
 
 
+class Diagrams(unittest.TestCase):
+    """users (corp) → fw → internet: one node, line, arrow or badge broken at a time."""
+    cell = staticmethod(lambda id, parent="1", value="", **a: '<mxCell id="%s" parent="%s" value="%s" %s/>' % (
+        id, parent, value, " ".join(f'{k}="{v}"' for k, v in ({"vertex": "1"} | a).items())))
+    line = staticmethod(lambda id, a, b: f'<mxCell id="{id}" parent="1" edge="1" source="{a}" target="{b}"/>')
+
+    def problems(self, old="", new="", view="segmentation"):
+        t = topo([node("internet", "internet", zone="internet"), node("fw", "firewall", zone="dmz"),
+                  node("users", "lan", zone="corp")], [edge("e-isp", "internet", "fw"), edge("e-lan", "fw", "users")],
+                 networks=[{"id": "users", "cidr": "10.0.0.0/24", "evidence": "x:1"}],
+                 zones=[{"id": "internet", "trust": 0}, {"id": "dmz", "trust": 1}, {"id": "corp", "trust": 2}],
+                 flows=[flow("web", "corp", "internet", "443"), flow("dns", "corp", "dmz", "53", proto="udp"),
+                        flow("ntp", "corp", "dmz", "123", proto="udp"), flow("deny", "*", "corp", "*", "deny", 4096, "any")])
+        for e in t["edges"]:
+            e["kind"] = "l3-adjacency"
+        self.assertEqual(NG.validate(t), [])
+        legend = self.cell("deco-legend", value="Network diagram conventions")
+        pages = {
+            "logical-topology": ("Logical topology (L3)", self.cell("internet") + self.cell("fw") +
+                                 self.cell("users", value="users 10.0.0.0/24") + self.line("e-isp", "internet", "fw") +
+                                 self.line("e-lan", "users", "fw")),
+            "segmentation": ("Segmentation (zones and flows)", self.cell("internet") +
+                             self.cell("dmz", value="dmz, default: deny in") + self.cell("corp") +
+                             self.cell("users", "corp") + self.cell("deco-deny-corp", "corp", "default: deny in") +
+                             self.line("web", "users", "internet") + self.line("flowgrp-corp-dmz", "corp", "dmz") +
+                             self.line("deco-denied", "internet", "corp"))}
+        if old:
+            self.assertIn(old, pages[view][1])
+            pages[view] = (pages[view][0], pages[view][1].replace(old, new))
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, (title, cells) in pages.items():
+                pathlib.Path(tmp, f"{name}.drawio").write_text(
+                    f'<mxfile><diagram name="{title}"><mxGraphModel><root><mxCell id="0"/><mxCell id="1" parent="0"/>'
+                    f'{legend}{cells}</root></mxGraphModel></diagram></mxfile>')
+            return NG.check_diagrams(sorted(pathlib.Path(tmp).glob("*.drawio")), t)
+
+    def one(self, needle, *change):
+        found = self.problems(*change)
+        self.assertEqual(len(found), 1, found)
+        self.assertIn(needle, found[0])
+
+    def test_a_faithful_set_passes(self):
+        self.assertEqual(self.problems(), [])
+
+    def test_every_node_and_line_end(self):
+        self.one("node 'internet' is not drawn", self.cell("internet"), self.cell("deco-internet"), "logical-topology")
+        self.one("line 'e-isp' must join", self.line("e-isp", "internet", "fw"), self.line("e-isp", "internet", "users"),
+                 "logical-topology")
+
+    def test_every_arrow(self):
+        web, group = self.line("web", "users", "internet"), self.line("flowgrp-corp-dmz", "corp", "dmz")
+        self.one("arrow 'web' must go from zone 'corp'", web, self.line("web", "internet", "corp"))
+        self.one("allow flow 'web' has no arrow", web, "")
+        self.one("arrow 'flowgrp-corp-dmz' must go", group, self.line("flowgrp-corp-dmz", "dmz", "corp"))
+        self.one("arrow 'flowgrp-dmz-corp' is not an allow flow", web, web + self.line("flowgrp-dmz-corp", "dmz", "corp"))
+        self.one("arrow 'deny' is not an allow flow", web, web + self.line("deny", "internet", "corp"))
+
+    def test_every_deny_badge(self):
+        badge = self.cell("deco-deny-corp", "corp", "default: deny in")
+        self.one("zone 'corp' has no default-deny badge", badge, "")
+        self.one("zone 'corp' has no default-deny badge", badge, self.cell("deco-deny-corp", "1", "default: deny in"))
+
+
 class CLI(unittest.TestCase):
     def run_cli(self, *args):
         buf = io.StringIO()
@@ -436,6 +607,13 @@ class CLI(unittest.TestCase):
             self.assertEqual(self.run_cli("analyze", str(pathlib.Path(tmp, "missing.json")))[0], NG.EXIT_USAGE)
             self.assertEqual(self.run_cli("analyze", str(good), "--json", "--md")[0], NG.EXIT_USAGE)
             self.assertEqual(self.run_cli()[0], NG.EXIT_USAGE)
+
+    def test_physical_view_is_owed_only_for_recorded_links(self):
+        nodes = [node("a"), node("b")]
+        for evidence, owed in ((None, True), ("inferred: both sit in rack 4", False)):
+            with self.subTest(evidence=evidence):
+                missing = NG.check_diagrams([], topo(nodes, [edge("e1", "a", "b", evidence=evidence)]))[0]
+                self.assertEqual("physical-topology.drawio" in missing, owed)
 
     def test_diagrams_lists_every_problem(self):
         legend = '<mxCell id="deco-legend" value="Network diagram conventions" vertex="1" parent="1"/>'

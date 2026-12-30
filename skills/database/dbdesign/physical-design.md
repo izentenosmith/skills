@@ -1,13 +1,14 @@
 # Physical Design — PostgreSQL 18 Standard
 
-**Contents:** 1. Realize the model, don't re-invent it · 2. Keys & identity · 3. Naming conventions and schema layout · 4. Normalization targets · 5. Integrity by construction · 6. Data types (PostgreSQL 18) · 7. Indexing strategy (Winand, applied to PG) · 8. Collation & encoding · 9. Where logic lives · 10. Views, materialized views, partitioning, scale · 11. Access design · 12. Modeling checklist
+**Contents:** 1. Realize the model, don't re-invent it · 2. Keys & identity · 3. Naming conventions and schema layout · 4. Normalization targets · 5. Integrity by construction · 6. Data types (PostgreSQL 18) · 7. Indexing strategy (Winand, applied to PG) · 8. Collation & encoding · 9. Where logic lives · 10. Views, materialized views, partitioning, scale · 11. Access design · 12. Modeling checklist · 13. Other engines
 
 > How a modelled design becomes PostgreSQL 18 DDL: keys, naming, normalization targets, integrity,
 > arcs/subtypes/history in the engine, rules no constraint can hold, types, indexes, collation, where
 > logic lives, views and scale, access design. It realizes a model built with
-> [`er-modeling.md`](er-modeling.md) — it never replaces one. Every "rework"/"rebuild" verdict in
+> dbdesign's `er-modeling.md` — it never replaces one. Every "rework"/"rebuild" verdict in
 > dbpropose's `proposal.md` means "remodel with `er-modeling.md`, then bring it up to
-> this document." For another target engine, keep the model and translate these choices.
+> this document." For another target engine, keep the model and translate these choices with §13.
+> *er-modeling §…* and *theory §…* are sections of the references dbdesign carries.
 
 ## 1. Realize the model, don't re-invent it
 
@@ -17,7 +18,7 @@ decided there.
 
 ## 2. Keys & identity
 
-The UID criteria in [er-modeling §A1.5](er-modeling.md#a15-unique-identifiers-uid) — never null, unique, invariant, short,
+The UID criteria in er-modeling §A1.5 — never null, unique, invariant, short,
 numeric — are why the default is a surrogate key.
 
 - **Default to surrogate keys.** A short, stable, meaningless primary key decouples identity from
@@ -62,7 +63,7 @@ numeric — are why the default is a surrogate key.
 ## 4. Normalization targets
 
 - **3NF is the floor; BCNF the default** wherever the decomposition preserves every FD
-  ([er-modeling §A2.1](er-modeling.md#a21-normalization-applied-to-the-er-model); theory §3.1). Where
+  (er-modeling §A2.1; theory §3.1). Where
   BCNF would lose a dependency, either stay at 3NF with the redundancy controlled by a key, or decompose
   and enforce the lost FD explicitly (§5.3) — and record which.
 - **4NF/5NF**: an all-key table with three or more parents is checked for independent multi-valued facts
@@ -382,3 +383,45 @@ Designed from the access matrix in the requirements dossier and delivered with t
 | 17 | has an access design | owner/runtime role split; no `PUBLIC` grants; views or RLS for restricted data |
 | 18 | survived the phase hand-offs | every PK, `NN`/`U` mark and FK type in the DDL matches the TID and data dictionary; differences listed as decisions, not drift |
 | 19 | is safe under concurrency | every invariant mapped to a declared constraint, an atomic statement, a lock or `SERIALIZABLE` (§5.3) |
+
+## 13. Other engines
+
+The model, the keys and the rules don't change with the engine; the mechanism does. Read this table for any
+target but PostgreSQL. It covers current SQLite, SQL Server 2022, MySQL 8.4 with InnoDB, and Oracle 19c:
+check another version against its own manual.
+
+| Concern | SQLite | SQL Server | MySQL (InnoDB) | Oracle |
+|---|---|---|---|---|
+| Surrogate key | `INTEGER PRIMARY KEY` (the rowid) | `IDENTITY` | `AUTO_INCREMENT` | `GENERATED ALWAYS AS IDENTITY` |
+| `UNIQUE` over NULLs | many NULLs | **one** NULL; use a unique index `WHERE col IS NOT NULL` | many NULLs | all-NULL keys repeat; a composite key that is partly NULL must still differ |
+| Unique for some rows only (§5.3 tier 2) | partial index | filtered index | no partial index: unique index on an expression that is NULL for the other rows | unique function-based index, same device |
+| `CHECK` | no subquery; add `NOT NULL`, since NULL passes (true on all) | can call a function that reads other tables: don't (§5) | deterministic built-ins only; not on a column an FK action changes | no `SYSDATE` or other non-deterministic function |
+| Foreign key | **off until each connection runs `PRAGMA foreign_keys = ON`** | no `RESTRICT`: `NO ACTION` | table-level `FOREIGN KEY` only: an inline `REFERENCES` is parsed and **ignored**; no `SET DEFAULT` | `ON DELETE CASCADE` or `SET NULL`; to restrict, omit the clause; no `ON UPDATE` |
+| Index on the FK | add it | add it | created for you | add it |
+| Deferred check | FKs: `DEFERRABLE INITIALLY DEFERRED` | none | none | `DEFERRABLE` |
+| Types to watch | column types are affinities unless the table is `STRICT`; money as integer minor units; dates as ISO-8601 text with a `CHECK`; no boolean | `decimal`, `datetime2`/`datetimeoffset`, `bit` | `DECIMAL`, `utf8mb4` | `NUMBER(p,s)`; `''` is NULL; `DATE` carries a time |
+| DDL in a transaction | yes | yes, except `RESUMABLE` index builds | no: each DDL statement commits | no: each DDL statement commits |
+
+**No overlapping periods or bookings:** none of the four has an exclusion constraint. Use a trigger or a
+procedure that locks the parent row before it checks (§5.3 tier 4); on SQLite, which has one writer at a
+time, the trigger alone is enough.
+
+### SQLite rules
+
+- **Constraints go inline.** `ALTER TABLE` can't add a PK, FK or `UNIQUE` to an existing table; it adds or
+  drops a `CHECK` or `NOT NULL` only from 3.53.0 (April 2026; ask for the version the application links). So
+  write them, with their `ON DELETE` actions, in `CREATE TABLE`. Indexes follow the tables.
+- **A primary key that isn't `INTEGER PRIMARY KEY` accepts NULL** unless the column says `NOT NULL` or the
+  table is `STRICT` or `WITHOUT ROWID`. Say `NOT NULL`.
+- **Parents first,** even though SQLite accepts a `REFERENCES` to a table that doesn't exist yet: the script
+  then reads and ports in dependency order.
+- **`PRAGMA foreign_keys = ON;` comes first, outside any transaction** (inside one it is ignored), and the
+  design says the application must set it on every connection.
+- **Types.** Use `STRICT` tables (3.37+) when the design asks for type enforcement; otherwise say the types
+  are affinities.
+- **Wrap the DDL in one transaction.** There are no schemas, roles or `GRANT`s: access is file permissions
+  and, with SQLCipher, a key the application supplies at run time, never one in the script.
+- **Structural migrations rebuild the table:** `PRAGMA foreign_keys = OFF` (before the transaction), begin,
+  create the new table, copy, drop the old one, rename the new one, re-create its indexes, triggers and
+  views, `PRAGMA foreign_key_check`, commit, foreign keys back on. `ADD COLUMN` needs no rebuild when the
+  column has no `UNIQUE`, and a constant default if it is `NOT NULL`.

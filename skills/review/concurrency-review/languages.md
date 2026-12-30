@@ -55,7 +55,7 @@
 
 | Trap | Check |
 |---|---|
-| **The GIL myth.** The GIL makes single bytecodes atomic, not statements: `x += 1`, `d[k] = d.get(k, 0) + 1`, `if k not in d: d[k] = …` all race between threads | CK-2, CK-3 |
+| **The GIL myth.** The GIL makes single bytecodes atomic, not statements. `d[k] = d.get(k, 0) + 1`, `x = f(x)` and `if k not in d: d[k] = make()` all race between threads, because a call sits between the read and the write. A bare `x += 1` on an int has no switch point inside it on CPython 3.10+ with the GIL, so a stress run passes. Nothing guarantees that, and the fix is the same | CK-2, CK-3 |
 | The free-threaded build (PEP 703, `python3.13t` and later) removes the GIL; code relying on incidental GIL serialisation breaks further | CK-2, CK-4 |
 | The GIL and every `threading.Lock` are per process. Gunicorn/uWSGI workers, Celery workers and replicas each have their own module globals, caches and locks | CK-1, CK-21, CK-33 |
 | CPU-bound threads don't run in parallel under the GIL; "faster with threads" holds only for I/O | CK-37 |

@@ -82,11 +82,13 @@ translates.
 
 - [ ] **Locate the evidence**: IaC folders, config exports, policy manifests, IPAM exports, existing
   diagrams. If none exists, ask for it.
-- [ ] **Redact secrets before reading further.** Device configs and IaC carry passwords, type-7
-  keys, SNMP communities and pre-shared keys. Never copy a secret value into an output. Record the
-  *kind* of secret and where it is (`fw-a.conf:212, SNMPv2c community, default value`). The Security
-  signals in [detection-signals.md](detection-signals.md) find them; quote the line number, not the
-  line.
+- [ ] **Locate secrets before opening any file.** Device configs and IaC carry passwords, type-7
+  keys, SNMP communities and pre-shared keys. Run the secret signals in
+  [detection-signals.md](detection-signals.md) first: they print only `file:line` and the kind. Never
+  open a line they list. Opening the whole file would still load the value, so read a listed file
+  without those lines: `grep -n '' fw-a.conf | sed '212d;340d'`. Record the *kind* of secret and where
+  it is (`fw-a.conf:212, SNMPv2c community, default value`), and never copy a value into an output,
+  even one you came across anyway.
 - [ ] **Count objects per domain** (networks, flows/rules, routing adjacencies and routes, service
   nodes, critical pairs, managed devices). The counts weight the scores.
 - [ ] **Usage status** per network: in use / barely used / decommissioned / duplicate. This is usually

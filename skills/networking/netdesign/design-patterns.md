@@ -13,8 +13,10 @@
 - Each pattern below trades something. Name the trade in the design, so the reviewer can disagree with
   the trade rather than with the drawing.
 - Prefer the platform's native construct over a hand-built equivalent when it meets the requirement.
-  It is managed, patched and zone-redundant by default: Azure Firewall over a single NVA VM, a NAT
-  Gateway over SNAT on VMs.
+  It is managed and patched: Azure Firewall over a single NVA VM, a NAT Gateway over SNAT on VMs. Zone
+  redundancy depends on the product. A new Azure Firewall has it by default in a region with zones,
+  unless you pin it to one zone. A Standard NAT Gateway never has it: it is zonal, and
+  "no zone" by default. StandardV2 has it.
 
 ## 2. Topology patterns
 
@@ -47,7 +49,8 @@
 8. **IPv6.** A `/48` per site or region, a `/64` per subnet, no NAT66. Dual stack where the platform
    supports it.
 
-Every allocation carries `id`, `cidr`, `parent` and `purpose` in `networks[]`.
+Every allocation carries `id`, `cidr`, `purpose` and `attrs.platform` in `networks[]`, and `parent` unless
+it is top-level.
 
 ## 4. Segmentation design
 
@@ -96,9 +99,10 @@ Every allocation carries `id`, `cidr`, `parent` and `purpose` in `networks[]`.
   - two devices in different zones or racks;
   - two circuits from different carriers, or at least through different entries;
   - two tunnels to two gateways;
-  - zone-redundant SKUs for gateways, firewalls, NAT and load balancers.
-- **Model shared fate explicitly**: a config-synced HA pair, a single region, a single carrier. Then
-  decide whether each is accepted risk.
+  - zone-redundant SKUs for gateways, firewalls, NAT (StandardV2, or one Standard NAT Gateway and subnet
+    per zone) and load balancers.
+- **Model shared fate explicitly** (`shared_fate`: one host, zone, region or carrier) and shared
+  configuration (`shared_config`: a config-synced HA pair). Then decide whether each is accepted risk.
 - **Hubs are allowed. Unexamined hubs are not.** For every node with high betweenness (G6), state its
   redundancy, its blast radius, and what targeted removal of it does (G9).
 - **L2 domains stay small.** Routed access, MLAG/vPC instead of STP-blocked redundancy where possible,
@@ -112,7 +116,7 @@ Every allocation carries `id`, `cidr`, `parent` and `purpose` in `networks[]`.
 |---|---|
 | DNS | Two resolvers per site or hub (Azure DNS Private Resolver, Route 53 Resolver, Cloud DNS). Private zones linked to every consuming network. Conditional forwarding to and from on-prem. |
 | Private endpoints | One private endpoint per PaaS dependency in the consuming region. Its `privatelink` zone linked centrally. Public network access disabled. |
-| Egress / NAT | NAT Gateway or firewall SNAT with a stable set of public IPs sized for SNAT ports. No per-VM public IPs. |
+| Egress / NAT | NAT Gateway or firewall SNAT with a stable set of public IPs sized for SNAT ports. No per-VM public IPs. Give every Azure subnet that needs egress an explicit method: subnets in VNets created with API versions after 31 March 2026 are private by default, while older API versions, which a tool may pin, still allow default outbound access. Set the property either way. |
 | Load balancing | Zone-redundant. Health probes that test the application. Backends in at least two failure domains. |
 | Hybrid gateways | Active/active VPN, two ExpressRoute circuits or one circuit plus VPN, BGP everywhere. |
 | Remote access | Bastion or ZTNA for administrators, never public RDP/SSH. User VPN with full tunnel, or posture-checked split tunnel. |
@@ -122,7 +126,8 @@ Every allocation carries `id`, `cidr`, `parent` and `purpose` in `networks[]`.
 - Management protocols encrypted and authenticated only (SSH, HTTPS, SNMPv3 authPriv, NETCONF/SSH),
   with centralized AAA (§14).
 - Tunnels: IKEv2, AES-GCM, SHA-2, DH ≥ 14 or ECDH, PFS, certificates where feasible (§13).
-- Flow logs and device syslog to a central workspace. NTP everywhere. IDS/IPS or threat intelligence at
+- Flow logs (on Azure, VNet flow logs: NSG flow logs can no longer be created) and device syslog to a
+  central workspace. NTP everywhere. IDS/IPS or threat intelligence at
   the internet edge (§12).
 - No secrets in the design or the model. Reference the secret store by name.
 

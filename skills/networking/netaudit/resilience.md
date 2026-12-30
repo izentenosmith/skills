@@ -10,7 +10,7 @@
 - **Every critical pair has node connectivity ≥ 2** (G5). No single device or link failure separates
   users from the service, the app from its data, or the site from the internet or the cloud.
 - **Redundancy is independent.** Redundant members don't share a power feed, an availability zone, a
-  chassis, a config-sync control plane or an upstream carrier, unless that shared fate is stated
+  chassis, a control plane or an upstream carrier, unless that shared fate is stated
   (`attrs.shared_fate`).
 - **Fabrics are built for equal-cost paths.** Leaf-spine/Clos with ECMP, so the loss of one spine
   costs capacity, not reachability (§9).
@@ -35,14 +35,21 @@ rest on `inferred:` nodes.
 **Severity:** High.
 
 ### False redundancy through shared fate
-**What:** Two devices or links that look redundant but fail together. Examples: an HA pair with one
-synchronized config, two tunnels on one gateway, two circuits from one carrier through one building
+**What:** Two devices or links that look redundant but fail together. Examples: a
+switch stack with one control plane, two tunnels on one gateway, two circuits from one carrier through one building
 entry, both NVAs in one availability zone.
 **Why:** Contracting the shared-fate group to one node brings back the articulation point (G4). The
 redundancy protects only against independent failures.
 **Detect:** `shared_fate` groups, matching zone/rack/carrier attributes. ✅ for configured
 attributes; physical paths are 🔬.
 **Severity:** High on a critical pair; Medium elsewhere.
+
+### One configuration under a redundant pair
+**What:** Two units on separate hardware that take one synchronized configuration (`shared_config`).
+**Why:** The pair survives a unit failure, which is what κ measures. It does not survive a bad change
+or a sync fault, which reaches both units at once (G5).
+**Detect:** `NG-CONFIG-…` from `scripts/netgraph.py analyze`; HA stanzas with config sync. ✅ for the config.
+**Severity:** Medium on a critical pair. It is not a SPOF: don't report the pair as a single box.
 
 ### Choke-point concentration
 **What:** One node with very high normalized betweenness, carrying most shortest paths, even if it is

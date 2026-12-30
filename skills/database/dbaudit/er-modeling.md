@@ -6,7 +6,7 @@
 > recursion, roles, subtypes, exclusive relationships and history; how to map an ER model to
 > relations; and the drills that check a model before it is signed off. Notation is the Barker /
 > Oracle CASE\*METHOD entity–relationship convention. The vocabulary is defined once in
-> [`theory.md`](theory.md) §9; this document is how to *use* it.
+> `theory.md` §9, in the skills that carry it; this document is how to *use* it.
 >
 > Read it **forwards** to design (requirements → model → tables) and **backwards** to audit
 > (tables → recovered model → what the legacy got wrong, §A0). Engine-specific choices — types,
@@ -81,11 +81,11 @@ meaning**:
 | Source construct | Barker rendering |
 |---|---|
 | IE min symbol (`○` / `\|`) at B's end | optionality of the **A** half-line (`○` → A *may be*, dashed; `\|` → A *must be*, solid) |
-| IE max symbol at B's end (`\|` / crow) | Barker end marker at B (bar / crow's foot) — same side |
+| IE max symbol at B's end (`\|` / crow) | Barker end marker at B (plain end / crow's foot) — same side |
 | IE **solid** line (identifying) | UID bar at the child end — *not* a mandatory marker |
 | IE **dashed** line (non-identifying) | no UID bar — *not* optional |
 | Chen total participation (double line) / partial | solid (*must be*) / dashed (*may be*) half-line |
-| Chen arrow to an entity (≤ 1), 1 : N labels | bar / crow's foot at the corresponding ends |
+| Chen arrow to an entity (≤ 1), 1 : N labels | plain end / crow's foot at the corresponding ends |
 | Chen weak entity + identifying relationship + discriminator | dependent entity: UID bar on the relationship + `#` on the discriminator (A1.5) |
 | Chen relationship with attributes | intersection entity carrying them (M:M), or attributes on the many-side entity (1:M) |
 | Chen n-ary relationship, aggregation | intersection entity with binary relationships to each participant (A2.7); an "A, B → C" rule becomes `UNIQUE (a_id, b_id)` in the TID |
@@ -177,11 +177,11 @@ itself) are related, which the system must hold and show.
 **Barker relationship notation:** draw only **binary** relationships, as a line between two entity
 boxes. Give each end a lowercase relationship name so the line can be read in both directions. At each
 end, a **solid** line segment means *must be* (mandatory) and a **dashed** segment means *may be*
-(optional); a **crow's foot** means *one or more*, and a plain/bar end means *one and only one*. Mark
+(optional); a **crow's foot** means *one or more*, and a plain end means *one and only one*. Mark
 the two ends independently to express min/max participation. Do not use optionality circles from other
-crow's-foot variants. Add a UID bar across the relationship at the identified entity end when that
-relationship participates in the entity's UID. Use the Barker diamond on a non-transferable
-relationship. Add a legend that explains these marks.
+crow's-foot variants. A bar never means *one*; its only use is the UID: add a UID bar across the
+relationship at the identified entity end when that relationship participates in the entity's UID. Use
+the Barker diamond on a non-transferable relationship. Add a legend that explains these marks.
 
 | Degree | Frequency | Heuristic |
 |---|---|---|
@@ -291,7 +291,7 @@ relationships can't express: recursion, roles, subtypes, exclusive relationships
 Normalization (Codd, 1972, refined since) is a technique to **develop and evaluate** models, not only
 tables. A **normalized ER model translates directly into a normalized relational design** — so
 normalize on the diagram, before any DDL exists. The formal definitions (functional dependencies,
-BCNF, 4NF) are in [`theory.md` §2–§3](theory.md); the model-level checks are:
+BCNF, 4NF) are in `theory.md` §2–§3; the model-level checks are:
 
 | Rule | Model-level statement | Validation check | Fix |
 |---|---|---|---|

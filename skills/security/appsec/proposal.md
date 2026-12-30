@@ -88,7 +88,7 @@ replacement is deployed everywhere that uses it.
 
 ```markdown
 # <Service> — Application security remediation proposal
-> Inputs: review <path, commit, rubric v1.0> · controls <path or "none">.
+> Inputs: review <path, commit, rubric v1.1> · controls <path or "none">.
 
 ## Summary
 Score <x> (<band>), gate <pass/fail — failing conditions>. <n> Critical, <n> High (<OWASP categories>).

@@ -12,7 +12,7 @@
 | Severity | Meaning | Calibration anchor |
 |---|---|---|
 | **Critical** | Silent data loss or corruption | Multi-row trigger defect (`SELECT @x = col FROM DELETED`) processing 1 of N rows; a confirmed lost update on a balance or stock column; `NOT IN` over a nullable subquery driving a `DELETE` |
-| **High** | Severe, broad performance degradation or integrity gap | Index-suppressing collation mismatch; missing PK; generic arc; relationship with no declared FK; EAV; missing index on an FK whose parent is deleted or key-updated; dirty-read hint feeding a write; unprotected check-then-act on money, stock or bookings |
+| **High** | Severe, broad performance degradation or integrity gap | Index-suppressing collation mismatch; missing PK; generic arc; relationship with no declared FK; EAV; missing index on an FK whose parent the supplied code deletes or key-updates; dirty-read hint feeding a write; unprotected check-then-act on money, stock or bookings |
 | **Medium** | Maintainability cost / uncontrolled redundancy | Redundant index; nested-view pyramid; RBAR where set-based works; stored derived total; overloaded NULL; volatile value list in a `CHECK` duplicated in code |
 | **Low** | Style / naming / cosmetic | Inconsistent constraint naming; `SELECT *` in a small view |
 
@@ -55,7 +55,7 @@ so two evaluators reach the same number.
    count.
 3. **Severity caps** (applied after the base, lowest wins):
    - any open **Critical** finding → score capped at **2.0**;
-   - any open **High** finding → score capped at **6.0**;
+   - any open **High** finding → score capped at **6.0**; ✅ and ⚠️ findings cap alike, 🔬 never does;
    - Medium/Low do not cap (they already pull the checklist base down).
 4. **Confidence rule.** Only ✅ and ⚠️ findings affect the checklist grade; ⚠️ findings may grade a
    criterion 🟡 but never 🔴 on their own. 🔬 needs-data items never move the score.
@@ -65,7 +65,14 @@ so two evaluators reach the same number.
 ### Per-database score
 
 Weighted mean of its per-DDL scores, weighted by object count per type (a procedure-heavy database
-weights `procedures.md` more), then the same Critical/High caps applied at database level.
+weights `procedures.md` more), then the same Critical/High caps applied at database level. The
+database's **base** is the same weighted mean taken over the files' bases, before any cap: it is the
+`base <b>` the gate shows beside the capped score.
+
+**Needs-data ratio** (the gate's fourth condition) = distinct objects carrying at least one unresolved 🔬
+flag ÷ all objects in the Step 0 inventory. An object with three flags counts once, so the ratio never
+passes 100 %. A flag on the whole database (its usage status, a backup policy) is listed but not counted.
+
 Dead/near-dead status is reported alongside but does not alter the number — a tidy dead schema can
 still score well structurally; its problem is that it exists at all.
 
@@ -120,6 +127,15 @@ Files below the threshold are read in full.
 
 ## Templates
 
+A finding appears in one findings table, once. Graded rows hold only what the DDL shows: a 🔬 item, or
+the runtime half of a finding (table size, usage, speed), goes in the needs-data table, without a
+severity. Keep `|` out of table cells, even inside code: write "string concatenation" for the operator.
+
+**One report for a small database** (below the triage threshold in total): `<db>/analysis/audit.md`
+holds, in this order, the summary (scores, tallies, top findings by reference), one findings table for all
+object types, one needs-data table, one checklist per object type with its file score, the strengths, the
+recovered model and the gate. Same content as the files below, without the repeated headers.
+
 ### Per-DDL evaluation — `<db>/analysis/<objecttype>.md`
 
 ```markdown
@@ -131,14 +147,15 @@ Files below the threshold are read in full.
 ## Findings
 | Object | Anti-pattern | Conf. | Theory violated | Severity | Evidence (line) |
 |--------|--------------|-------|-----------------|----------|-----------------|
-| …      | …            | ✅/⚠️/🔬 | 1NF (§3)      | High     | tables.sql:NN   |
+| …      | …            | ✅/⚠️ | 1NF (§3)         | High     | tables.sql:NN   |
 
 ## Signal counts
 | Anti-pattern | Count |
 |--------------|------:|
 
 ## Needs-data flags (not scored)
-<🔬 items to confirm against a live instance>
+| Object | 🔬 Question | What would settle it |
+|--------|-------------|----------------------|
 
 ## Checklist score
 | # | Criterion | p | Result |

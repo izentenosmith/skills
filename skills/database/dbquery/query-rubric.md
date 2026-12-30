@@ -100,8 +100,8 @@ tie-breaker (dbaudit procedures.md *Offset pagination*).
 
 ## Q4. Statement shape
 
-These have full entries in dbaudit `procedures.md` and
-`views.md`; grade them here with the evidence a plan or the code adds:
+These have full entries in dbaudit's `procedures.md` and
+`views.md`, when that skill is installed; this table is enough without it. Grade them here with the evidence a plan or the code adds:
 
 | Anti-pattern | Theory | Severity here |
 |---|---|---|
@@ -127,7 +127,7 @@ request growing with data); ORM logs ✅; Text ⚠️ (a query inside a loop ove
 ### Row-by-row work from the application
 **What:** Fetch-then-update per row, per-row inserts with per-row commits, filtering or aggregating in
 application code after fetching everything.
-**Why:** Set processing belongs in SQL (theory §4; physical-design §9); every round trip and commit has a
+**Why:** Set processing belongs in SQL (theory §4); every round trip and commit has a
 fixed cost.
 **Fix:** one set-based statement; batched inserts (`COPY`, multi-row `INSERT`, bulk APIs); commit per
 batch.
@@ -159,7 +159,7 @@ changes a counter or balance in memory and saves it (lost update); `if not exist
 without a unique constraint (write skew); `max(id) + 1` numbering; a retry loop that retries constraint
 violations, or that re-applies a command whose commit succeeded but whose acknowledgement was lost.
 **Evidence:** Text ⚠️; the constraint check against the schema ✅.
-**Fix:** physical-design §5.3 — declare the invariant, one atomic statement, lock the premise, or
+**Fix:** the first that fits — declare the invariant, one atomic statement, lock the premise, or
 `SERIALIZABLE` with bounded retry on serialization failures only; an idempotency key for retried
 commands.
 **Severity:** High; Critical when confirmed on money or stock.

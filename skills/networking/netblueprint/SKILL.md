@@ -70,16 +70,19 @@ things, then stop:
    - Set `meta.stage = "blueprint"`, `meta.status = "accepted"`, and add the proposal path and the
      acceptance date.
    - Apply only the decisions the proposal records. Keep every ID stable.
-   - Validate it: schema, no overlap, every zone default-deny, every critical pair κ ≥ 2. Run
+   - Validate it: schema, no overlap, every zone default-deny, every critical pair κ ≥ 2 unless the
+     acceptance names it as an exception. Run
      `python3 <this skill's folder>/scripts/netgraph.py analyze topology.json` (standard-library
      Python) and put its critical-pair table and findings in `network-design.md` §3. Exit 1 lists
-     schema errors: the package is not ready until there are none. Without Python, validate by hand
+     schema errors: the package is not ready until there are none. It doesn't report a zone that has no flows at
+     all, or a missing [blueprint.md](blueprint.md) contract field: check both by hand. Without Python, validate by hand
      and say so.
 3. **Finalize the diagrams** in the convention of [diagram-conventions.md](diagram-conventions.md),
    marked `accepted`, with cell IDs equal to the final model's IDs. Reuse the proposal's diagrams
    wherever they already match. Redraw only what the accepted decisions changed, and say what changed.
    Check them with `python3 <this skill's folder>/scripts/netgraph.py diagrams <out>/blueprint
    --topology <out>/blueprint/topology.json` until it prints `ok`.
+   It doesn't read the title: check that no reused diagram still says `proposed`.
 4. **Write `network-design.md`**, the companion that explains the diagrams, from the template in
    [blueprint.md](blueprint.md). It is written for the engineers who will build and operate the network
    and for the IaC skill that will implement it: every table matches `topology.json`, and every

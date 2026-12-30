@@ -1,6 +1,6 @@
-# Plan Reading — Four Engines
+# Plan Reading — Five Engines
 
-**Contents:** What to ask of every plan · PostgreSQL · SQL Server · Oracle · MySQL / MariaDB · Application-side evidence
+**Contents:** What to ask of every plan · PostgreSQL · SQL Server · Oracle · MySQL · MariaDB · Application-side evidence
 
 > Where each engine shows what [`query-rubric.md`](query-rubric.md) needs: access vs filter predicates
 > (theory §4.1), estimated vs actual rows, join methods, sorts and spills, pages visited, and the
@@ -11,7 +11,9 @@
 
 1. **Which predicates are access predicates?** Only they bound the index walk. Everything else is a
    filter, and its cost is rows read minus rows returned.
-2. **Estimated vs actual rows, per node.** Multiply per-loop figures by the loop count.
+2. **Estimated vs actual rows, per node, on the same basis.** For a node that runs many times (the inner
+   side of a loop), engines report the actual per loop or as a total, while the estimate is per
+   execution. Convert one before comparing; each engine's *Rows* line says which.
 3. **Join method and inner side.** Nested loops: is the inner join column indexed? Hash/merge: how big is
    the build side, and does it spill?
 4. **Is there a sort?** Could an index deliver the order? Does a top-N stop early?
@@ -22,8 +24,9 @@
 
 ## PostgreSQL
 
-- **Get it:** `EXPLAIN (ANALYZE, BUFFERS) <statement>` — `ANALYZE` **executes** the statement (wrap DML
-  in `BEGIN; … ROLLBACK;`); plain `EXPLAIN` shows estimates only. `auto_explain` captures plans of slow
+- **Get it:** `EXPLAIN (ANALYZE, BUFFERS) <statement>` — `ANALYZE` **executes** the statement, so
+  use it only as SKILL.md's *Running anything yourself* allows (never on DML, not even rolled back);
+  plain `EXPLAIN` shows estimates only. `auto_explain` captures plans of slow
   statements in production without running anything yourself.
 - **Predicates:** `Index Cond:` lists the conditions passed to the index — but on a B-tree only the
   leading equality columns and the first range column actually bound the walk; conditions on later
@@ -32,7 +35,7 @@
   bitmap scans (lossy pages). PostgreSQL 18 reports `Index Searches` when skip scan probes an index
   several times.
 - **Rows:** `(cost=… rows=E width=…) (actual time=a..b rows=A loops=L)` — `A` is per loop; total actual
-  rows = `A × L`. Compare `E` with `A`.
+  rows = `A × L`. `E` is per loop too, so compare `E` with `A`.
 - **Index-only scans:** `Heap Fetches: n` — fetches caused by pages not yet marked all-visible (vacuum
   the table).
 - **Sorts and hashes:** `Sort Method: quicksort | top-N heapsort | external merge Disk: …kB` (a spill);
@@ -52,8 +55,10 @@
 - **Predicates:** `Seek Predicates` are access predicates; `Predicate` on the same operator is a filter.
   A `Key Lookup` (clustered table) or `RID Lookup` (heap) per row is the table fetch — check its
   `Number of Executions`.
-- **Rows:** `Estimated Number of Rows` vs `Actual Number of Rows` (per execution, times `Number of
-  Executions` on the inner side of loops).
+- **Rows:** `Actual Number of Rows` (`ActualRows`) is the **total over all executions**; `Estimated Number of
+  Rows` (`EstimateRows`) is **per execution**. On the inner side of a loop, compare the actual with
+  estimate × `Number of Executions`: 1 estimated row, 50,000 actual and 50,000 executions is a perfect
+  estimate.
 - **Warnings:** `PlanAffectingConvert` / `CONVERT_IMPLICIT` on a column (a type mismatch, often from the
   driver's parameter type); `SpillToTempDb` on sorts and hashes; `No join predicate`.
 - **Missing-index suggestions** in the plan or `sys.dm_db_missing_index_*` are hints, not
@@ -69,8 +74,8 @@
 - **Get it:** run with the `gather_plan_statistics` hint (or `statistics_level = ALL`), then
   `DBMS_XPLAN.DISPLAY_CURSOR(format => 'ALLSTATS LAST')`. `EXPLAIN PLAN` shows estimates only.
 - **Predicates:** the *Predicate Information* section lists each operation's `access(…)` (access
-  predicates) and `filter(…)` (filters) by operation id — the clearest of the four engines.
-- **Rows:** `E-Rows` (estimate per start) vs `A-Rows` (actual, total), with `Starts`; `Buffers` per
+  predicates) and `filter(…)` (filters) by operation id — the clearest of these engines.
+- **Rows:** `E-Rows` (estimate per start) × `Starts` against `A-Rows` (actual, total over all starts); `Buffers` per
   operation.
 - **Access paths:** `INDEX RANGE SCAN` then `TABLE ACCESS BY INDEX ROWID [BATCHED]` (the fetch);
   `INDEX FAST FULL SCAN`; `TABLE ACCESS FULL`. All-NULL keys aren't stored in a single-column B-tree, so
@@ -78,10 +83,11 @@
 - **Workload:** `V$SQL` / `V$SQLSTATS` (executions, elapsed time, buffer gets); AWR and ASH reports where
   licensed.
 
-## MySQL / MariaDB
+## MySQL
 
-- **Get it:** `EXPLAIN FORMAT=TREE` or `EXPLAIN ANALYZE` (MySQL 8.0.18+, executes the statement);
-  classic `EXPLAIN` gives one row per table.
+- **Get it:** `EXPLAIN FORMAT=TREE` (estimates only) or `EXPLAIN ANALYZE` (8.0.18+, **executes** the
+  statement); classic `EXPLAIN` gives one row per table.
+- **Rows:** in `EXPLAIN ANALYZE`, `rows=` is per loop, beside `loops=`; compare it with the estimated `rows=`.
 - **Classic columns:** `type` (`const` / `eq_ref` / `ref` / `range` good → `index` full index scan →
   `ALL` full table scan); `key` and **`key_len`** (how many bytes — so how many leading columns — of the
   index are access predicates); `rows` × `filtered` (estimated rows surviving the conditions).
@@ -93,6 +99,16 @@
 - **Workload:** `performance_schema.events_statements_summary_by_digest` (normalized statements with
   counts, total latency, rows examined vs sent); the slow query log with `log_queries_not_using_indexes`
   used carefully; `sys` schema views.
+
+## MariaDB
+
+The classic columns, `Extra` and engine notes above apply; getting actual figures doesn't.
+
+- **Get it:** `ANALYZE <statement>` or `ANALYZE FORMAT=JSON <statement>` — not `EXPLAIN ANALYZE`. It
+  **executes** the statement, DML included, and prints `EXPLAIN`'s output with the observed figures added.
+  Plain `EXPLAIN` (or `EXPLAIN FORMAT=JSON`) shows estimates only. `ANALYZE TABLE` is a different command:
+  it refreshes statistics.
+- **Rows:** `r_rows` (rows actually read) beside `rows`, and `r_filtered` beside `filtered`.
 
 ## Application-side evidence
 

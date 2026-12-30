@@ -1,6 +1,6 @@
 # Scoring — Severity, Confidence, the 0–10 Formula, Templates
 
-> How an application security review is graded and written down. **Rubric version: `v1.0`.** Every
+> How an application security review is graded and written down. **Rubric version: `v1.1`.** Every
 > output records the rubric version it was graded against and the source version (commit) it read.
 > Each finding names the principle it violates from [`theory.md`](theory.md) (A-N). A finding that
 > asserts a defect without naming the principle is incomplete — a defect without a principle is
@@ -17,7 +17,7 @@ service) and the **data class** behind the endpoint. Say which you graded agains
 | Severity | Meaning | Calibration anchors |
 |---|---|---|
 | **Critical** | An outsider or any user can read or change data that isn't theirs, run code, or take over accounts — now | Injection (SQL, OS command, template, deserialisation) reachable from an unauthenticated or ordinary-user endpoint; a missing authorisation or ownership check exposing other users' or tenants' data; authentication bypass (`alg: none` accepted, a trusted client-set cookie); a live credential, key or token committed to VCS or shipped in an artefact; passwords stored in plaintext or reversibly; a known-exploited vulnerability in a dependency on a reachable path |
-| **High** | A broad weakness one step from compromise | Stored or reflected XSS on an authenticated page; CSRF on a state-changing action; SSRF to internal ranges or metadata; path traversal; open redirect on a login flow; passwords hashed with a fast or unsalted function; session IDs in URLs or not rotated on login; reset tokens that don't expire or are reusable; account enumeration plus no throttling; TLS verification disabled in a client; debug/trace endpoints in production; ECB or unauthenticated encryption of sensitive data; hard-coded keys; secrets in logs; a dependency with a critical CVE on a reachable path; AGPL/GPL in a product shipped in a way that triggers it, with no decision |
+| **High** | A broad weakness one step from compromise | Stored or reflected XSS on an authenticated page; CSRF on a state-changing action; SSRF to internal ranges or metadata; path traversal; open redirect on a login flow; passwords hashed with a fast or unsalted function; session IDs in URLs or not rotated on login; reset tokens that don't expire or are reusable; account enumeration plus no throttling; TLS verification disabled in a client; debug/trace endpoints in production; ECB or unauthenticated encryption of sensitive data; a committed secret already revoked; secrets in logs; a dependency with a critical CVE on a reachable path; AGPL/GPL in a product shipped in a way that triggers it, with no decision |
 | **Medium** | Controlled risk, or debt that becomes High as the code grows | Authorisation checks duplicated per handler with no central layer; missing security headers (CSP, `nosniff`, framing); cookies without `SameSite`; verbose errors; no lockfile or floating version ranges; EOL runtime or library without a known exploit; no logging of authentication or authorisation failures; CORS wider than needed without credentials; uploads without size/type limits; licence inventory missing |
 | **Low** | Hygiene, documentation, cosmetic | `X-Powered-By` and version headers; missing `rel="noopener"` on internal links; inconsistent validation messages; outdated but unaffected dev-only dependencies; missing NOTICE entries for permissive components in internal tools |
 
@@ -34,7 +34,7 @@ Not everything can be proven from source. Every anti-pattern carries one of thre
 | Tag | Meaning | Counts toward score? |
 |---|---|---|
 | ✅ **decidable** | Provable from the code and config: a request value traced into a concatenated query; a handler with no authorisation on a path that changes state; `DEBUG=True` in the production settings file; `MD5` over a password; a lockfile entry at a version with a published CVE | Yes. A confirmed defect. |
-| ⚠️ **proxy** | A static signal that needs judgement: a sink whose input *may* be user-controlled through layers you couldn't fully trace; a dependency CVE whose vulnerable function may not be reachable; a missing header whose impact depends on the page; per-handler checks that look consistent but aren't centrally enforced | Yes, at reduced weight (below) |
+| ⚠️ **proxy** | A static signal that needs judgement: a sink whose input *may* be user-controlled through layers you couldn't fully trace; a dependency CVE whose vulnerable function may not be reachable; a missing header whose impact depends on the page; per-handler checks that look consistent but aren't centrally enforced | Yes, up to 🟡 (step 4 below) |
 | 🔬 **needs-data** | Needs runtime evidence or access you don't have: what the reverse proxy adds or strips, whether the WAF blocks a payload, the production values of environment variables, whether a token is actually validated by a gateway in front, real traffic patterns | **No.** Recorded as a flag, never scored. |
 
 A defect demonstrated by a test you wrote and ran locally, or by a request to an environment the
@@ -46,7 +46,7 @@ from the running system — say which you read.
 ### Evaluation units
 
 One evaluation per **domain** per service, graded with its section of
-[`review-rubric.md`](review-rubric.md):
+[`review-rubric.md`](review-rubric.md) and its list in [`checklists.md`](checklists.md):
 
 | Domain | In-scope objects (the weight) |
 |---|---|
@@ -60,8 +60,22 @@ One evaluation per **domain** per service, graded with its section of
 | browser | HTTP response classes (route classes × content type) plus cross-origin channels: CORS policies, `postMessage` handlers, frames, embedded third-party resources |
 | api | API operations in the reconciled inventory: route × method × version (REST operations, GraphQL operations, RPCs) |
 
-A domain with no in-scope objects (no browser client; no exposed API) is **N/A** and contributes
-nothing to the weighted mean — say so in the summary rather than scoring it 10.
+**Counting objects.** Count from the R1 inventory and list what you counted, so another reviewer gets
+the same weight:
+
+- input: each sink call site, not each parameter; a helper that wraps a sink is one.
+- authentication: each mechanism, store, flow and validator, not each endpoint that uses it.
+- access and api: each inventory row (route × method × version).
+- crypto: each call site, and each distinct secret; the same secret in three files is one.
+- dependencies: each direct dependency plus the runtime. Transitive ones enter `p` for the
+  vulnerability criteria, not the weight.
+- logging: each of the event types above that the service can produce.
+- browser: each response class and each channel, not each route.
+
+An object that serves two domains counts in both. One you know about but couldn't read (🔬) stays in
+the weight and leaves `p` for the criteria it can't answer; a criterion left with no object is N/A and
+leaves the criteria count. A domain with no in-scope objects (no browser client; no exposed API) is
+**N/A** and contributes nothing to the weighted mean — say so in the summary rather than scoring it 10.
 
 ### Per-domain score
 
@@ -74,7 +88,7 @@ nothing to the weighted mean — say so in the summary rather than scoring it 10
    read-only endpoint or one authenticated only by a bearer header.
 2. **Checklist base.** `base = (Σ points / (2 × criteria)) × 10`.
 3. **Severity caps**, applied after the base (lowest wins): any open **Critical** caps at **2.0**; any
-   open **High** caps at **6.0**.
+   open **High** caps at **6.0**, whether ✅ or ⚠️.
 4. **Confidence rule.** Only ✅ and ⚠️ findings affect the grade. ⚠️ alone may grade a criterion 🟡,
    never 🔴. 🔬 never moves the score.
 
@@ -84,7 +98,8 @@ nothing to the weighted mean — say so in the summary rather than scoring it 10
 
 The **service score** is the mean of its domain scores, weighted by in-scope object count, with the
 Critical/High caps re-applied. The **estate score** is the mean of service scores, weighted by total
-objects, caps re-applied. Report the uncapped mean beside the capped one.
+objects, caps re-applied. Report the uncapped mean beside the capped one: the same weights over the
+domain **bases**, no cap at any step.
 
 ### Bands
 
@@ -113,7 +128,8 @@ hold:
 - 🔬 flags number at most 10% of objects.
 
 State the score-based result and each gate condition separately. A 9.5 whose invoice endpoint
-returns any invoice by ID is not secure.
+returns any invoice by ID is not secure. A **PR review** has no score: mark that condition `n/a` and
+state the others for the touched code; it can fail the gate, never pass the whole service.
 
 ## OWASP Top 10 mapping
 
@@ -128,7 +144,7 @@ current release before quoting it.
 | input | SSRF | A10 Server-Side Request Forgery | A01 Broken Access Control |
 | input | path traversal, open redirect | A01 Broken Access Control | A01 |
 | authentication | weak password storage, session flaws, missing MFA, reset flaws, JWT flaws | A07 Identification and Authentication Failures | A07 Authentication Failures |
-| access | IDOR, missing function-level checks, CSRF, CORS, mass assignment, tenant leaks | A01 Broken Access Control | A01 |
+| access | IDOR, missing function-level checks, CSRF, mass assignment, tenant leaks | A01 Broken Access Control | A01 |
 | access | business-logic and workflow bypass | A04 Insecure Design | A06 Insecure Design |
 | crypto | weak algorithms and modes, bad randomness, hard-coded keys, TLS verification off | A02 Cryptographic Failures | A04 Cryptographic Failures |
 | configuration | debug, verbose errors, default credentials, missing headers, exposed admin | A05 Security Misconfiguration | A02 Security Misconfiguration |
@@ -150,14 +166,14 @@ API findings also carry their API Security category. HAPI is organised around th
 | API finding | API 2019 (HAPI) | API 2023 (current) | Domain |
 |---|---|---|---|
 | Object ID not checked against the caller (body, nested, array IDs included) | API1 Broken Object Level Authorization | API1 Broken Object Level Authorization | access |
-| Token, key, OTP and login weaknesses | API2 Broken User Authentication | API2 Broken Authentication | authentication / api |
+| Token, key, OTP and login weaknesses | API2 Broken User Authentication | API2 Broken Authentication | authentication (payload contents: api) |
 | Stored objects serialised whole; sensitive fields returned | API3 Excessive Data Exposure | API3 Broken Object Property Level Authorization | api |
 | No rate, size or cost limits | API4 Lack of Resources & Rate Limiting | API4 Unrestricted Resource Consumption | api |
 | Function or method not checked against role | API5 Broken Function Level Authorization | API5 Broken Function Level Authorization | access |
-| Extra properties accepted on write | API6 Mass Assignment | API3 (merged into BOPLA) | api |
+| Extra properties accepted on write | API6 Mass Assignment | API3 (merged into BOPLA) | access |
 | Search, OTP, coupon, checkout abused at scale | — (business logic, ch3) | API6 Unrestricted Access to Sensitive Business Flows | access / api |
 | Server fetches a client-chosen URL or path | — | API7 Server Side Request Forgery | input |
-| Debug, verbose errors, open docs, extra methods, headers | API7 Security Misconfiguration | API8 Security Misconfiguration | configuration / api |
+| Debug, verbose errors, open docs, extra methods, headers | API7 Security Misconfiguration | API8 Security Misconfiguration | configuration (docs: api) |
 | Injection through API inputs | API8 Injection | — (no separate category) | input |
 | Shadow, zombie and test versions | API9 Improper Assets Management | API9 Improper Inventory Management | api |
 | Missing security events | API10 Insufficient Logging & Monitoring | — (dropped) | logging |
@@ -200,7 +216,7 @@ without an authorisation check.
 
 ```markdown
 # <Service> — <Domain> evaluation
-> Evaluated against appsec/review-rubric.md §<domain> (rubric v1.0).
+> Evaluated against appsec/review-rubric.md §<domain> (rubric v1.1).
 > Source: <paths> — as of <git commit>. Stack: <language/version, framework, template engine, ORM, auth>.
 > Coverage: <N of M objects deep-read; signals cover all M>. Dynamic testing: <none / environment named by the user>.
 
@@ -226,7 +242,7 @@ without an authorisation check.
 
 ```markdown
 # <Service> — Application security review summary
-> Endpoints: <n> (anonymous <n>) · sinks: <n> · dependencies: <n direct / n total>. Source as of <commit>; rubric v1.0.
+> Endpoints: <n> (anonymous <n>) · sinks: <n> · dependencies: <n direct / n total>. Source as of <commit>; rubric v1.1.
 
 ## Scores
 | input | authentication | access | crypto | configuration | dependencies | logging | browser | api | **Service** |

@@ -106,8 +106,8 @@ window count.
 - A large, hot file whose complexity is high goes to the X-ray (§3).
 - Generic names (`utils`, `common`, `core`, `misc`) at the top suggest low cohesion: unrelated code
   pulled into one place (XR p.72, p.85).
-- Run it per subsystem (`--repo` on a sub-checkout, or `--exclude` everything else) when one area
-  dominates.
+- When one area dominates, `--exclude` it and run again. `--repo` always reads the whole repository,
+  even from a subfolder.
 
 **False readings.**
 - Generated or vendored code the defaults missed (0.3).
@@ -159,17 +159,11 @@ component is younger than about four months (not from the sources).
   82 times in a year (XR p.41, p.105–106).
 
 **False readings.**
-- **Wrong context lines.** Git's default rule names the nearest line that starts at column 0. For
-  Python methods that is the `class` line, and in data-heavy files it is a constant
-  (`CHECKS = {` shows up in this repo's `evals/grade.py`). Turn on git's language driver locally,
-  without touching the repo's tracked files:
-
-  ```bash
-  printf '*.py diff=python\n*.java diff=java\n*.go diff=golang\n*.rb diff=ruby\n*.rs diff=rust\n*.cs diff=csharp\n*.php diff=php\n*.kt diff=kotlin\n' >> .git/info/attributes
-  ```
-
-  On a test file of class methods, this turned "`class A:` 4 commits" into "`def m3(self, x):` 4
-  commits".
+- **Wrong context lines.** Git's default rule names the nearest line that starts at column 0, which for
+  a Python method is its `class` line. The script turns on git's language drivers for the common
+  languages itself, through a temporary file outside the repo, so methods are named. In a language git
+  has no driver for, or where the repo's own `.gitattributes` sets another, expect the outer name. In
+  data-heavy files the name can be a constant (`CHECKS = {`).
 - **Edits to a signature line** are attributed to the function *before* it, because the context is
   the line above the hunk.
 - **Overloads** share a name, so they count as one unit. The book groups them on purpose (XR p.42).

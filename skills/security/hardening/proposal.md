@@ -120,7 +120,7 @@ can only be accepted or rejected whole; one with them can be argued step by step
 
 ```markdown
 # <Scope> — Hardening proposal
-> Inputs: review <path, date, rubric v1.0> · baseline <path or "none">. Evidence as of <date>.
+> Inputs: review <path, date, rubric v1.1> · baseline <path or "none">. Evidence as of <date>.
 
 ## Summary
 Score <x> (<band>), gate <pass/fail — failing conditions>. <n> Critical, <n> High.

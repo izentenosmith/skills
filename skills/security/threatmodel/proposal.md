@@ -89,7 +89,7 @@ The plan routes work; it doesn't do it. Every item names the skill and owner tha
 ```markdown
 # <System> — Risk-treatment plan
 > Inputs: review <path, version, score, gate> · threat model <path, version> (or "not available — scoped to …").
-> Tier: <…>. Rubric v1.0.
+> Tier: <…>. Rubric v1.1.
 
 ## Summary
 Score <x> (<band>), gate <pass/fail — conditions>. <n> Critical, <n> High. Decisions: <n> eliminate · <n> mitigate · <n> transfer · <n> accept.

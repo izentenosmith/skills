@@ -21,7 +21,7 @@
 |---|---|:-:|---|
 | **TQ-1** | Every claimed behaviour and acceptance criterion (AC-n) maps to at least one test that exercises it at the boundary the claim names. Record each as **covered**, **weak** or **missing** in the traceability table | S | TR2 |
 | **TQ-2** | Where `.workflow/brief.md` has an **Acceptance tests** mapping, it holds: each mapped test exists under that name, its name leads back to its criterion, it asserts the criterion's specific outcome, and it wasn't edited in this diff without a logged brief revision | S | TR2 |
-| **TQ-3** | Each new branch, calculation, public entry point, config option and feature flag state has a test that reaches it (CC T1) | S | TR1 |
+| **TQ-3** | Each new branch, calculation, public entry point, config option and feature flag state has a test that reaches it (CC T1) | Q | TR1 |
 | **TQ-4** | A bug fix carries a regression test that reproduces the reported trigger and fails on the pre-fix code, plus tests near the fix (CC T6) | Q | TR4 |
 | **TQ-5** | A criterion that says what stays allowed is tested with its contrast: the refusal and the permitted case in one test. Authorisation is tested as actor × operation, the refusal included | S | TR2 |
 | **TQ-6** | Changed or removed behaviour: the old tests were updated to the new rule, not deleted or loosened until green. A deleted assertion is a removed guarantee, so find where it is re-established | Q | TR3 |
@@ -44,13 +44,13 @@ exists.
 
 ## 2. Would it fail? Mutation thinking
 
-Run TQ-7 on every changed production branch at Standard and Deep. Run TQ-8 to TQ-14 on every
-changed test body at every tier. The mutation operators are in
+At every tier, run TQ-7 on every changed production branch and TQ-8 to TQ-14 on every changed test
+body. The mutation operators are in
 [mutation.md](mutation.md#1-mutation-thinking-name-the-mutation).
 
 | ID | Check | Tier | Principle |
 |---|---|:-:|---|
-| **TQ-7** | For each changed production branch, a named, plausible mutation (flip the condition, drop the call, shift the boundary, return early, swallow the error) would turn some assertion red. Name the mutation and the assertion, or record the survivor | S | TR3 |
+| **TQ-7** | For each changed production branch, a named, plausible mutation (flip the condition, drop the call, shift the boundary, return early, swallow the error) would turn some assertion red. Name the mutation and the assertion, or record the survivor | Q | TR3 |
 | **TQ-8** | The test asserts something about the outcome. No assertion, or only "no exception was raised", is a smoke test, and it has to be named as one | Q | TR1 |
 | **TQ-9** | The assertion isn't on the double's own canned value: a stub returns X and the test asserts X came back, through code that only forwards it | Q | TR3 |
 | **TQ-10** | Every assertion is reachable: not inside a loop over a collection that is empty in this test, not in a callback that never fires, not after an early `return`, not in an async block the test doesn't await or return | Q | TR3 |

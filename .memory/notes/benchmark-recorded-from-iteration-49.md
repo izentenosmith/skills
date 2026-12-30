@@ -24,7 +24,13 @@ Then 100 (evals 0, 1, 49, 61, 63, 74, 75 re-run; `old_skill` linked to 55, 49 fo
 and 101 (87 and 88, first scored). **98 and 99 can't be passed from the workspace:** copy them to the
 scratch tree, copy in the baselines named above, and run `grade.py` on the copies, or the nexus rows move.
 
-**Never pass:** 102 (87 and 88 against the text before the change); 51–54 and 88–97 (superseded intermediate runs; 86 and 87 belong to another session), or 60 and 61 whole (another branch's
+Then 86 and 87 last (evals 16–20, 30–34, 38–54, 77–79 on the 21 reworked skills). Copy them to the scratch
+tree, copy in the baselines (49 for 16, 19, 20, 38–46, 49–54; 62 for 30–33, 47; 60 for 34, 48; 81 for
+77–79; 87 has its own), run `grade.py` on the copies, and leave eval 49 out of iteration 100, or its older
+run wins the row. Eval 85's `with_skill` gradings must be copied from iteration 99, not re-graded: its check reads
+git worktree paths, which a copy breaks. Build the list in bash; zsh passes an unquoted `$LIST` as one word.
+
+**Never pass:** 102 (87 and 88 against the text before the change); 51–54 and 88–97 (superseded intermediate runs), or 60 and 61 whole (another branch's
 development runs landed there by an `--iteration` collision; see
 [[eval-workspace-shared-across-sessions]]). Sub-folders such as `iteration-58/reverted-cuts/` and
 `iteration-82/uncut-check/` hold runs of text that was not kept; aggregate.py skips them because
